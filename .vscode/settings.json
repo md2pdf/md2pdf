@@ -12,6 +12,7 @@
   "conventionalCommits.scopes": [
     "@app/web",
     "@m2p/core",
+    "@m2p/image",
     "@tool/scripts",
     "@tool/tsconfig"
   ],

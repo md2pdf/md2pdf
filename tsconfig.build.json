@@ -4,7 +4,8 @@
     "ignoreDeprecations": "6.0",
     "rootDir": "../../",
     "paths": {
-      "@m2p/core": ["./packages/core/src", "./packages/core/dist"]
+      "@m2p/core": ["./packages/core/src", "./packages/core/dist"],
+      "@m2p/image": ["./packages/image/src", "./packages/image/dist"]
     }
   }
 }

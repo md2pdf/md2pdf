@@ -1,3 +1,12 @@
+## Release Checklist (@m2p / md2pdf)
+
+- [ ] Update logo — we already have one, we use it for github org (`md2pdf`)
+- [ ] Run `pnpm run generate:api-docs` to sync `packages/*/README.md` into docs
+- [ ] Verify production secrets (`NPM_AUTH_TOKEN`, `CODECOV_TOKEN`)
+- [ ] Ensure all packages build cleanly (`tsc --noEmit`) and all tests pass
+- [ ] Run Changeset versioning (`pnpm changeset version`)
+- [ ] Deploy `apps/web` to production
+
 ## Step-by-Step Instructions and Checklist
 
 - [ ] Star [this repository](https://github.com/turboforge-dev/turborepo-template/) for easy access and to show your support

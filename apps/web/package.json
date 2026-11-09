@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@m2p/core": "workspace:*",
+    "@m2p/image": "workspace:*",
     "@mayank1513/fork-me": "^2.1.3",
     "@promptshield/tiptap": "latest",
     "@radix-ui/react-slot": "^1.3.3",

@@ -29,12 +29,18 @@ Traditional document pipelines suffer from a **1GB Headless Chrome tax** and unp
 
 \`\`\`typescript
 import { toPdf } from "@m2p/core";
+import { imagePlugin } from "@m2p/image";
 
-const pdf = await toPdf(ast, {
-  title: "Systems Blueprint",
-  font: { family: "Arial" }
-});
+const pdf = await toPdf(
+  ast,
+  { title: "Systems Blueprint", font: { family: "Arial" } },
+  { plugins: [imagePlugin()] }
+);
 \`\`\`
+
+## 4. Embedded Visuals (@m2p/image)
+
+![md2pdf Popper Badge =80x80](https://raw.githubusercontent.com/mayank1513/mayank1513/main/popper.png)
 `;
 
 export function LivePdfConverter() {

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { type Root, toPdf } from "@m2p/core";
+import { imagePlugin } from "@m2p/image";
 import { type NextRequest, NextResponse } from "next/server";
 import remarkGfm from "remark-gfm";
 import remarkParse from "remark-parse";
@@ -78,6 +79,7 @@ export async function POST(req: NextRequest) {
         paper,
         margin,
         footerTypst: "context align(center, counter(page).display())",
+        plugins: [imagePlugin({ maxWidth: "100%", align: "center" })],
       },
       "uint8array",
     )) as Uint8Array;

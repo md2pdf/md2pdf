@@ -4,7 +4,14 @@
     "scope-enum": [
       2,
       "always",
-      ["@app/web", "@m2p/core", "@m2p/image", "@tool/scripts", "@tool/tsconfig"]
+      [
+        "@app/web",
+        "@m2p/core",
+        "@m2p/image",
+        "@m2p/mermaid",
+        "@tool/scripts",
+        "@tool/tsconfig"
+      ]
     ]
   }
 }

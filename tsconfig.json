@@ -27,7 +27,8 @@
     /* Path Mapping */
     "paths": {
       "@m2p/core": ["./packages/core/src", "./packages/core/dist"],
-      "@m2p/image": ["./packages/image/src", "./packages/image/dist"]
+      "@m2p/image": ["./packages/image/src", "./packages/image/dist"],
+      "@m2p/mermaid": ["./packages/mermaid/src", "./packages/mermaid/dist"]
     }
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.d.ts", "vitest.config.ts"],

@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Core engine to convert extended MDAST to PDF via WebAssembly-compiled Typst. Offline-first, fast, and customizable with custom layouts, math, tables, code blocks, and dynamic headers/footers.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -37,19 +37,25 @@
     "dist/**"
   ],
   "scripts": {
-    "build": "tsup && gzip -c dist/index.js | wc -c",
+    "build": "tsup",
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
     "tsup": "latest",
     "typescript": "latest"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/core",
+      "@mdast2pdf/core",
+      "mdast2pdf"
+    ],
+    "icon": "FileText",
+    "description": "MDAST to PDF Compiler"
   },
   "funding": [
     {
@@ -63,6 +69,33 @@
   ],
   "keywords": [
     "@m2p/core",
+    "md2pdf",
+    "mdast2pdf",
+    "mdast",
+    "markdown",
+    "typst",
+    "pdf",
+    "pdf-generation",
+    "markdown-to-pdf",
+    "mdast-to-pdf",
+    "wasm",
+    "webassembly",
+    "generative-ai",
+    "remark",
+    "unified",
+    "document-generator",
+    "typescript",
+    "open-source",
+    "renderer",
+    "plugin-system",
+    "tables",
+    "math",
+    "syntax-highlighting",
     "turboforge"
-  ]
+  ],
+  "dependencies": {
+    "@myriaddreamin/typst-ts-renderer": "^0.7.0",
+    "@myriaddreamin/typst-ts-web-compiler": "^0.7.0",
+    "@myriaddreamin/typst.ts": "^0.7.0"
+  }
 }

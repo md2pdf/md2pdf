@@ -1,1 +1,137 @@
-export const core = () => {};
+import { compileTypstToPdf } from "./compiler";
+import { escapeTypstString } from "./escape";
+import { DEFAULT_SECTION_PROPS, toSection } from "./section";
+import type {
+  IInputMDAST,
+  IPdfProps,
+  IPlugin,
+  IPluginContext,
+  ISectionProps,
+  OutputType,
+  OutputTypeMap,
+} from "./types";
+
+export { DEFAULT_SECTION_PROPS, toSection };
+export const DEFAULT_PAGE_PROPS = DEFAULT_SECTION_PROPS;
+
+/**
+ * Builds document-level metadata and typography settings for Typst.
+ */
+const buildDocumentPrelude = (pdfProps: IPdfProps): string => {
+  let prelude = "";
+
+  // 1. Document metadata
+  if (pdfProps.title || pdfProps.author || pdfProps.keywords) {
+    const titleVal = pdfProps.title ? escapeTypstString(pdfProps.title) : '""';
+    const authors = Array.isArray(pdfProps.author)
+      ? `(${pdfProps.author.map((a) => escapeTypstString(a)).join(", ")})`
+      : pdfProps.author
+        ? `(${escapeTypstString(pdfProps.author)})`
+        : "()";
+
+    prelude += `#set document(title: ${titleVal}, author: ${authors})\n`;
+  }
+
+  // 2. Typography & font settings
+  if (pdfProps.font?.family || pdfProps.font?.size) {
+    const fontFam = pdfProps.font.family
+      ? `font: "${pdfProps.font.family}", `
+      : "";
+    const fontSize = pdfProps.font.size ? `size: ${pdfProps.font.size}, ` : "";
+    prelude += `#set text(${fontFam}${fontSize})\n`;
+  }
+
+  // 3. Monospace font configuration for raw code blocks & tab-size
+  const monoFam = pdfProps.font?.monoFamily
+    ? `"${pdfProps.font.monoFamily}", `
+    : '"Consolas", "Courier New", "DejaVu Sans Mono", ';
+  prelude += `#show raw: set text(font: (${monoFam}"monospace"))\n`;
+  prelude += `#set raw(tab-size: 2)\n`;
+
+  return prelude ? `${prelude}\n` : "";
+};
+
+/**
+ * Converts an MDAST tree (or multi-section array) into a pure Typst document string.
+ */
+export const toTypst = async (
+  astInputs: IInputMDAST,
+  pdfProps: IPdfProps = {},
+  defaultPageProps: ISectionProps = DEFAULT_SECTION_PROPS,
+): Promise<string> => {
+  const sections = Array.isArray(astInputs)
+    ? astInputs
+    : [{ ast: astInputs, props: defaultPageProps }];
+
+  const rootPlugins: IPlugin[] = [...(defaultPageProps.plugins || [])];
+  for (let i = 0; i < sections.length; i++) {
+    const sec = sections[i];
+    if (sec.props?.plugins) {
+      rootPlugins.push(...sec.props.plugins);
+    }
+  }
+
+  for (let i = 0; i < rootPlugins.length; i++) {
+    rootPlugins[i].root?.(pdfProps, defaultPageProps);
+  }
+
+  const context: IPluginContext = {
+    pdfProps,
+    pageProps: defaultPageProps,
+  };
+
+  let typstOutput = buildDocumentPrelude(pdfProps);
+
+  for (let i = 0; i < sections.length; i++) {
+    const sec = sections[i];
+    const secProps = { ...defaultPageProps, ...(sec.props || {}) };
+
+    if (i > 0) {
+      typstOutput += `#pagebreak()\n\n`;
+    }
+
+    const sectionMarkup = await toSection(
+      sec.ast,
+      secProps,
+      pdfProps,
+      rootPlugins,
+    );
+    typstOutput += sectionMarkup;
+  }
+
+  // Run postprocess hooks
+  for (let i = 0; i < rootPlugins.length; i++) {
+    const post = rootPlugins[i].postprocess;
+    if (post) {
+      typstOutput = post(typstOutput, context);
+    }
+  }
+
+  return typstOutput;
+};
+
+/**
+ * Converts an MDAST tree (or multi-section array) into a publication-ready PDF via WebAssembly.
+ */
+export const toPdf = async <T extends OutputType = "uint8array">(
+  astInputs: IInputMDAST,
+  pdfProps: IPdfProps = {},
+  defaultPageProps: ISectionProps = DEFAULT_SECTION_PROPS,
+  outputType: T = "uint8array" as T,
+): Promise<OutputTypeMap[T]> => {
+  const typstSource = await toTypst(astInputs, pdfProps, defaultPageProps);
+  const pdfBytes = await compileTypstToPdf(typstSource, {
+    fonts: pdfProps.font?.data,
+  });
+
+  switch (outputType) {
+    case "buffer":
+      return Buffer.from(pdfBytes) as OutputTypeMap[T];
+    case "blob":
+      return new Blob([pdfBytes as BlobPart], {
+        type: "application/pdf",
+      }) as OutputTypeMap[T];
+  }
+
+  return pdfBytes as OutputTypeMap[T];
+};

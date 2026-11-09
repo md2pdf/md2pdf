@@ -1,9 +1,843 @@
-/** biome-ignore-all lint/suspicious/noExplicitAny: Use of any is ok for test files */
+import * as fs from "node:fs";
+import type { Root, Table, Text } from "mdast";
+import { describe, expect, test } from "vitest";
+import { toPdf, toTypst } from "./core";
+import { escapeTypstCode } from "./escape";
+import { toSection } from "./section";
+import type { IPlugin } from "./types";
 
-import { describe, test } from "vitest";
+describe("@m2p/core", () => {
+  const sampleAst: Root = {
+    type: "root",
+    children: [
+      {
+        type: "heading",
+        depth: 1,
+        children: [{ type: "text", value: "Enterprise Architecture Report" }],
+      },
+      {
+        type: "paragraph",
+        children: [
+          { type: "text", value: "This is a paragraph with " },
+          {
+            type: "strong",
+            children: [{ type: "text", value: "bold text" }],
+          },
+          { type: "text", value: ", " },
+          {
+            type: "emphasis",
+            children: [{ type: "text", value: "italic text" }],
+          },
+          { type: "text", value: ", and " },
+          {
+            type: "link",
+            url: "https://mayankchaudhari.com",
+            children: [{ type: "text", value: "portfolio link" }],
+          },
+          { type: "text", value: "." },
+        ],
+      },
+      {
+        type: "blockquote",
+        children: [
+          {
+            type: "paragraph",
+            children: [
+              {
+                type: "text",
+                value: "High-performance compilers beat string templates.",
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: "code",
+        lang: "typescript",
+        value: "const engine = 'md2pdf';",
+      },
+      {
+        type: "list",
+        ordered: false,
+        children: [
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                children: [{ type: "text", value: "Item 1" }],
+              },
+            ],
+          },
+          {
+            type: "listItem",
+            children: [
+              {
+                type: "paragraph",
+                children: [{ type: "text", value: "Item 2" }],
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: "table",
+        children: [
+          {
+            type: "tableRow",
+            children: [
+              {
+                type: "tableCell",
+                children: [{ type: "text", value: "Header 1" }],
+              },
+              {
+                type: "tableCell",
+                children: [{ type: "text", value: "Header 2" }],
+              },
+            ],
+          },
+          {
+            type: "tableRow",
+            children: [
+              {
+                type: "tableCell",
+                children: [{ type: "text", value: "Cell A" }],
+              },
+              {
+                type: "tableCell",
+                children: [{ type: "text", value: "Cell B" }],
+              },
+            ],
+          },
+        ],
+      },
+    ],
+  };
 
-describe("m2pCore", () => {
-  test("should pass", ({ expect }) => {
-    expect(true).toBe(true);
+  test("toTypst produces clean, valid Typst markup", async () => {
+    const typst = await toTypst(
+      sampleAst,
+      {
+        title: "Test Document",
+        author: "Mayank Chaudhari",
+        font: { family: "Arial", size: "11pt" },
+      },
+      {
+        paper: "a4",
+        margin: "2cm",
+        footerTypst: "context counter(page).display()",
+      },
+    );
+
+    expect(typst).toContain('#set document(title: "Test Document"');
+    expect(typst).toContain('paper: "a4"');
+    expect(typst).toContain("footer: context counter(page).display()");
+    expect(typst).toContain("= Enterprise Architecture Report");
+    expect(typst).toContain("*bold text*");
+    expect(typst).toContain("_italic text_");
+    expect(typst).toContain(
+      '#link("https://mayankchaudhari.com")[portfolio link]',
+    );
+    expect(typst).toContain("#block(stroke:");
+    expect(typst).toContain("```typescript\nconst engine = 'md2pdf';\n```");
+    expect(typst).toContain("#table(");
+    expect(typst).toContain("table.header([*Header 1*])");
+    expect(typst).toContain("#show raw: set text(font:");
+    expect(typst).toContain("#set raw(tab-size: 2)");
+  });
+
+  test("supports plugin lifecycle (root, block, inline, postprocess)", async () => {
+    const testPlugin: IPlugin = {
+      name: "admonition-plugin",
+      block: (node) => {
+        if (node.type === "code" && node.lang === "callout") {
+          return `#rect(fill: rgb("#dbeafe"), radius: 4pt)[${node.value}]\n\n`;
+        }
+        return undefined;
+      },
+      inline: (node) => {
+        if (node.type === "text" && (node as Text).value === "MAGIC") {
+          return `*✨ SPARKLING ✨*`;
+        }
+        return undefined;
+      },
+      postprocess: (source) => {
+        return `${source}\n// Appended by postprocess\n`;
+      },
+    };
+
+    const pluginAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [{ type: "text", value: "MAGIC" }],
+        },
+        {
+          type: "code",
+          lang: "callout",
+          value: "Warning: Critical Alert",
+        },
+      ],
+    };
+
+    const typst = await toTypst(pluginAst, {}, { plugins: [testPlugin] });
+
+    expect(typst).toContain("*✨ SPARKLING ✨*");
+    expect(typst).toContain(
+      '#rect(fill: rgb("#dbeafe"), radius: 4pt)[Warning: Critical Alert]',
+    );
+    expect(typst).toContain("// Appended by postprocess");
+  });
+
+  test("resolves link references, footnote definitions, and images", async () => {
+    const referenceAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "definition",
+          identifier: "google",
+          url: "https://google.com",
+        },
+        {
+          type: "footnoteDefinition",
+          identifier: "1",
+          children: [
+            {
+              type: "paragraph",
+              children: [{ type: "text", value: "This is footnote text." }],
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "linkReference",
+              identifier: "google",
+              referenceType: "full",
+              children: [{ type: "text", value: "Search Engine" }],
+            },
+            {
+              type: "footnoteReference",
+              identifier: "1",
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "image",
+              url: "https://example.com/logo.png",
+              alt: "Company Logo",
+            },
+          ],
+        },
+      ],
+    };
+
+    const typst = await toTypst(referenceAst);
+
+    expect(typst).toContain('#link("https://google.com")[Search Engine]');
+    expect(typst).toContain("#footnote[This is footnote text.]");
+    expect(typst).toContain(
+      '#image("https://example.com/logo.png", alt: "Company Logo")',
+    );
+  });
+
+  test("escapeTypstCode handles embedded and boundary backticks correctly", () => {
+    expect(escapeTypstCode("")).toBe("``");
+    expect(escapeTypstCode("const x = 1")).toBe("`const x = 1`");
+    expect(escapeTypstCode("`inline`")).toBe("`` `inline` ``");
+    expect(escapeTypstCode("`start")).toBe("`` `start ``");
+    expect(escapeTypstCode("end`")).toBe("`` end` ``");
+    expect(escapeTypstCode("code with ``two`` backticks")).toBe(
+      "```code with ``two`` backticks```",
+    );
+  });
+
+  test("formats nested lists and multi-paragraph list items with accurate indentation", async () => {
+    const listAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "list",
+          ordered: false,
+          children: [
+            {
+              type: "listItem",
+              children: [
+                {
+                  type: "paragraph",
+                  children: [{ type: "text", value: "Level 1 Item" }],
+                },
+                {
+                  type: "list",
+                  ordered: true,
+                  children: [
+                    {
+                      type: "listItem",
+                      children: [
+                        {
+                          type: "paragraph",
+                          children: [
+                            { type: "text", value: "Level 2 Ordered 1" },
+                          ],
+                        },
+                      ],
+                    },
+                    {
+                      type: "listItem",
+                      children: [
+                        {
+                          type: "paragraph",
+                          children: [
+                            { type: "text", value: "Level 2 Ordered 2" },
+                          ],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              type: "listItem",
+              children: [
+                {
+                  type: "paragraph",
+                  children: [
+                    { type: "text", value: "Multi-paragraph Item Part 1" },
+                  ],
+                },
+                {
+                  type: "paragraph",
+                  children: [
+                    { type: "text", value: "Multi-paragraph Item Part 2" },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+
+    const typst = await toTypst(listAst);
+    expect(typst).toContain("- Level 1 Item\n");
+    expect(typst).toContain("  + Level 2 Ordered 1\n");
+    expect(typst).toContain("  + Level 2 Ordered 2\n");
+    expect(typst).toContain("- Multi-paragraph Item Part 1\n");
+    expect(typst).toContain("  Multi-paragraph Item Part 2\n");
+  });
+
+  test("supports multi-block footnote definitions", async () => {
+    const footnoteAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "footnoteDefinition",
+          identifier: "multi",
+          children: [
+            {
+              type: "paragraph",
+              children: [{ type: "text", value: "Paragraph 1 of note" }],
+            },
+            {
+              type: "paragraph",
+              children: [{ type: "text", value: "Paragraph 2 of note" }],
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          children: [
+            { type: "text", value: "Statement" },
+            { type: "footnoteReference", identifier: "multi" },
+          ],
+        },
+      ],
+    };
+
+    const typst = await toTypst(footnoteAst);
+    expect(typst).toContain(
+      "#footnote[\nParagraph 1 of note\n\nParagraph 2 of note\n]",
+    );
+  });
+
+  test("renders tables with alignments, empty cells, and uneven rows", async () => {
+    const tableAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "table",
+          align: ["left", "center", "right"],
+          children: [
+            {
+              type: "tableRow",
+              children: [
+                {
+                  type: "tableCell",
+                  children: [{ type: "text", value: "Col 1" }],
+                },
+                {
+                  type: "tableCell",
+                  children: [{ type: "text", value: "Col 2" }],
+                },
+                {
+                  type: "tableCell",
+                  children: [{ type: "text", value: "Col 3" }],
+                },
+              ],
+            },
+            {
+              type: "tableRow",
+              children: [
+                {
+                  type: "tableCell",
+                  children: [{ type: "text", value: "A" }],
+                },
+                {
+                  type: "tableCell",
+                  children: [], // empty cell
+                },
+                // missing third cell (uneven row)
+              ],
+            },
+          ],
+        } as Table,
+      ],
+    };
+
+    const typst = await toTypst(tableAst);
+    expect(typst).toContain("columns: (1fr, 1fr, 1fr)");
+    expect(typst).toContain("align: (left, center, right)");
+    expect(typst).toContain("table.header([*Col 1*])");
+    expect(typst).toContain("table.header([*Col 2*])");
+    expect(typst).toContain("table.header([*Col 3*])");
+    expect(typst).toContain("  [A],\n  [],\n  [],\n");
+  });
+
+  test("verifies deterministic plugin precedence and cascading", async () => {
+    const highPrecedencePlugin: IPlugin = {
+      name: "high",
+      inline: (node) => {
+        if (node.type === "text" && (node as Text).value === "OVERRIDE") {
+          return "*HIGH WINNER*";
+        }
+        return undefined; // cascade to next plugin
+      },
+    };
+
+    const lowPrecedencePlugin: IPlugin = {
+      name: "low",
+      inline: (node) => {
+        if (node.type === "text" && (node as Text).value === "OVERRIDE") {
+          return "*LOW SHOULD NOT RUN*";
+        }
+        if (node.type === "text" && (node as Text).value === "FALLTHROUGH") {
+          return "*LOW CAUGHT*";
+        }
+        return undefined;
+      },
+    };
+
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            { type: "text", value: "OVERRIDE" },
+            { type: "text", value: " " },
+            { type: "text", value: "FALLTHROUGH" },
+          ],
+        },
+      ],
+    };
+
+    const typst = await toTypst(
+      ast,
+      {},
+      { plugins: [highPrecedencePlugin, lowPrecedencePlugin] },
+    );
+
+    expect(typst).toContain("*HIGH WINNER*");
+    expect(typst).not.toContain("*LOW SHOULD NOT RUN*");
+    expect(typst).toContain("*LOW CAUGHT*");
+  });
+
+  test("toSection compiles a standalone section with its own layout directives", async () => {
+    const sectionAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "heading",
+          depth: 2,
+          children: [{ type: "text", value: "Executive Summary" }],
+        },
+        {
+          type: "paragraph",
+          children: [{ type: "text", value: "Section content." }],
+        },
+      ],
+    };
+
+    const sectionTypst = await toSection(sectionAst, {
+      paper: "us-letter",
+      orientation: "landscape",
+      margin: "3cm",
+      headerTypst: "[Confidential]",
+      footerTypst: "[Page 1]",
+      columns: 2,
+    });
+
+    expect(sectionTypst).toContain('paper: "us-letter"');
+    expect(sectionTypst).toContain("flipped: true");
+    expect(sectionTypst).toContain("margin: 3cm");
+    expect(sectionTypst).toContain("header: [Confidential]");
+    expect(sectionTypst).toContain("footer: [Page 1]");
+    expect(sectionTypst).toContain("#set page(columns: 2)");
+    expect(sectionTypst).toContain("== Executive Summary");
+    expect(sectionTypst).toContain("Section content.");
+  });
+
+  test("toTypst compiles multi-section document with independent section layouts and page breaks", async () => {
+    const coverAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "heading",
+          depth: 1,
+          children: [{ type: "text", value: "Cover Page" }],
+        },
+      ],
+    };
+
+    const appendixAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "heading",
+          depth: 2,
+          children: [{ type: "text", value: "Appendix Data" }],
+        },
+      ],
+    };
+
+    const multiSectionTypst = await toTypst([
+      {
+        ast: coverAst,
+        props: { paper: "a4", margin: "0cm" },
+      },
+      {
+        ast: appendixAst,
+        props: {
+          paper: "a4",
+          orientation: "landscape",
+          margin: "1.5cm",
+          columns: 3,
+        },
+      },
+    ]);
+
+    expect(multiSectionTypst).toContain("margin: 0cm");
+    expect(multiSectionTypst).toContain("= Cover Page");
+    expect(multiSectionTypst).toContain("#pagebreak()");
+    expect(multiSectionTypst).toContain("flipped: true");
+    expect(multiSectionTypst).toContain("margin: 1.5cm");
+    expect(multiSectionTypst).toContain("#set page(columns: 3)");
+    expect(multiSectionTypst).toContain("== Appendix Data");
+  });
+
+  test("compiles odd and even headers and footers to valid PDF bytes", async () => {
+    const multiPageAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "heading",
+          depth: 1,
+          children: [{ type: "text", value: "Page One" }],
+        },
+        {
+          type: "thematicBreak",
+        },
+        {
+          type: "heading",
+          depth: 1,
+          children: [{ type: "text", value: "Page Two" }],
+        },
+      ],
+    };
+
+    const typst = await toTypst(
+      multiPageAst,
+      {},
+      {
+        headerTypst: {
+          default: "[Default Header]",
+          even: "[Even Page Header]",
+        },
+        footerTypst: {
+          default: "[Default Footer]",
+          even: "[Even Footer]",
+        },
+      },
+    );
+
+    expect(typst).toContain(
+      "calc.even(counter(page).get().first()) [Even Page Header] else [Default Header]",
+    );
+    expect(typst).toContain(
+      "calc.even(counter(page).get().first()) [Even Footer] else [Default Footer]",
+    );
+
+    const pdfBytes = await toPdf(
+      multiPageAst,
+      {},
+      {
+        headerTypst: { default: "[Default Header]", even: "[Even Header]" },
+        footerTypst: { default: "[Default Footer]", even: "[Even Footer]" },
+      },
+      "uint8array",
+    );
+
+    expect(pdfBytes).toBeDefined();
+    expect(pdfBytes.length).toBeGreaterThan(1000);
+    const header = Buffer.from(pdfBytes.slice(0, 5)).toString("utf-8");
+    expect(header).toBe("%PDF-");
+  });
+
+  test("supports md2docx headerAst and footerAst (single Root and multi-target default/first/even)", async () => {
+    const sampleHeaderAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "strong",
+              children: [{ type: "text", value: "Confidential" }],
+            },
+            { type: "text", value: " | Acme Corp" },
+          ],
+        },
+      ],
+    };
+
+    const firstHeaderAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [{ type: "text", value: "First Page Cover Header" }],
+        },
+      ],
+    };
+
+    const evenHeaderAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [{ type: "text", value: "Even Page Header" }],
+        },
+      ],
+    };
+
+    const sampleFooterAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [{ type: "text", value: "Page 1 of 10" }],
+        },
+      ],
+    };
+
+    const testAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "heading",
+          depth: 1,
+          children: [{ type: "text", value: "Report Document" }],
+        },
+      ],
+    };
+
+    // 1. Single Root headerAst and footerAst
+    const singleAstTypst = await toTypst(
+      testAst,
+      {},
+      {
+        headerAst: sampleHeaderAst,
+        footerAst: sampleFooterAst,
+      },
+    );
+
+    expect(singleAstTypst).toContain("header: [*Confidential* | Acme Corp]");
+    expect(singleAstTypst).toContain("footer: [Page 1 of 10]");
+
+    // 2. Multi-target headerAst (default, first, even)
+    const multiAstTypst = await toTypst(
+      testAst,
+      {},
+      {
+        headerAst: {
+          default: sampleHeaderAst,
+          first: firstHeaderAst,
+          even: evenHeaderAst,
+        },
+      },
+    );
+
+    expect(multiAstTypst).toContain(
+      "counter(page).get().first() == 1 [First Page Cover Header] else if calc.even(counter(page).get().first()) [Even Page Header] else [*Confidential* | Acme Corp]",
+    );
+
+    // Verify compiles to valid PDF bytes
+    const pdf = await toPdf(
+      testAst,
+      {},
+      {
+        headerAst: {
+          default: sampleHeaderAst,
+          first: firstHeaderAst,
+          even: evenHeaderAst,
+        },
+      },
+    );
+    expect(pdf).toBeDefined();
+    expect(pdf.length).toBeGreaterThan(1000);
+  });
+
+  test("replaces %page% and %pages% placeholders with dynamic page counter expressions", async () => {
+    const testAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [{ type: "text", value: "Page 1 content" }],
+        },
+      ],
+    };
+
+    const typst = await toTypst(
+      testAst,
+      {},
+      {
+        footerTypst: "[Page %page% of %pages%]",
+      },
+    );
+
+    expect(typst).toContain(
+      "footer: [Page #context counter(page).display() of #context counter(page).final().first()]",
+    );
+
+    const pdf = await toPdf(
+      testAst,
+      {},
+      { footerTypst: "[Page %page% of %pages%]" },
+    );
+    expect(pdf).toBeDefined();
+    expect(pdf.length).toBeGreaterThan(1000);
+  });
+
+  test("supports raw Typst header/footer escape hatches", async () => {
+    const testAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [{ type: "text", value: "Document body." }],
+        },
+      ],
+    };
+
+    // 1. Using headerTypst / footerTypst
+    const typst1 = await toTypst(
+      testAst,
+      {},
+      {
+        headerTypst:
+          "grid(columns: (1fr, auto), align(left, [*Title*]), align(right, counter(page).display()))",
+        footerTypst: "align(center, [Confidential])",
+      },
+    );
+
+    expect(typst1).toContain(
+      "header: grid(columns: (1fr, auto), align(left, [*Title*]), align(right, counter(page).display()))",
+    );
+    expect(typst1).toContain("footer: align(center, [Confidential])");
+
+    // 2. Using { default, first, even } with headerTypst
+    const typst2 = await toTypst(
+      testAst,
+      {},
+      {
+        headerTypst: {
+          first: "none",
+          even: "align(left, [*Annual Report*])",
+          default: "align(right, [*Chapter 1*])",
+        },
+      },
+    );
+
+    expect(typst2).toContain(
+      "counter(page).get().first() == 1 none else if calc.even(counter(page).get().first()) align(left, [*Annual Report*]) else align(right, [*Chapter 1*])",
+    );
+
+    // 3. Verify it compiles end-to-end to PDF bytes
+    const pdf = await toPdf(
+      testAst,
+      {},
+      {
+        headerTypst: "align(center, [*Running Header*])",
+      },
+    );
+    expect(pdf).toBeDefined();
+    expect(pdf.length).toBeGreaterThan(1000);
+  });
+
+  test("toPdf compiles full document to valid PDF bytes offline", async () => {
+    const fontData: Uint8Array[] = [];
+    if (fs.existsSync("C:\\Windows\\Fonts\\arial.ttf")) {
+      fontData.push(
+        new Uint8Array(fs.readFileSync("C:\\Windows\\Fonts\\arial.ttf")),
+      );
+    }
+    if (fs.existsSync("C:\\Windows\\Fonts\\consola.ttf")) {
+      fontData.push(
+        new Uint8Array(fs.readFileSync("C:\\Windows\\Fonts\\consola.ttf")),
+      );
+    }
+
+    const pdfBytes = await toPdf(
+      sampleAst,
+      {
+        title: "Architecture Spec",
+        author: "Mayank Chaudhari",
+        font: {
+          family: "Arial",
+          monoFamily: "Consolas",
+          data: fontData.length > 0 ? fontData : undefined,
+        },
+      },
+      {
+        paper: "a4",
+        margin: "2cm",
+      },
+      "uint8array",
+    );
+
+    expect(pdfBytes).toBeDefined();
+    expect(pdfBytes instanceof Uint8Array).toBe(true);
+    expect(pdfBytes.length).toBeGreaterThan(1000);
+
+    // Verify PDF header magic bytes "%PDF-"
+    const header = Buffer.from(pdfBytes.slice(0, 5)).toString("utf-8");
+    expect(header).toBe("%PDF-");
   });
 });

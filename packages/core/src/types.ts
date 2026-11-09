@@ -1,0 +1,114 @@
+import type { Root, RootContent } from "mdast";
+import type { Node, Parent } from "unist";
+
+export type { Root, RootContent };
+export type LengthUnit = "pt" | "in" | "mm" | "cm";
+
+export interface HeaderFooterAstOptions {
+  readonly default?: Root;
+  readonly first?: Root;
+  readonly even?: Root;
+}
+
+export type HeaderAst = Root | HeaderFooterAstOptions;
+export type FooterAst = Root | HeaderFooterAstOptions;
+
+export interface HeaderFooterTypstOptions {
+  readonly default?: string;
+  readonly first?: string;
+  readonly even?: string;
+}
+
+export type HeaderTypst = string | HeaderFooterTypstOptions;
+export type FooterTypst = string | HeaderFooterTypstOptions;
+
+export interface ISectionProps {
+  /** Paper size: "a4", "us-letter", "a5", etc. Default: "a4" */
+  paper?: "a4" | "a5" | "a6" | "us-letter" | "us-legal" | string;
+  /** Page orientation. Default: "portrait" */
+  orientation?: "portrait" | "landscape";
+  /** Margin specification in points, cm, or mm. E.g. "2.5cm" or { top: "2cm", ... } */
+  margin?:
+    | string
+    | {
+        top?: string;
+        right?: string;
+        bottom?: string;
+        left?: string;
+      };
+  /** Pre-parsed MDAST Root for section headers (matches md2docx) */
+  headerAst?: HeaderAst;
+  /** Pre-parsed MDAST Root for section footers (matches md2docx) */
+  footerAst?: FooterAst;
+  /** Explicit raw Typst header expression or { default, first, even } targets */
+  headerTypst?: HeaderTypst;
+  /** Explicit raw Typst footer expression or { default, first, even } targets */
+  footerTypst?: FooterTypst;
+  /** Number of layout columns (default: 1) */
+  columns?: number;
+  /** Page or section level plugins */
+  plugins?: IPlugin[];
+}
+
+export interface IFontOptions {
+  /** Font family name, e.g. "Arial" or "Liberation Sans" */
+  family?: string;
+  /** Monospace font family for code blocks, e.g. "Consolas" */
+  monoFamily?: string;
+  /** Default font size, e.g. "10.5pt" */
+  size?: string;
+  /** Raw font bytes to preload into the WASM compiler (offline support) */
+  data?: Uint8Array[];
+}
+
+export interface IPdfProps {
+  /** Document title metadata */
+  title?: string;
+  /** Document author(s) */
+  author?: string | string[];
+  /** Document description or keywords */
+  keywords?: string[];
+  /** Publication date */
+  date?: string;
+  /** Typography and font configurations */
+  font?: IFontOptions;
+}
+
+export interface IPluginContext {
+  pdfProps: IPdfProps;
+  pageProps: ISectionProps;
+}
+
+export type BlockChildrenProcessor = (parent: Parent, depth?: number) => string;
+export type InlineChildrenProcessor = (parent: Parent) => string;
+export type Definitions = Record<string, string>;
+export type FootnoteDefinitions = Record<string, { children: RootContent[] }>;
+
+export interface IPlugin {
+  name?: string;
+  /** Configures document-level or page-level properties before AST traversal */
+  root?: (pdfProps: IPdfProps, pageProps: ISectionProps) => void;
+  /** Intercepts block-level MDAST nodes and returns Typst markup */
+  block?: (
+    node: RootContent,
+    context: IPluginContext,
+    processBlockChildren: BlockChildrenProcessor,
+    processInlineChildren: InlineChildrenProcessor,
+  ) => string | undefined;
+  /** Intercepts inline-level MDAST nodes and returns Typst markup */
+  inline?: (
+    node: Node,
+    context: IPluginContext,
+    processInlineChildren: InlineChildrenProcessor,
+  ) => string | undefined;
+  /** Post-processes the fully generated Typst document string before WASM compilation */
+  postprocess?: (typstSource: string, context: IPluginContext) => string;
+}
+
+export type IInputMDAST = Root | { ast: Root; props?: ISectionProps }[];
+export type OutputTypeMap = {
+  uint8array: Uint8Array;
+  buffer: Buffer;
+  blob: Blob;
+};
+export type OutputType = keyof OutputTypeMap;

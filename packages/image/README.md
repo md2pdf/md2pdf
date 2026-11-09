@@ -19,35 +19,70 @@
   <img alt="license" src="https://img.shields.io/npm/l/@m2p/image" />
 </p>
 
-> @m2p/image: 
+> Image embedding and resolution plugin for `@m2p/core`. Seamlessly resolves base64 data URLs, remote URLs, and SVGs into in-memory Typst virtual shadow files.
 
 ---
 
-## ✨ Why @m2p/image?
+## ✨ Features
 
-- 
-- 
+- **In-Memory Shadow Filesystem**: Pre-resolves and maps remote images and base64 data URLs to in-memory buffers for offline WebAssembly Typst compilation without filesystem or network access.
+- **Robust Error Fallbacks**: Configurable error behaviors (`"warn"`, `"silent"`, `"throw"`, `"placeholder"`) so missing remote images never crash PDF generation.
+- **Dimension Parsing**: Supports explicit markdown dimensions: `![Alt =300x200](url)`, `![Alt | 80%x150pt](url)`, and `![Alt {width=100% height=50pt}](url)`.
+- **Layout & Sizing Control**: Flexible constraints with `maxWidth`, `maxHeight`, `fit` (`"contain" | "cover" | "stretch"`), and `align` (`"center" | "left" | "right"`).
+- **Custom Resolvers & Caching**: Extensible with custom image resolver hooks and memory caching across requests.
 
 ---
 
 ## 📦 Installation
 
 ```bash
-$ pnpm add @m2p/image
+pnpm add @m2p/image @m2p/core
 ```
 
-**_or_**
+---
 
-```bash
-$ npm install @m2p/image
+## 🚀 Quick Start
+
+```typescript
+import { toPdf } from "@m2p/core";
+import { imagePlugin } from "@m2p/image";
+
+const markdownAst = ...; // Parsed MDAST
+
+const pdfBuffer = await toPdf(
+  markdownAst,
+  { title: "My Document" },
+  {
+    plugins: [
+      imagePlugin({
+        maxWidth: "80%",
+        align: "center",
+        errorMode: "warn",
+      }),
+    ],
+  },
+  "buffer"
+);
 ```
 
-**_or_**
+---
 
-```bash
-$ yarn add @m2p/image
-```
+## ⚙️ Configuration Options
 
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `errorMode` | `"warn" \| "throw" \| "silent" \| "placeholder"` | `"warn"` | Fallback behavior when image cannot be resolved or fetched. |
+| `placeholder` | `string` | `undefined` | Fallback data URL or remote URL used when `errorMode: "placeholder"`. |
+| `timeout` | `number` | `5000` | Network timeout in milliseconds for remote images. |
+| `headers` | `Record<string, string>` | `undefined` | Custom HTTP headers sent when fetching remote assets. |
+| `maxWidth` | `string` | `undefined` | Default constraint for image width (e.g. `"100%"`, `"400pt"`). |
+| `maxHeight` | `string` | `undefined` | Default constraint for image height (e.g. `"300pt"`). |
+| `fit` | `"cover" \| "contain" \| "stretch"` | `undefined` | How image fits within its bounding box. |
+| `align` | `"center" \| "left" \| "right"` | `undefined` | Layout alignment inside page. |
+| `imageResolver` | `ImageResolver` | `undefined` | Custom resolver function to intercept and transform image sources. |
+| `cache` | `Map<string, ResolvedImageData>` | `new Map()` | In-memory cache map for image buffers. |
+
+---
 
 ## License
 

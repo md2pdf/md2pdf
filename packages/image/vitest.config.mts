@@ -1,7 +1,13 @@
+import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
 
 // https://vitejs.dev/config/
 export default defineConfig({
+  resolve: {
+    alias: {
+      "@m2p/core": resolve(import.meta.dirname, "../core/src/index.ts"),
+    },
+  },
   test: {
     environment: "node",
   },

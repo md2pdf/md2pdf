@@ -49,6 +49,32 @@ $ yarn add @m2p/core
 ```
 
 
+## 📜 API Reference
+
+### `toPdf(astInputs, pdfProps?, defaultPageProps?, outputType?)`
+
+```typescript
+function toPdf(
+  astInputs: Root | { ast: Root; props?: ISectionProps }[],
+  pdfProps?: IPdfProps,
+  defaultPageProps?: ISectionProps,
+  outputType?: "uint8array" | "buffer" | "blob",
+): Promise<Uint8Array | Buffer | Blob>;
+```
+
+#### Parameters
+
+- **`astInputs`**: An MDAST `Root` node, or an array of section descriptors `{ ast: Root, props?: ISectionProps }[]` for multi-section documents.
+- **`pdfProps`** _(optional)_: Global document properties passed to Typst compiler:
+  - `title`, `author`, `description`, `keywords`, `date`, `font`, etc.
+  - `definitionsScope` _(`"shared" | "section"`, default: `"shared"`)_: Controls the visibility and resolution scope of Markdown reference link definitions (`[ref]: url`) and footnotes across multiple sections:
+    - `"shared"`: Aggregates link definitions and footnotes across all sections. Links defined anywhere in the document resolve globally. Local section definitions take precedence on key collisions. Duplicate footnote references reuse the same numbered footnote label.
+    - `"section"`: Strictly isolates link definitions and footnotes within the section where they are declared.
+- **`defaultPageProps`** _(optional)_: Layout options applied to sections (`paper`, `orientation`, `margin`, `headerAst`, `footerAst`, `headerTypst`, `footerTypst`, `columns`, `plugins`).
+- **`outputType`** _(optional, default: `'uint8array'`)_: Target output format (`"uint8array"`, `"buffer"`, or `"blob"`).
+
+---
+
 ## License
 
 This library is licensed under the MIT open-source license.

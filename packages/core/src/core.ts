@@ -1,7 +1,10 @@
 import { compileTypstToPdf } from "./compiler";
+import { getDefinitions } from "./definitions";
 import { escapeTypstString } from "./escape";
 import { DEFAULT_SECTION_PROPS, toSection } from "./section";
 import type {
+  Definitions,
+  FootnoteDefinitions,
   IInputMDAST,
   IPdfProps,
   IPlugin,
@@ -9,6 +12,7 @@ import type {
   ISectionProps,
   OutputType,
   OutputTypeMap,
+  RootContent,
 } from "./types";
 
 export { DEFAULT_SECTION_PROPS, toSection };
@@ -82,6 +86,32 @@ export const toTypst = async (
 
   let typstOutput = buildDocumentPrelude(pdfProps);
 
+  const definitionsScope = pdfProps.definitionsScope ?? "shared";
+  let sharedDefs: Definitions | undefined;
+  let sharedFootnoteDefs: FootnoteDefinitions | undefined;
+  const sharedEmittedFootnotes =
+    definitionsScope === "shared" ? new Set<string>() : undefined;
+
+  if (definitionsScope === "shared" && sections.length > 1) {
+    sharedDefs = {};
+    sharedFootnoteDefs = {};
+    for (let i = 0; i < sections.length; i++) {
+      const { definitions, footnoteDefinitions } = getDefinitions(
+        (sections[i].ast.children as RootContent[]) || [],
+      );
+      for (const [key, val] of Object.entries(definitions)) {
+        if (!(key in sharedDefs)) {
+          sharedDefs[key] = val;
+        }
+      }
+      for (const [key, val] of Object.entries(footnoteDefinitions)) {
+        if (!(key in sharedFootnoteDefs)) {
+          sharedFootnoteDefs[key] = val;
+        }
+      }
+    }
+  }
+
   for (let i = 0; i < sections.length; i++) {
     const sec = sections[i];
     const secProps = { ...defaultPageProps, ...(sec.props || {}) };
@@ -95,6 +125,9 @@ export const toTypst = async (
       secProps,
       pdfProps,
       rootPlugins,
+      sharedDefs,
+      sharedFootnoteDefs,
+      sharedEmittedFootnotes,
     );
     typstOutput += sectionMarkup;
   }

@@ -61,6 +61,8 @@ export interface IFontOptions {
   data?: Uint8Array[];
 }
 
+export type DefinitionsScope = "shared" | "section";
+
 export interface IPdfProps {
   /** Document title metadata */
   title?: string;
@@ -72,6 +74,13 @@ export interface IPdfProps {
   date?: string;
   /** Typography and font configurations */
   font?: IFontOptions;
+  /**
+   * Scope of reference link definitions and footnotes across multiple sections.
+   * - "shared": Definitions declared in any section are available across all sections.
+   * - "section": Definitions are strictly scoped to the AST where they are declared.
+   * @default "shared"
+   */
+  definitionsScope?: DefinitionsScope;
 }
 
 export interface IPluginContext {
@@ -105,6 +114,9 @@ export interface IPlugin {
   postprocess?: (typstSource: string, context: IPluginContext) => string;
 }
 
+/**
+ * Represents the input Markdown AST tree(s) for conversion.
+ */
 export type IInputMDAST = Root | { ast: Root; props?: ISectionProps }[];
 export type OutputTypeMap = {
   uint8array: Uint8Array;

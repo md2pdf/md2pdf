@@ -14,16 +14,21 @@ export const getDefinitions = (
   const scan = (items: RootContent[]): void => {
     for (const node of items) {
       if (node.type === "definition" && "identifier" in node && "url" in node) {
-        definitions[(node.identifier as string).toUpperCase()] =
-          node.url as string;
+        const key = (node.identifier as string).toUpperCase();
+        if (!(key in definitions)) {
+          definitions[key] = node.url as string;
+        }
       } else if (
         node.type === "footnoteDefinition" &&
         "identifier" in node &&
         "children" in node
       ) {
-        footnoteDefinitions[(node.identifier as string).toUpperCase()] = {
-          children: (node as { children: RootContent[] }).children || [],
-        };
+        const key = (node.identifier as string).toUpperCase();
+        if (!(key in footnoteDefinitions)) {
+          footnoteDefinitions[key] = {
+            children: (node as { children: RootContent[] }).children || [],
+          };
+        }
       } else if (
         "children" in node &&
         Array.isArray((node as Parent).children)

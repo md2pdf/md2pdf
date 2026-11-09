@@ -1,8 +1,10 @@
 import type { Root, RootContent } from "mdast";
 import { getDefinitions } from "./definitions";
 import type {
+  Definitions,
   FooterAst,
   FooterTypst,
+  FootnoteDefinitions,
   HeaderAst,
   HeaderFooterAstOptions,
   HeaderFooterTypstOptions,
@@ -197,13 +199,22 @@ export const toSection = async (
   props?: ISectionProps,
   pdfProps?: IPdfProps,
   sharedPlugins: IPlugin[] = [],
+  externalDefinitions?: Definitions,
+  externalFootnoteDefinitions?: FootnoteDefinitions,
+  emittedFootnotes?: Set<string>,
 ): Promise<string> => {
   const sectionProps = { ...DEFAULT_SECTION_PROPS, ...props };
   const plugins = [...sharedPlugins, ...(sectionProps.plugins || [])];
 
-  const { definitions, footnoteDefinitions } = getDefinitions(
-    (node.children as RootContent[]) || [],
-  );
+  const local = getDefinitions((node.children as RootContent[]) || []);
+
+  const definitions = externalDefinitions
+    ? { ...externalDefinitions, ...local.definitions }
+    : local.definitions;
+
+  const footnoteDefinitions = externalFootnoteDefinitions
+    ? { ...externalFootnoteDefinitions, ...local.footnoteDefinitions }
+    : local.footnoteDefinitions;
 
   const context: IPluginContext = {
     pdfProps: pdfProps || {},
@@ -220,6 +231,7 @@ export const toSection = async (
     plugins,
     definitions,
     footnoteDefinitions,
+    emittedFootnotes,
   );
 
   const pageDirectives = buildSectionPageDirectives(sectionProps, visitor);

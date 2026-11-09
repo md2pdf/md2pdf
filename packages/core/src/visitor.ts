@@ -38,6 +38,7 @@ export const createInlineProcessor = (
   definitions: Definitions = {},
   footnoteDefinitions: FootnoteDefinitions = {},
   getBlockProcessor?: () => BlockChildrenProcessor | undefined,
+  emittedFootnotes: Set<string> = new Set<string>(),
 ) => {
   const processInlineChildren: InlineChildrenProcessor = (
     parent: Parent,
@@ -87,9 +88,11 @@ export const createInlineProcessor = (
 
       case "linkReference": {
         const refNode = node as LinkReference;
-        const target =
-          definitions[refNode.identifier?.toUpperCase() || ""] || "";
+        const target = definitions[refNode.identifier?.toUpperCase() || ""];
         const text = processInlineChildren(refNode);
+        if (!target) {
+          return text;
+        }
         return `#link(${escapeTypstString(target)})[${text}]`;
       }
 
@@ -104,8 +107,10 @@ export const createInlineProcessor = (
 
       case "imageReference": {
         const refNode = node as ImageReference;
-        const target =
-          definitions[refNode.identifier?.toUpperCase() || ""] || "";
+        const target = definitions[refNode.identifier?.toUpperCase() || ""];
+        if (!target) {
+          return refNode.alt ? escapeTypstText(refNode.alt) : "";
+        }
         const alt = refNode.alt
           ? `, alt: ${escapeTypstString(refNode.alt)}`
           : "";
@@ -114,15 +119,24 @@ export const createInlineProcessor = (
 
       case "footnoteReference": {
         const fnNode = node as FootnoteReference;
-        const def = footnoteDefinitions[fnNode.identifier?.toUpperCase() || ""];
+        const rawId = fnNode.identifier || "";
+        const idKey = rawId.toUpperCase();
+        const labelId = `fn-${rawId.toLowerCase().replace(/[^a-z0-9_-]/g, "-")}`;
+
+        if (emittedFootnotes.has(idKey)) {
+          return `@${labelId}`;
+        }
+
+        const def = footnoteDefinitions[idKey];
         if (def?.children?.length) {
+          emittedFootnotes.add(idKey);
           // If single paragraph, inline cleanly
           if (
             def.children.length === 1 &&
             def.children[0].type === "paragraph"
           ) {
             const body = processInlineChildren(def.children[0]).trim();
-            return `#footnote[${body}]`;
+            return `#footnote[${body}]<${labelId}>`;
           }
           // Multi-block footnote definition
           const blockFn = getBlockProcessor?.();
@@ -131,7 +145,7 @@ export const createInlineProcessor = (
               type: "root",
               children: def.children,
             } as Parent).trim();
-            return `#footnote[\n${body}\n]`;
+            return `#footnote[\n${body}\n]<${labelId}>`;
           }
           const body = def.children
             .map((c) =>
@@ -139,7 +153,7 @@ export const createInlineProcessor = (
             )
             .join("")
             .trim();
-          return `#footnote[${body}]`;
+          return `#footnote[${body}]<${labelId}>`;
         }
         return `#footnote[${escapeTypstText(fnNode.identifier)}]`;
       }
@@ -356,6 +370,7 @@ export const createTypstVisitor = (
   plugins: IPlugin[] = [],
   definitions: Definitions = {},
   footnoteDefinitions: FootnoteDefinitions = {},
+  emittedFootnotes?: Set<string>,
 ) => {
   let blockProcessorRef: BlockChildrenProcessor | undefined;
 
@@ -365,6 +380,7 @@ export const createTypstVisitor = (
     definitions,
     footnoteDefinitions,
     () => blockProcessorRef,
+    emittedFootnotes,
   );
   const block = createBlockProcessor(
     context,

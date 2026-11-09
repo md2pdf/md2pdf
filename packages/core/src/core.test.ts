@@ -840,4 +840,291 @@ describe("@m2p/core", () => {
     const header = Buffer.from(pdfBytes.slice(0, 5)).toString("utf-8");
     expect(header).toBe("%PDF-");
   });
+
+  test("definitionsScope defaults to shared across multi-section documents", async () => {
+    const section1Ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "linkReference",
+              identifier: "acme",
+              label: "acme",
+              referenceType: "shortcut",
+              children: [{ type: "text", value: "Acme Link" }],
+            },
+            {
+              type: "footnoteReference",
+              identifier: "ref1",
+              label: "ref1",
+            },
+          ],
+        },
+      ],
+    };
+
+    const section2Ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "definition",
+          identifier: "acme",
+          url: "https://acme.org",
+        },
+        {
+          type: "footnoteDefinition",
+          identifier: "ref1",
+          children: [
+            {
+              type: "paragraph",
+              children: [
+                { type: "text", value: "Shared footnote in section 2" },
+              ],
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          children: [{ type: "text", value: "Section 2 body." }],
+        },
+      ],
+    };
+
+    // 1. Default (shared)
+    const sharedTypst = await toTypst([
+      { ast: section1Ast },
+      { ast: section2Ast },
+    ]);
+
+    expect(sharedTypst).toContain('#link("https://acme.org")[Acme Link]');
+    expect(sharedTypst).toContain("#footnote[Shared footnote in section 2]");
+
+    // 2. Explicit definitionsScope: "section" (isolated)
+    const isolatedTypst = await toTypst(
+      [{ ast: section1Ast }, { ast: section2Ast }],
+      { definitionsScope: "section" },
+    );
+
+    // Section 1 should NOT resolve to the target in section 2
+    expect(isolatedTypst).not.toContain('#link("https://acme.org")[Acme Link]');
+    expect(isolatedTypst).not.toContain(
+      "#footnote[Shared footnote in section 2]",
+    );
+  });
+
+  test("definitionsScope preserves local section overrides over shared definitions", async () => {
+    const section1Ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "definition",
+          identifier: "doc",
+          url: "https://section1.example.com",
+        },
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "linkReference",
+              identifier: "doc",
+              label: "doc",
+              referenceType: "shortcut",
+              children: [{ type: "text", value: "Section 1 Link" }],
+            },
+          ],
+        },
+      ],
+    };
+
+    const section2Ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "definition",
+          identifier: "doc",
+          url: "https://section2.example.com",
+        },
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "linkReference",
+              identifier: "doc",
+              label: "doc",
+              referenceType: "shortcut",
+              children: [{ type: "text", value: "Section 2 Link" }],
+            },
+          ],
+        },
+      ],
+    };
+
+    const typst = await toTypst([{ ast: section1Ast }, { ast: section2Ast }], {
+      definitionsScope: "shared",
+    });
+
+    // Each section's local definition takes precedence in its own section
+    expect(typst).toContain(
+      '#link("https://section1.example.com")[Section 1 Link]',
+    );
+    expect(typst).toContain(
+      '#link("https://section2.example.com")[Section 2 Link]',
+    );
+  });
+
+  test("gracefully handles missing reference links and missing image references without crashing", async () => {
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "linkReference",
+              identifier: "missing-link",
+              label: "missing-link",
+              referenceType: "shortcut",
+              children: [{ type: "text", value: "Fallback Link Text" }],
+            },
+            {
+              type: "imageReference",
+              identifier: "missing-img",
+              label: "missing-img",
+              referenceType: "shortcut",
+              alt: "Fallback Alt Text",
+            },
+          ],
+        },
+      ],
+    };
+
+    const typst = await toTypst(ast);
+    // Should NOT emit broken #link("") or empty #image("")
+    expect(typst).not.toContain('#link("")');
+    expect(typst).not.toContain('#image("")');
+    expect(typst).toContain("Fallback Link Text");
+    expect(typst).toContain("Fallback Alt Text");
+  });
+
+  test("maps duplicate footnote references in the document to the same footnote label", async () => {
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            { type: "text", value: "First reference: " },
+            {
+              type: "footnoteReference",
+              identifier: "f1",
+              label: "f1",
+            },
+            { type: "text", value: ". Second reference: " },
+            {
+              type: "footnoteReference",
+              identifier: "f1",
+              label: "f1",
+            },
+          ],
+        },
+        {
+          type: "footnoteDefinition",
+          identifier: "f1",
+          children: [
+            {
+              type: "paragraph",
+              children: [{ type: "text", value: "Shared body text" }],
+            },
+          ],
+        },
+      ],
+    };
+
+    const typst = await toTypst(ast);
+    // First occurrence emits footnote definition with label
+    expect(typst).toContain("#footnote[Shared body text]<fn-f1>");
+    // Second occurrence refers back to label @fn-f1 rather than duplicating the footnote
+    expect(typst).toContain("@fn-f1");
+  });
+
+  test("matches definitions and footnotes case-insensitively per CommonMark spec", async () => {
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "linkReference",
+              identifier: "my-target",
+              label: "my-target",
+              referenceType: "shortcut",
+              children: [{ type: "text", value: "Case Test" }],
+            },
+          ],
+        },
+        {
+          type: "definition",
+          identifier: "MY-TARGET",
+          url: "https://case-insensitive.example.com",
+        },
+      ],
+    };
+
+    const typst = await toTypst(ast);
+    expect(typst).toContain(
+      '#link("https://case-insensitive.example.com")[Case Test]',
+    );
+  });
+
+  test("shared pool resolves in document order (first declaration wins in shared pool)", async () => {
+    const s1: Root = {
+      type: "root",
+      children: [
+        {
+          type: "definition",
+          identifier: "global",
+          url: "https://first-section.org",
+        },
+      ],
+    };
+    const s2: Root = {
+      type: "root",
+      children: [
+        {
+          type: "definition",
+          identifier: "global",
+          url: "https://second-section.org",
+        },
+      ],
+    };
+    const s3: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "linkReference",
+              identifier: "global",
+              label: "global",
+              referenceType: "shortcut",
+              children: [{ type: "text", value: "Section 3 Consumer" }],
+            },
+          ],
+        },
+      ],
+    };
+
+    const typst = await toTypst([{ ast: s1 }, { ast: s2 }, { ast: s3 }], {
+      definitionsScope: "shared",
+    });
+
+    // Section 3 consumes first declared definition from section 1
+    expect(typst).toContain(
+      '#link("https://first-section.org")[Section 3 Consumer]',
+    );
+  });
 });

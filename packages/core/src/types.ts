@@ -1,7 +1,53 @@
-import type { Root, RootContent } from "mdast";
+import type {
+  Delete,
+  Emphasis,
+  FootnoteDefinition,
+  FootnoteReference,
+  Heading,
+  Image,
+  ImageReference,
+  InlineCode,
+  Link,
+  LinkReference,
+  List,
+  ListItem,
+  Paragraph,
+  Root,
+  RootContent,
+  Strong,
+  Table,
+  TableCell,
+  TableRow,
+  Text,
+  ThematicBreak,
+} from "mdast";
 import type { Node, Parent } from "unist";
 
-export type { Root, RootContent };
+export type {
+  Delete,
+  Emphasis,
+  FootnoteDefinition,
+  FootnoteReference,
+  Heading,
+  Image,
+  ImageReference,
+  InlineCode,
+  Link,
+  LinkReference,
+  List,
+  ListItem,
+  Node,
+  Paragraph,
+  Parent,
+  Root,
+  RootContent,
+  Strong,
+  Table,
+  TableCell,
+  TableRow,
+  Text,
+  ThematicBreak,
+};
 export type LengthUnit = "pt" | "in" | "mm" | "cm";
 
 export interface HeaderFooterAstOptions {
@@ -81,11 +127,17 @@ export interface IPdfProps {
    * @default "shared"
    */
   definitionsScope?: DefinitionsScope;
+  /** In-memory virtual shadow files for the Typst compiler (e.g. images, SVGs, fonts) */
+  shadowFiles?: Record<string, Uint8Array>;
 }
 
 export interface IPluginContext {
   pdfProps: IPdfProps;
   pageProps: ISectionProps;
+  /** In-memory virtual shadow files for the Typst compiler (e.g. images, SVGs, fonts) */
+  shadowFiles?: Record<string, Uint8Array>;
+  /** Pre-parsed link and image reference definitions */
+  definitions?: Definitions;
 }
 
 export type BlockChildrenProcessor = (parent: Parent, depth?: number) => string;
@@ -97,6 +149,11 @@ export interface IPlugin {
   name?: string;
   /** Configures document-level or page-level properties before AST traversal */
   root?: (pdfProps: IPdfProps, pageProps: ISectionProps) => void;
+  /** Pre-processes the AST(s) asynchronously before Typst generation (e.g. fetching assets) */
+  preprocess?: (
+    astInputs: IInputMDAST,
+    context: IPluginContext,
+  ) => Promise<void> | void;
   /** Intercepts block-level MDAST nodes and returns Typst markup */
   block?: (
     node: RootContent,

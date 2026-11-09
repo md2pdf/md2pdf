@@ -2,6 +2,7 @@ import { compileTypstToPdf } from "./compiler";
 import { getDefinitions } from "./definitions";
 import { escapeTypstString } from "./escape";
 import { DEFAULT_SECTION_PROPS, toSection } from "./section";
+
 import type {
   Definitions,
   FootnoteDefinitions,
@@ -48,8 +49,8 @@ const buildDocumentPrelude = (pdfProps: IPdfProps): string => {
   // 3. Monospace font configuration for raw code blocks & tab-size
   const monoFam = pdfProps.font?.monoFamily
     ? `"${pdfProps.font.monoFamily}", `
-    : '"Consolas", "Courier New", "DejaVu Sans Mono", ';
-  prelude += `#show raw: set text(font: (${monoFam}"monospace"))\n`;
+    : '"Consolas", "Courier New", "DejaVu Sans Mono"';
+  prelude += `#show raw: set text(font: (${monoFam}))\n`;
   prelude += `#set raw(tab-size: 2)\n`;
 
   return prelude ? `${prelude}\n` : "";
@@ -82,7 +83,19 @@ export const toTypst = async (
   const context: IPluginContext = {
     pdfProps,
     pageProps: defaultPageProps,
+    shadowFiles: { ...(pdfProps.shadowFiles || {}) },
   };
+
+  for (let i = 0; i < rootPlugins.length; i++) {
+    await rootPlugins[i].preprocess?.(astInputs, context);
+  }
+
+  if (context.shadowFiles) {
+    pdfProps.shadowFiles = {
+      ...(pdfProps.shadowFiles || {}),
+      ...context.shadowFiles,
+    };
+  }
 
   let typstOutput = buildDocumentPrelude(pdfProps);
 
@@ -155,6 +168,7 @@ export const toPdf = async <T extends OutputType = "uint8array">(
   const typstSource = await toTypst(astInputs, pdfProps, defaultPageProps);
   const pdfBytes = await compileTypstToPdf(typstSource, {
     fonts: pdfProps.font?.data,
+    shadowFiles: pdfProps.shadowFiles,
   });
 
   switch (outputType) {

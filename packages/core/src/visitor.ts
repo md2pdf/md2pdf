@@ -2,8 +2,6 @@ import type {
   Delete,
   Emphasis,
   FootnoteReference,
-  Image,
-  ImageReference,
   InlineCode,
   Link,
   LinkReference,
@@ -23,6 +21,7 @@ import type {
   IPlugin,
   IPluginContext,
 } from "./types";
+import { warnOnce } from "./warn";
 
 /**
  * Creates an inline content processor that translates MDAST inline nodes to Typst markup.
@@ -96,25 +95,11 @@ export const createInlineProcessor = (
         return `#link(${escapeTypstString(target)})[${text}]`;
       }
 
-      case "image": {
-        const imgNode = node as Image;
-        const url = escapeTypstString(imgNode.url || "");
-        const alt = imgNode.alt
-          ? `, alt: ${escapeTypstString(imgNode.alt)}`
-          : "";
-        return `#image(${url}${alt})`;
-      }
-
+      case "image":
       case "imageReference": {
-        const refNode = node as ImageReference;
-        const target = definitions[refNode.identifier?.toUpperCase() || ""];
-        if (!target) {
-          return refNode.alt ? escapeTypstText(refNode.alt) : "";
-        }
-        const alt = refNode.alt
-          ? `, alt: ${escapeTypstString(refNode.alt)}`
-          : "";
-        return `#image(${escapeTypstString(target)}${alt})`;
+        warnOnce("image", "Please add @m2p/image plugin to support images.");
+        const alt = (node as { alt?: string | null }).alt;
+        return alt ? escapeTypstText(alt) : "";
       }
 
       case "footnoteReference": {

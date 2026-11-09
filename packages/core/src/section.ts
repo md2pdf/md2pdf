@@ -219,6 +219,8 @@ export const toSection = async (
   const context: IPluginContext = {
     pdfProps: pdfProps || {},
     pageProps: sectionProps,
+    shadowFiles: pdfProps?.shadowFiles,
+    definitions,
   };
 
   // Run root/section initialization hooks on plugins

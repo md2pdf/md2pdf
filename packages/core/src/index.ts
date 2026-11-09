@@ -7,19 +7,17 @@ export {
   toSection,
   toTypst,
 } from "./core";
-
 // Plugin Authoring Helpers
 export {
   escapeTypstCode,
   escapeTypstString,
   escapeTypstText,
 } from "./escape";
-
 export {
   buildSectionPageDirectives,
   compileHeaderAst,
   compileHeaderTypst,
 } from "./section";
-
 // Type Contracts
 export * from "./types";
+export { warnOnce } from "./warn";

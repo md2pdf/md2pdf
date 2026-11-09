@@ -1,10 +1,11 @@
 import * as fs from "node:fs";
 import type { Root, Table, Text } from "mdast";
-import { describe, expect, test } from "vitest";
+import { describe, expect, test, vi } from "vitest";
 import { toPdf, toTypst } from "./core";
 import { escapeTypstCode } from "./escape";
 import { toSection } from "./section";
 import type { IPlugin } from "./types";
+import { warnOnce } from "./warn";
 
 describe("@m2p/core", () => {
   const sampleAst: Root = {
@@ -190,7 +191,7 @@ describe("@m2p/core", () => {
     expect(typst).toContain("// Appended by postprocess");
   });
 
-  test("resolves link references, footnote definitions, and images", async () => {
+  test("resolves link references and footnote definitions", async () => {
     const referenceAst: Root = {
       type: "root",
       children: [
@@ -224,16 +225,6 @@ describe("@m2p/core", () => {
             },
           ],
         },
-        {
-          type: "paragraph",
-          children: [
-            {
-              type: "image",
-              url: "https://example.com/logo.png",
-              alt: "Company Logo",
-            },
-          ],
-        },
       ],
     };
 
@@ -241,9 +232,6 @@ describe("@m2p/core", () => {
 
     expect(typst).toContain('#link("https://google.com")[Search Engine]');
     expect(typst).toContain("#footnote[This is footnote text.]");
-    expect(typst).toContain(
-      '#image("https://example.com/logo.png", alt: "Company Logo")',
-    );
   });
 
   test("escapeTypstCode handles embedded and boundary backticks correctly", () => {
@@ -1126,5 +1114,80 @@ describe("@m2p/core", () => {
     expect(typst).toContain(
       '#link("https://first-section.org")[Section 3 Consumer]',
     );
+  });
+
+  test("warns once when image node is encountered without image plugin", async () => {
+    warnOnce.reset();
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "image",
+              url: "https://example.com/photo.png",
+              alt: "Sample Image",
+            },
+            {
+              type: "image",
+              url: "https://example.com/another.png",
+              alt: "Second Image",
+            },
+          ],
+        },
+      ],
+    };
+
+    const typst = await toTypst(ast);
+    expect(typst).not.toContain("#image");
+
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy).toHaveBeenCalledWith(
+      "[m2p] Please add @m2p/image plugin to support images.",
+    );
+
+    warnSpy.mockRestore();
+  });
+
+  test("compiles documents with fallback image nodes to PDF without crashing", async () => {
+    const pngBase64 =
+      "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            { type: "text", value: "Document with embedded images:" },
+            {
+              type: "image",
+              url: pngBase64,
+              alt: "Inline Base64 Dot",
+            },
+            {
+              type: "image",
+              url: "https://example.com/non-existent-broken-image-404.png",
+              alt: "Broken Remote Image",
+            },
+          ],
+        },
+      ],
+    };
+
+    const pdfBytes = await toPdf(
+      ast,
+      { title: "Image Test" },
+      { paper: "a4", margin: "2cm" },
+      "uint8array",
+    );
+
+    expect(pdfBytes).toBeDefined();
+    expect(pdfBytes.length).toBeGreaterThan(100);
+    const header = Buffer.from(pdfBytes.slice(0, 5)).toString("utf-8");
+    expect(header).toBe("%PDF-");
   });
 });

@@ -7,6 +7,8 @@ import {
 export interface ICompileTypstOptions {
   /** Raw font file buffers to embed into the WASM compiler */
   fonts?: Uint8Array[];
+  /** In-memory shadow files (e.g. decoded images) mapped into the WASM virtual filesystem */
+  shadowFiles?: Record<string, Uint8Array>;
 }
 
 /**
@@ -22,6 +24,12 @@ export const compileTypstToPdf = async (
   await compiler.init({
     beforeBuild: [loadFonts(fontList, { assets: false })],
   });
+
+  if (options.shadowFiles) {
+    for (const [filePath, content] of Object.entries(options.shadowFiles)) {
+      compiler.mapShadow(filePath, content);
+    }
+  }
 
   compiler.addSource("/main.typ", typstSource);
 

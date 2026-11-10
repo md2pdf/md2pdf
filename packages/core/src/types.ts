@@ -109,6 +109,14 @@ export interface IFontOptions {
 
 export type DefinitionsScope = "shared" | "section";
 
+export type WasmModuleRef =
+  | string
+  | RequestInfo
+  | URL
+  | Response
+  | BufferSource
+  | WebAssembly.Module;
+
 export interface IPdfProps {
   /** Document title metadata */
   title?: string;
@@ -129,6 +137,19 @@ export interface IPdfProps {
   definitionsScope?: DefinitionsScope;
   /** In-memory virtual shadow files for the Typst compiler (e.g. images, SVGs, fonts) */
   shadowFiles?: Record<string, Uint8Array>;
+  /**
+   * Explicit URL to the Typst WebAssembly module (`typst_ts_web_compiler_bg.wasm`).
+   * If not provided in browser or edge environments, the compiler defaults to fetching
+   * from the official jsDelivr CDN (`https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm`),
+   * with automatic fallback to the GitHub raw backup CDN (`https://raw.githubusercontent.com/md2pdf/md2pdf/main/typst_ts_web_compiler_bg.wasm`).
+   */
+  wasmUrl?: string;
+  /**
+   * Advanced callback to fetch or resolve the Typst WebAssembly module in browser/edge environments.
+   * Can return a URL string, Request, Response, BufferSource, or WebAssembly.Module.
+   * Takes precedence over `wasmUrl` if both are specified.
+   */
+  getModule?: () => WasmModuleRef | Promise<WasmModuleRef>;
 }
 
 export interface IPluginContext {
@@ -158,14 +179,14 @@ export interface IPlugin {
   block?: (
     node: RootContent,
     context: IPluginContext,
-    processBlockChildren: BlockChildrenProcessor,
-    processInlineChildren: InlineChildrenProcessor,
+    processBlockChildren?: BlockChildrenProcessor,
+    processInlineChildren?: InlineChildrenProcessor,
   ) => string | undefined;
   /** Intercepts inline-level MDAST nodes and returns Typst markup */
   inline?: (
     node: Node,
     context: IPluginContext,
-    processInlineChildren: InlineChildrenProcessor,
+    processInlineChildren?: InlineChildrenProcessor,
   ) => string | undefined;
   /** Post-processes the fully generated Typst document string before WASM compilation */
   postprocess?: (typstSource: string, context: IPluginContext) => string;

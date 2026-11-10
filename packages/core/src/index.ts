@@ -1,5 +1,10 @@
 // Public Compiler & API Primitives
-export { compileTypstToPdf, type ICompileTypstOptions } from "./compiler";
+export {
+  BACKUP_TYPST_WASM_CDN,
+  compileTypstToPdf,
+  type ICompileTypstOptions,
+  OFFICIAL_TYPST_WASM_CDN,
+} from "./compiler";
 export {
   DEFAULT_PAGE_PROPS,
   DEFAULT_SECTION_PROPS,

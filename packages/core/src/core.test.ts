@@ -1190,4 +1190,47 @@ describe("@m2p/core", () => {
     const header = Buffer.from(pdfBytes.slice(0, 5)).toString("utf-8");
     expect(header).toBe("%PDF-");
   });
+
+  test("exports official and backup WASM CDN constants", async () => {
+    const { BACKUP_TYPST_WASM_CDN, OFFICIAL_TYPST_WASM_CDN } = await import(
+      "./compiler"
+    );
+
+    expect(OFFICIAL_TYPST_WASM_CDN).toBe(
+      "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm",
+    );
+    expect(BACKUP_TYPST_WASM_CDN).toBe(
+      "https://raw.githubusercontent.com/md2pdf/md2pdf/main/typst_ts_web_compiler_bg.wasm",
+    );
+  });
+
+  test("forwards wasmUrl and custom getModule options in toPdf", async () => {
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [{ type: "text", value: "Testing custom WASM loader" }],
+        },
+      ],
+    };
+
+    let customGetModuleCalled = false;
+    const pdfBytes = await toPdf(
+      ast,
+      {
+        wasmUrl: "https://example.com/mock.wasm",
+        getModule: () => {
+          customGetModuleCalled = true;
+          // In Node test environment, returning undefined lets the compiler fallback to node bindings
+          return undefined as never;
+        },
+      },
+      { paper: "a4" },
+    );
+
+    expect(customGetModuleCalled).toBe(true);
+    expect(pdfBytes).toBeDefined();
+    expect(pdfBytes.length).toBeGreaterThan(50);
+  });
 });

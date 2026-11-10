@@ -69,20 +69,20 @@ const pdfBuffer = await toPdf(
 
 ## ⚙️ Configuration Options
 
-| Option | Type | Default | Description |
-| :--- | :--- | :--- | :--- |
-| `errorMode` | `"warn" \| "throw" \| "silent" \| "placeholder"` | `"warn"` | Fallback behavior when image cannot be resolved or fetched. |
-| `placeholder` | `string` | `undefined` | Fallback data URL or remote URL used when `errorMode: "placeholder"`. |
-| `timeout` | `number` | `5000` | Network timeout in milliseconds for remote images. |
-| `headers` | `Record<string, string>` | `undefined` | Custom HTTP headers sent when fetching remote assets. |
-| `maxWidth` | `string` | `undefined` | Default constraint for image width (e.g. `"100%"`, `"400pt"`). |
-| `maxHeight` | `string` | `undefined` | Default constraint for image height (e.g. `"300pt"`). |
-| `fit` | `"cover" \| "contain" \| "stretch"` | `undefined` | How image fits within its bounding box. |
-| `align` | `"center" \| "left" \| "right"` | `undefined` | Layout alignment inside page. |
-| `imageResolver` | `ImageResolver` | `undefined` | Custom resolver function to intercept and transform image sources. |
-| `cache` | `Record<string, Promise<unknown>> \| Map<string, ResolvedImageData>` | `undefined` | In-memory cache object or map for resolved image buffers. |
-| `cacheConfig` | `CacheConfigType` | `{ cacheMode: "both", parallel: true }` | Persistent cache configuration powered by `@m2d/cache` (IndexedDB + memory). |
-| `maxAgeMinutes` | `number` | `10080` (7 days) | Stale threshold in minutes for persistent cache cleanup. |
+| Option          | Type                                                                 | Default                                 | Description                                                                  |
+| :-------------- | :------------------------------------------------------------------- | :-------------------------------------- | :--------------------------------------------------------------------------- |
+| `errorMode`     | `"warn" \| "throw" \| "silent" \| "placeholder"`                     | `"warn"`                                | Fallback behavior when image cannot be resolved or fetched.                  |
+| `placeholder`   | `string`                                                             | `undefined`                             | Fallback data URL or remote URL used when `errorMode: "placeholder"`.        |
+| `timeout`       | `number`                                                             | `5000`                                  | Network timeout in milliseconds for remote images.                           |
+| `headers`       | `Record<string, string>`                                             | `undefined`                             | Custom HTTP headers sent when fetching remote assets.                        |
+| `maxWidth`      | `string`                                                             | `undefined`                             | Default constraint for image width (e.g. `"100%"`, `"400pt"`).               |
+| `maxHeight`     | `string`                                                             | `undefined`                             | Default constraint for image height (e.g. `"300pt"`).                        |
+| `fit`           | `"cover" \| "contain" \| "stretch"`                                  | `undefined`                             | How image fits within its bounding box.                                      |
+| `align`         | `"center" \| "left" \| "right"`                                      | `undefined`                             | Layout alignment inside page.                                                |
+| `imageResolver` | `ImageResolver`                                                      | `undefined`                             | Custom resolver function to intercept and transform image sources.           |
+| `cache`         | `Record<string, Promise<unknown>> \| Map<string, ResolvedImageData>` | `undefined`                             | In-memory cache object or map for resolved image buffers.                    |
+| `cacheConfig`   | `CacheConfigType`                                                    | `{ cacheMode: "both", parallel: true }` | Persistent cache configuration powered by `@m2d/cache` (IndexedDB + memory). |
+| `maxAgeMinutes` | `number`                                                             | `10080` (7 days)                        | Stale threshold in minutes for persistent cache cleanup.                     |
 
 ---
 

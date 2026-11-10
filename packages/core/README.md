@@ -25,8 +25,8 @@
 
 ## ✨ Why @m2p/core?
 
-- 
-- 
+-
+-
 
 ---
 
@@ -47,7 +47,6 @@ $ npm install @m2p/core
 ```bash
 $ yarn add @m2p/core
 ```
-
 
 ## 📜 API Reference
 

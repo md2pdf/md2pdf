@@ -45,7 +45,7 @@ pnpm add @m2p/mermaid @m2p/core
 
 ## 🚀 Quick Start
 
-```typescript
+````typescript
 import { toPdf } from "@m2p/core";
 import { mermaidPlugin } from "@m2p/mermaid";
 
@@ -65,7 +65,7 @@ const pdfBuffer = await toPdf(
   },
   "uint8array",
 );
-```
+````
 
 ---
 

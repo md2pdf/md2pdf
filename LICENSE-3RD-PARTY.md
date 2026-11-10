@@ -6,9 +6,9 @@ This project incorporates components from the following open-source projects:
 
 ## 1. Typst.ts (`@myriaddreamin/typst.ts`, `@myriaddreamin/typst-ts-web-compiler`, `@myriaddreamin/typst-ts-renderer`)
 
-* **Repository:** https://github.com/Myriad-Dreamin/typst.ts
-* **License:** Apache License, Version 2.0
-* **Copyright:** Copyright (c) 2023-present Myriad-Dreamin
+- **Repository:** https://github.com/Myriad-Dreamin/typst.ts
+- **License:** Apache License, Version 2.0
+- **Copyright:** Copyright (c) 2023-present Myriad-Dreamin
 
 ```
                                  Apache License

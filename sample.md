@@ -1,4 +1,5 @@
 ---
+
 title: "Markdown to PDF Syntax Showcase"
 description: "A comprehensive reference document demonstrating all Markdown, Math, Mermaid diagrams, images, and extended MDAST syntax compiled to publication-grade PDF via md2pdf and Typst WebAssembly."
 author: "Mayank Kumar Chaudhari"
@@ -84,6 +85,7 @@ A comprehensive living document showcasing standard Markdown, GitHub Flavored Ma
 ### Text Formatting
 
 You can emphasize text using **bold**, _italic_, **_bold and italic_**, ~~strikethrough~~, `inline code`, and ==highlighted text==.
+
 - **Bold text**: `**bold**` or `__bold__`
 - _Italic text_: `*italic*` or `_italic_`
 - _**Bold and Italic**_: `***bold and italic***`
@@ -99,6 +101,7 @@ You can emphasize text using **bold**, _italic_, **_bold and italic_**, ~~strike
 > — _md2pdf Design Philosophy_
 
 Nested blockquote:
+
 > Outer quote level 1
 > > Nested quote level 2
 > > > Deeply nested quote level 3
@@ -191,7 +194,7 @@ export async function convertMarkdown(md: string): Promise<Uint8Array> {
     tree,
     { title: "Executive Report", author: "md2pdf Engine" },
     { plugins: [mermaidPlugin(), imagePlugin()] },
-    "uint8array"
+    "uint8array",
   )) as Uint8Array;
 }
 ```
@@ -225,27 +228,27 @@ def transform_ast(node):
 
 ### Standard GFM Table
 
-| Package        | Purpose                           | Category | Status |
-| :------------- | :-------------------------------- | :------: | -----: |
-| `@m2p/core`    | Core MDAST to Typst & PDF engine  |  Engine  | Stable |
-| `@m2p/image`   | Remote & base64 image resolver    |  Plugin  | Stable |
-| `@m2p/mermaid` | Vector SVG diagram compiler       |  Plugin  | Stable |
-| `@app/web`     | Interactive WebAssembly demo app  |   App    | Active |
+| Package        | Purpose                          | Category | Status |
+| :------------- | :------------------------------- | :------: | -----: |
+| `@m2p/core`    | Core MDAST to Typst & PDF engine |  Engine  | Stable |
+| `@m2p/image`   | Remote & base64 image resolver   |  Plugin  | Stable |
+| `@m2p/mermaid` | Vector SVG diagram compiler      |  Plugin  | Stable |
+| `@app/web`     | Interactive WebAssembly demo app |   App    | Active |
 
 ### Column Alignments
 
 | Left Aligned | Centered Content | Right Aligned |
 | :----------- | :--------------: | ------------: |
-| Item Alpha   |        42        |       $19.99  |
-| Item Beta    |       128        |      $149.50  |
-| Item Gamma   |       1024       |    $1,200.00  |
+| Item Alpha   |        42        |        $19.99 |
+| Item Beta    |       128        |       $149.50 |
+| Item Gamma   |       1024       |     $1,200.00 |
 
 ### Multi-line and Formatted Cells
 
-| Metric        | Details                                                                                 | Target     |
-| :------------ | :-------------------------------------------------------------------------------------- | :--------- |
+| Metric        | Details                                                                                  | Target     |
+| :------------ | :--------------------------------------------------------------------------------------- | :--------- |
 | Test Coverage | Unit test coverage for AST conversions.<br>- Core Engine: >90%<br>- Plugin modules: >85% | **90%**    |
-| Cold Start    | Pure WebAssembly execution with zero headless browser startup.<br><em>~15ms-45ms</em>   | **< 50ms** |
+| Cold Start    | Pure WebAssembly execution with zero headless browser startup.<br><em>~15ms-45ms</em>    | **< 50ms** |
 
 ### Nested HTML Tables
 
@@ -589,6 +592,7 @@ Typst
 ### Inline Formatting & Badges
 
 You can use raw HTML tags such as:
+
 - <kbd>Ctrl</kbd> + <kbd>C</kbd> / <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>
 - <mark style="background-color: #fef08a; padding: 2px 6px; border-radius: 4px;">Highlighted text with background</mark>
 - Status: <span style="color: #16a34a; font-weight: bold;">● Active</span> / <span style="color: #dc2626; font-weight: bold;">■ Inactive</span>

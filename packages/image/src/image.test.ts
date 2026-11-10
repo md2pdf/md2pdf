@@ -606,4 +606,36 @@ describe("@m2p/image plugin integration", () => {
     const header = String.fromCharCode(...pdfBytes.subarray(0, 5));
     expect(header).toBe("%PDF-");
   });
+
+  test("supports @m2d/cache configuration and postprocess cleanup", async () => {
+    const customCache: Record<string, Promise<unknown>> = {};
+    const plugin = imagePlugin({
+      cache: customCache,
+      cacheConfig: { cacheMode: "memory" },
+      maxAgeMinutes: 60,
+    });
+
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "image",
+              url: TINY_PNG_DATA_URL,
+              alt: "Cached PNG",
+            },
+          ],
+        },
+      ],
+    };
+
+    const context: any = { shadowFiles: {} };
+    await plugin.preprocess?.(ast, context);
+    expect(Object.keys(context.shadowFiles).length).toBe(1);
+
+    const typst = plugin.postprocess?.("#document()", context);
+    expect(typst).toBe("#document()");
+  });
 });

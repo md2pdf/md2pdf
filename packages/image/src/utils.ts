@@ -1,3 +1,4 @@
+import type { IInputMDAST, Image, ImageReference } from "@m2p/core";
 import type { ImageDimensions } from "./types";
 
 /**
@@ -229,4 +230,63 @@ export const fetchImageBuffer = async (
   } finally {
     if (timer) clearTimeout(timer);
   }
+};
+
+/**
+ * Traverses MDAST across sections to collect image URLs and link definitions.
+ * Resolves indirect reference-style image nodes (`![alt][id]`) to target URLs.
+ */
+export const collectImageUrls = (
+  astInputs: IInputMDAST,
+  initialDefinitions?: Record<string, string>,
+): {
+  targets: Array<{ url: string; node: Image | ImageReference }>;
+  definitions: Record<string, string>;
+} => {
+  const definitions: Record<string, string> = { ...initialDefinitions };
+  const references: ImageReference[] = [];
+  const targets: Array<{ url: string; node: Image | ImageReference }> = [];
+
+  const visit = (node: unknown): void => {
+    if (!node || typeof node !== "object") return;
+    const n = node as {
+      type?: string;
+      url?: string;
+      identifier?: string;
+      children?: unknown[];
+    };
+
+    if (n.type === "definition" && n.identifier && n.url) {
+      definitions[n.identifier.toUpperCase()] = n.url.trim();
+    } else if (
+      n.type === "image" &&
+      typeof n.url === "string" &&
+      n.url.trim()
+    ) {
+      targets.push({ url: n.url.trim(), node: n as Image });
+    } else if (n.type === "imageReference" && n.identifier) {
+      references.push(n as ImageReference);
+    }
+
+    if (Array.isArray(n.children)) {
+      for (const child of n.children) {
+        visit(child);
+      }
+    }
+  };
+
+  const sections = Array.isArray(astInputs) ? astInputs : [{ ast: astInputs }];
+  for (const sec of sections) {
+    visit(sec.ast);
+  }
+
+  for (const ref of references) {
+    const id = ref.identifier?.toUpperCase() || "";
+    const targetUrl = definitions[id];
+    if (targetUrl) {
+      targets.push({ url: targetUrl, node: ref });
+    }
+  }
+
+  return { targets, definitions };
 };

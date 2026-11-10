@@ -80,7 +80,9 @@ const pdfBuffer = await toPdf(
 | `fit` | `"cover" \| "contain" \| "stretch"` | `undefined` | How image fits within its bounding box. |
 | `align` | `"center" \| "left" \| "right"` | `undefined` | Layout alignment inside page. |
 | `imageResolver` | `ImageResolver` | `undefined` | Custom resolver function to intercept and transform image sources. |
-| `cache` | `Map<string, ResolvedImageData>` | `new Map()` | In-memory cache map for image buffers. |
+| `cache` | `Record<string, Promise<unknown>> \| Map<string, ResolvedImageData>` | `undefined` | In-memory cache object or map for resolved image buffers. |
+| `cacheConfig` | `CacheConfigType` | `{ cacheMode: "both", parallel: true }` | Persistent cache configuration powered by `@m2d/cache` (IndexedDB + memory). |
+| `maxAgeMinutes` | `number` | `10080` (7 days) | Stale threshold in minutes for persistent cache cleanup. |
 
 ---
 

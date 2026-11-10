@@ -1,4 +1,9 @@
 import {
+  type CacheConfigType,
+  createPersistentCache,
+  simpleCleanup,
+} from "@m2d/cache";
+import {
   escapeTypstString,
   escapeTypstText,
   type IInputMDAST,
@@ -8,13 +13,30 @@ import {
   type IPluginContext,
 } from "@m2p/core";
 import type { Node } from "unist";
-import type { IImagePluginOptions, ResolvedImageData } from "./types";
+import type {
+  IImagePluginOptions,
+  ImageErrorData,
+  ImageResolver,
+  ResolvedImageData,
+} from "./types";
 import {
+  collectImageUrls,
   decodeDataUrl,
   fetchImageBuffer,
   parseImageDimensions,
   TRANSPARENT_1X1_GIF,
 } from "./utils";
+
+const NAMESPACE = "m2p-img";
+
+const shouldCacheImage = (
+  res: ResolvedImageData | ImageErrorData | undefined,
+): boolean => {
+  if (!res) return false;
+  if ("isError" in res && res.isError) return false;
+  if (!("data" in res) || !res.data || res.data.length === 0) return false;
+  return true;
+};
 
 const defaultOptions: IImagePluginOptions = {
   errorMode: "warn",
@@ -27,11 +49,82 @@ const defaultOptions: IImagePluginOptions = {
  */
 export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
   const options: IImagePluginOptions = { ...defaultOptions, ...pluginOptions };
-  const memoryCache = options.cache ?? new Map<string, ResolvedImageData>();
+  const externalCache = (
+    options.cache && !(options.cache instanceof Map) ? options.cache : undefined
+  ) as
+    | Record<string, Promise<ResolvedImageData | ImageErrorData | undefined>>
+    | undefined;
+
+  const cacheConfig = {
+    cache: externalCache,
+    ...options.cacheConfig,
+  } as CacheConfigType<ResolvedImageData | ImageErrorData | undefined>;
+
+  const maxAgeMinutes = options.maxAgeMinutes ?? 7 * 24 * 60;
+  let cleanupDone = false;
+
   const failedUrls = new Set<string>();
   const imageMap = new Map<string, string>();
 
   let imageCounter = 0;
+
+  const defaultResolver: ImageResolver = async (src, opt, node) => {
+    if (options.cache instanceof Map && options.cache.has(src)) {
+      const cached = options.cache.get(src);
+      if (cached) return cached;
+    }
+
+    if (opt.imageResolver) {
+      const res = await opt.imageResolver(src, opt, node);
+      if (options.cache instanceof Map && "data" in res) {
+        options.cache.set(src, res);
+      }
+      return res;
+    }
+
+    if (src.startsWith("data:image/")) {
+      const decoded = decodeDataUrl(src);
+      if (!decoded) {
+        return {
+          isError: true,
+          errorReason: `Failed to decode base64 data URL: ${src.slice(0, 30)}...`,
+        };
+      }
+      const res: ResolvedImageData = {
+        data: decoded.data,
+        ext: decoded.ext,
+      };
+      if (options.cache instanceof Map) {
+        options.cache.set(src, res);
+      }
+      return res;
+    }
+
+    if (src.startsWith("http://") || src.startsWith("https://")) {
+      const fetched = await fetchImageBuffer(src, {
+        timeout: opt.timeout,
+        headers: opt.headers,
+      });
+      const res: ResolvedImageData = {
+        data: fetched.data,
+        ext: fetched.ext,
+      };
+      if (options.cache instanceof Map) {
+        options.cache.set(src, res);
+      }
+      return res;
+    }
+
+    return {
+      isError: true,
+      errorReason: `Unsupported URL protocol: ${src}`,
+    };
+  };
+
+  const cachedResolver = createPersistentCache(defaultResolver, NAMESPACE, {
+    ...cacheConfig,
+    shouldCache: shouldCacheImage,
+  });
 
   /**
    * Traverses all ASTs to download, decode, and register shadow files before compilation.
@@ -45,62 +138,11 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
     }
     const shadowFiles = context.shadowFiles;
 
-    const urls: { url: string; node: Image | ImageReference }[] = [];
-    const astDefinitions: Record<string, string> = {
-      ...(context.definitions || {}),
-    };
-
-    const imageReferences: ImageReference[] = [];
-
-    const scan = (node: unknown): void => {
-      if (!node || typeof node !== "object") return;
-      const n = node as {
-        type?: string;
-        url?: string;
-        identifier?: string;
-        children?: unknown[];
-      };
-
-      if (n.type === "definition" && n.identifier && n.url) {
-        astDefinitions[n.identifier.toUpperCase()] = n.url.trim();
-      } else if (
-        n.type === "image" &&
-        typeof n.url === "string" &&
-        n.url.trim()
-      ) {
-        urls.push({ url: n.url.trim(), node: n as Image });
-      } else if (n.type === "imageReference" && n.identifier) {
-        imageReferences.push(n as ImageReference);
-      }
-
-      if (Array.isArray(n.children)) {
-        for (const child of n.children) {
-          scan(child);
-        }
-      }
-    };
-
-    const sections = Array.isArray(astInputs)
-      ? astInputs
-      : [{ ast: astInputs }];
-    for (const sec of sections) {
-      scan(sec.ast);
-    }
-
-    // Resolve collected image references against discovered definitions
-    for (const ref of imageReferences) {
-      const id = ref.identifier?.toUpperCase() || "";
-      const targetUrl = astDefinitions[id];
-      if (targetUrl) {
-        urls.push({ url: targetUrl, node: ref });
-      }
-    }
-
-    if (!context.definitions) {
-      context.definitions = astDefinitions;
-    } else {
-      Object.assign(context.definitions, astDefinitions);
-    }
+    const { targets: urls, definitions: astDefinitions } = collectImageUrls(
+      astInputs,
+      context.definitions,
+    );
+    context.definitions = astDefinitions;
 
     // Resolve unique URLs concurrently
     const uniqueItems = new Map<string, Image | ImageReference>();
@@ -110,124 +152,96 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
       }
     }
 
+    const isResolvable = (url: string): boolean =>
+      url.startsWith("http://") ||
+      url.startsWith("https://") ||
+      url.startsWith("data:") ||
+      Boolean(options.imageResolver);
+
     await Promise.all(
-      Array.from(uniqueItems.entries()).map(async ([src, node]) => {
-        // Skip if already mapped
-        if (imageMap.has(src)) return;
+      Array.from(uniqueItems.entries())
+        .filter(([src]) => isResolvable(src))
+        .map(async ([src, node]) => {
+          // Skip if already mapped
+          if (imageMap.has(src)) return;
 
-        // Check cache
-        if (memoryCache.has(src)) {
-          const cached = memoryCache.get(src);
-          if (cached) {
-            const virtualPath =
-              cached.virtualPath ||
-              `/images/img_${imageCounter++}.${cached.ext}`;
-            shadowFiles[virtualPath] = cached.data;
-            imageMap.set(src, virtualPath);
-            return;
-          }
-        }
-
-        try {
-          // Custom resolver if configured
-          if (options.imageResolver) {
-            const result = await options.imageResolver(src, options, node);
-            if ("isError" in result && result.isError) {
-              throw (
-                result.error ||
-                new Error(result.errorReason || "Image resolver failed")
-              );
-            }
-            if ("data" in result) {
+          try {
+            const resolved = await cachedResolver(src, options, node);
+            if (resolved && !("isError" in resolved)) {
               const virtualPath =
-                result.virtualPath ||
-                `/images/img_${imageCounter++}.${result.ext}`;
-              shadowFiles[virtualPath] = result.data;
+                resolved.virtualPath ||
+                `/images/img_${imageCounter++}.${resolved.ext}`;
+              shadowFiles[virtualPath] = resolved.data;
               imageMap.set(src, virtualPath);
-              memoryCache.set(src, { ...result, virtualPath });
               return;
             }
-          }
 
-          if (src.startsWith("data:image/")) {
-            const decoded = decodeDataUrl(src);
-            if (!decoded) {
-              throw new Error(
-                `Failed to decode base64 data URL: ${src.slice(0, 30)}...`,
+            if (resolved && "isError" in resolved && resolved.isError) {
+              throw (
+                resolved.error ||
+                new Error(resolved.errorReason || "Image resolver failed")
               );
             }
-            const virtualPath = `/images/img_${imageCounter++}.${decoded.ext}`;
-            shadowFiles[virtualPath] = decoded.data;
-            imageMap.set(src, virtualPath);
-            memoryCache.set(src, {
-              data: decoded.data,
-              ext: decoded.ext,
-              virtualPath,
-            });
-            return;
-          }
+          } catch (error) {
+            failedUrls.add(src);
 
-          if (src.startsWith("http://") || src.startsWith("https://")) {
-            const fetched = await fetchImageBuffer(src, {
-              timeout: options.timeout,
-              headers: options.headers,
-            });
-            const virtualPath = `/images/img_${imageCounter++}.${fetched.ext}`;
-            shadowFiles[virtualPath] = fetched.data;
-            imageMap.set(src, virtualPath);
-            memoryCache.set(src, {
-              data: fetched.data,
-              ext: fetched.ext,
-              virtualPath,
-            });
-            return;
-          }
-        } catch (error) {
-          failedUrls.add(src);
-
-          if (options.errorMode === "throw") {
-            throw error;
-          }
-
-          if (options.errorMode === "placeholder") {
-            if (options.placeholder) {
-              try {
-                let placeholderData: {
-                  data: Uint8Array;
-                  ext: "png" | "jpg" | "gif" | "svg";
-                } | null = null;
-                if (options.placeholder.startsWith("data:image/")) {
-                  placeholderData = decodeDataUrl(options.placeholder);
-                } else if (
-                  options.placeholder.startsWith("http://") ||
-                  options.placeholder.startsWith("https://")
-                ) {
-                  placeholderData = await fetchImageBuffer(
-                    options.placeholder,
-                    {
-                      timeout: options.timeout,
-                      headers: options.headers,
-                    },
-                  );
-                }
-                if (placeholderData) {
-                  const virtualPath = `/images/img_${imageCounter++}.${placeholderData.ext}`;
-                  shadowFiles[virtualPath] = placeholderData.data;
-                  imageMap.set(src, virtualPath);
-                  return;
-                }
-              } catch {
-                // Fall back to 1x1 transparent GIF below
-              }
+            let underlyingError: unknown = error;
+            if (
+              error &&
+              typeof error === "object" &&
+              "errors" in error &&
+              Array.isArray((error as { errors?: unknown[] }).errors)
+            ) {
+              const errs = (error as { errors: unknown[] }).errors;
+              const nonIdb = errs.find(
+                (e) => e instanceof Error && !e.message.includes("IndexedDB"),
+              );
+              underlyingError = nonIdb || errs[0] || error;
             }
 
-            // Fallback 1x1 transparent GIF
-            const virtualPath = `/images/img_${imageCounter++}.gif`;
-            shadowFiles[virtualPath] = TRANSPARENT_1X1_GIF;
-            imageMap.set(src, virtualPath);
+            if (options.errorMode === "throw") {
+              throw underlyingError;
+            }
+
+            if (options.errorMode === "placeholder") {
+              if (options.placeholder) {
+                try {
+                  let placeholderData: {
+                    data: Uint8Array;
+                    ext: "png" | "jpg" | "gif" | "svg";
+                  } | null = null;
+                  if (options.placeholder.startsWith("data:image/")) {
+                    placeholderData = decodeDataUrl(options.placeholder);
+                  } else if (
+                    options.placeholder.startsWith("http://") ||
+                    options.placeholder.startsWith("https://")
+                  ) {
+                    placeholderData = await fetchImageBuffer(
+                      options.placeholder,
+                      {
+                        timeout: options.timeout,
+                        headers: options.headers,
+                      },
+                    );
+                  }
+                  if (placeholderData) {
+                    const virtualPath = `/images/img_${imageCounter++}.${placeholderData.ext}`;
+                    shadowFiles[virtualPath] = placeholderData.data;
+                    imageMap.set(src, virtualPath);
+                    return;
+                  }
+                } catch {
+                  // Fall back to 1x1 transparent GIF below
+                }
+              }
+
+              // Fallback 1x1 transparent GIF
+              const virtualPath = `/images/img_${imageCounter++}.gif`;
+              shadowFiles[virtualPath] = TRANSPARENT_1X1_GIF;
+              imageMap.set(src, virtualPath);
+            }
           }
-        }
-      }),
+        }),
     );
   };
 
@@ -328,9 +342,18 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
     return `[🖼 ${escapeTypstText(label)}]`;
   };
 
+  const postprocess = (typstSource: string): string => {
+    if (!cleanupDone && options.cacheConfig?.cacheMode !== "memory") {
+      cleanupDone = true;
+      simpleCleanup(maxAgeMinutes, NAMESPACE);
+    }
+    return typstSource;
+  };
+
   return {
     name: "@m2p/image",
     preprocess,
     inline,
+    postprocess,
   };
 };

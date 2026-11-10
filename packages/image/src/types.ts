@@ -1,3 +1,4 @@
+import type { CacheConfigType } from "@m2d/cache";
 import type { Image, ImageReference } from "@m2p/core";
 
 export type ImageErrorMode = "warn" | "throw" | "silent" | "placeholder";
@@ -83,9 +84,19 @@ export interface IImagePluginOptions {
   imageResolver?: ImageResolver;
 
   /**
-   * In-memory cache for resolved image buffers across runs.
+   * In-memory cache object, useful for cache sharing across plugins/tabs.
    */
-  cache?: Map<string, ResolvedImageData>;
+  cache?: Record<string, Promise<unknown>> | Map<string, ResolvedImageData>;
+
+  /**
+   * Persistent cache configuration backed by `@m2d/cache` (IndexedDB in browser + memory).
+   */
+  cacheConfig?: CacheConfigType<ResolvedImageData | ImageErrorData | undefined>;
+
+  /**
+   * Duration in minutes after which cached records are removed as stale. Default: 7 days (10080 minutes).
+   */
+  maxAgeMinutes?: number;
 }
 
 export interface ImageDimensions {

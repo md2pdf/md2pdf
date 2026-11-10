@@ -389,6 +389,9 @@ importers:
 
   packages/image:
     dependencies:
+      '@m2d/cache':
+        specifier: ^0.1.0
+        version: 0.1.0
       '@m2p/core':
         specifier: workspace:*
         version: link:../core

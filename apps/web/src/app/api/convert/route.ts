@@ -54,6 +54,8 @@ export async function POST(req: NextRequest) {
     const title = body.title || "md2pdf Document";
     const paper = body.paper || "a4";
     const margin = body.margin || "2cm";
+    const orientation = body.orientation || "portrait";
+    const columns = body.columns ? Number(body.columns) : 1;
 
     // 1. Parse Markdown into MDAST
     const processor = unified().use(remarkParse).use(remarkGfm);
@@ -78,8 +80,12 @@ export async function POST(req: NextRequest) {
       {
         paper,
         margin,
+        orientation,
+        columns,
         footerTypst: "context align(center, counter(page).display())",
-        plugins: [imagePlugin({ maxWidth: "100%", align: "center" })],
+        plugins: [
+          imagePlugin({ maxWidth: "100%", align: "center", errorMode: "warn" }),
+        ],
       },
       "uint8array",
     )) as Uint8Array;

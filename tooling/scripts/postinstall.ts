@@ -1,5 +1,6 @@
-import { mkdir, readFile } from "node:fs/promises";
-import { join } from "node:path";
+import { copyFile, mkdir, readFile, stat } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 
 import { CACHE_DIR } from "./forge.const.ts";
 import {
@@ -103,12 +104,106 @@ const updateTsPaths = async (packages: WorkspaceEntry[]) => {
 };
 
 /**
+ * Synchronizes the Typst compiler WebAssembly binary to the workspace root
+ * and updates the official jsDelivr CDN links if Typst has been upgraded.
+ * Ensures zero-drift and only writes to disk when an upgrade or missing file is detected.
+ */
+const syncTypstWasm = async () => {
+  const rootWasm = "typst_ts_web_compiler_bg.wasm";
+  const corePkg = join("packages", "core", "package.json");
+
+  if (!(await existsAsync(corePkg))) return;
+
+  try {
+    const req = createRequire(join(process.cwd(), corePkg));
+    const compilerPkgJson = req.resolve(
+      "@myriaddreamin/typst-ts-web-compiler/package.json",
+    );
+    const sourceWasm = join(
+      dirname(compilerPkgJson),
+      "pkg",
+      "typst_ts_web_compiler_bg.wasm",
+    );
+
+    if (!(await existsAsync(sourceWasm))) {
+      console.warn("⚠️ Typst compiler WASM not found at:", sourceWasm);
+      return;
+    }
+
+    const compilerPkg = await readJson<{ version?: string }>(compilerPkgJson);
+    const installedVersion = compilerPkg?.version;
+
+    let versionChanged = false;
+    const compilerTsPath = "packages/core/src/compiler.ts";
+
+    if (installedVersion && (await existsAsync(compilerTsPath))) {
+      const compilerTs = await readFile(compilerTsPath, "utf-8");
+      const currentMatch = compilerTs.match(
+        /@myriaddreamin\/typst-ts-web-compiler@([0-9a-zA-Z.-]+)/,
+      );
+      const currentVersion = currentMatch?.[1];
+
+      if (currentVersion && currentVersion !== installedVersion) {
+        versionChanged = true;
+        console.info(
+          `🔄 Typst upgrade detected: ${currentVersion} → ${installedVersion}`,
+        );
+
+        const cdnFiles = [
+          "packages/core/src/compiler.ts",
+          "packages/core/src/types.ts",
+          "packages/core/src/core.test.ts",
+          "packages/core/README.md",
+        ];
+
+        for (const file of cdnFiles) {
+          if (await existsAsync(file)) {
+            const content = await readFile(file, "utf-8");
+            const updated = content.replace(
+              /@myriaddreamin\/typst-ts-web-compiler@[0-9a-zA-Z.-]+/g,
+              `@myriaddreamin/typst-ts-web-compiler@${installedVersion}`,
+            );
+            if (updated !== content) {
+              await atomicWrite(file, updated);
+            }
+          }
+        }
+        console.info(`✅ Synced official CDN version to @${installedVersion}`);
+      }
+    }
+
+    const sourceStat = await stat(sourceWasm);
+    let shouldCopy = versionChanged;
+
+    if (!shouldCopy) {
+      if (await existsAsync(rootWasm)) {
+        const targetStat = await stat(rootWasm);
+        if (sourceStat.size !== targetStat.size) {
+          shouldCopy = true;
+        }
+      } else {
+        shouldCopy = true;
+      }
+    }
+
+    if (shouldCopy) {
+      console.info("🔄 Syncing typst_ts_web_compiler_bg.wasm to root...");
+      await copyFile(sourceWasm, rootWasm);
+      console.info("✅ Typst WASM synced successfully");
+    }
+  } catch (error) {
+    console.warn("⚠️ Failed to sync Typst WASM and CDN links:", error);
+  }
+};
+
+/**
  * Main entrypoint.
  *
  * Responsibilities:
  * - Always ensure `.turboforge/packages.json` exists
  * - Detect workspace drift (new/removed packages)
  * - Sync dependent tooling ONLY when drift is detected
+ * - Ensure root Typst compiler WebAssembly binary is synchronized
  *
  * Design principles:
  * - Idempotent
@@ -118,6 +213,8 @@ const updateTsPaths = async (packages: WorkspaceEntry[]) => {
 const main = async () => {
   try {
     await mkdir(CACHE_DIR, { recursive: true });
+
+    await syncTypstWasm();
 
     const packages = await getWorkspacePackages();
     packages.sort((a, b) => a.name.localeCompare(b.name));

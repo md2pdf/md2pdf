@@ -4,9 +4,50 @@
     "ignoreDeprecations": "6.0",
     "rootDir": "../../",
     "paths": {
+      "@m2p/cli": ["./packages/cli/src", "./packages/cli/dist"],
+      "@m2p/code": ["./packages/code/src", "./packages/code/dist"],
       "@m2p/core": ["./packages/core/src", "./packages/core/dist"],
+      "@m2p/emoji": ["./packages/emoji/src", "./packages/emoji/dist"],
+      "@m2p/frontmatter": [
+        "./packages/frontmatter/src",
+        "./packages/frontmatter/dist"
+      ],
+      "@m2p/html": ["./packages/html/src", "./packages/html/dist"],
+      "@m2p/html-node": [
+        "./packages/html-node/src",
+        "./packages/html-node/dist"
+      ],
       "@m2p/image": ["./packages/image/src", "./packages/image/dist"],
-      "@m2p/mermaid": ["./packages/mermaid/src", "./packages/mermaid/dist"]
+      "@m2p/image-node": [
+        "./packages/image-node/src",
+        "./packages/image-node/dist"
+      ],
+      "@m2p/list": ["./packages/list/src", "./packages/list/dist"],
+      "@m2p/math": ["./packages/math/src", "./packages/math/dist"],
+      "@m2p/math-wasm": [
+        "./packages/math-wasm/src",
+        "./packages/math-wasm/dist"
+      ],
+      "@m2p/md2pdf": ["./packages/md2pdf/src", "./packages/md2pdf/dist"],
+      "@m2p/mermaid": ["./packages/mermaid/src", "./packages/mermaid/dist"],
+      "@m2p/mermaid-node": [
+        "./packages/mermaid-node/src",
+        "./packages/mermaid-node/dist"
+      ],
+      "@m2p/remark-pdf": [
+        "./packages/remark-pdf/src",
+        "./packages/remark-pdf/dist"
+      ],
+      "@m2p/remark-pdf-node": [
+        "./packages/remark-pdf-node/src",
+        "./packages/remark-pdf-node/dist"
+      ],
+      "@m2p/remark-section": [
+        "./packages/remark-section/src",
+        "./packages/remark-section/dist"
+      ],
+      "@m2p/table": ["./packages/table/src", "./packages/table/dist"],
+      "@m2p/tiptap": ["./packages/tiptap/src", "./packages/tiptap/dist"]
     }
   }
 }

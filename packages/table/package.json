@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Markdown table (MDAST) formatting plugin for @m2p/core. Renders styled Typst #table(...) elements with header fills, zebra striping, custom borders, cell padding, repeating headers, and column widths.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -41,15 +41,23 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2p/core": "workspace:*"
+  },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "vitest": "latest"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/table",
+      "@mdast2pdf/table"
+    ],
+    "icon": "Table",
+    "description": "MDAST Table Formatting Plugin"
   },
   "funding": [
     {
@@ -63,6 +71,19 @@
   ],
   "keywords": [
     "@m2p/table",
+    "md2pdf",
+    "mdast2pdf",
+    "table",
+    "tables",
+    "mdast-tables",
+    "markdown-tables",
+    "typst",
+    "typst-table",
+    "pdf",
+    "mdast",
+    "markdown",
+    "plugin",
+    "typescript",
     "turboforge"
   ]
 }

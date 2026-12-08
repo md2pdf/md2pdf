@@ -422,7 +422,13 @@ describe("end-to-end toTypst and toPdf integration", () => {
     };
 
     const pdfBytes = (await toPdf(
-      [{ ast: section1Ast }, { ast: section2Ast }],
+      {
+        type: "root",
+        children: [
+          { type: "section", children: section1Ast.children },
+          { type: "section", children: section2Ast.children },
+        ],
+      } as unknown as Root,
       { title: "Multi-Section Mermaid" },
       { plugins: [plugin] },
       "uint8array",

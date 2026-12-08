@@ -1,4 +1,6 @@
-# @m2p/emoji <img src="https://raw.githubusercontent.com/mayank1513/mayank1513/main/popper.png" style="height: 40px"/>
+﻿# @m2p/emoji <img src="https://raw.githubusercontent.com/mayank1513/mayank1513/main/popper.png" style="height: 40px"/>
+
+> **Early Alpha:** `md2pdf` is in active early-stage development — APIs and rendering behavior may change before v1.0.
 
 <p className="flex gap-2">
   <a href="https://github.com/md2pdf/md2pdf/actions/workflows/ci.yml" rel="noopener noreferrer">
@@ -62,6 +64,9 @@ import { unified } from "unified";
 
 const markdown = `
 # Release Notes :rocket:
+
+> **Early Alpha:** `md2pdf` is in active early-stage development — APIs and rendering behavior may change before v1.0.
+
 
 Shipped with zero-server AST compilation :tada: :sparkles:
 `;

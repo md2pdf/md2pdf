@@ -1,4 +1,6 @@
-# Turboforge
+﻿# md2pdf
+
+> **Early Alpha:** `md2pdf` is in active early-stage development — APIs and rendering behavior may change before v1.0.
 
 ![Turboforge banner](./.github/assets/turboforge-banner.jpg)
 

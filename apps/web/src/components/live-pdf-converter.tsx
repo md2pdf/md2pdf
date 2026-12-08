@@ -344,7 +344,11 @@ export function LivePdfConverter() {
         });
       } else {
         const compileStart = performance.now();
-        const response = await fetch("/api/convert", {
+        const apiBase = (process.env.NEXT_PUBLIC_API_URL || "").replace(
+          /\/$/,
+          "",
+        );
+        const response = await fetch(`${apiBase}/api/convert`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({

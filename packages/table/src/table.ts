@@ -102,6 +102,23 @@ export interface ITablePluginOptions {
    * @default "left"
    */
   defaultAlign?: TableAlign;
+
+  /**
+   * Automatically adapts wide tables (high column count) by tightening padding,
+   * scaling down font size, and rotating to landscape (`#page(flipped: true)`).
+   * @default { enabled: true, autoScaleFont: true, autoRotate: true }
+   */
+  autoLayout?:
+    | boolean
+    | {
+        enabled?: boolean;
+        autoScaleFont?: boolean;
+        autoRotate?: boolean;
+        /** Minimum columns before font scaling/tight padding activates. @default 7 */
+        scaleThreshold?: number;
+        /** Minimum columns before rotating to landscape. @default 10 */
+        rotateThreshold?: number;
+      };
 }
 
 const DEFAULT_ZEBRA_FILL = "#f8fafc";
@@ -118,6 +135,13 @@ export const defaultTableOptions = {
   headerBold: true,
   columnWidths: "1fr" as ITablePluginOptions["columnWidths"],
   defaultAlign: "left" as TableAlign,
+  autoLayout: {
+    enabled: true,
+    autoScaleFont: true,
+    autoRotate: true,
+    scaleThreshold: 7,
+    rotateThreshold: 10,
+  } as NonNullable<ITablePluginOptions["autoLayout"]>,
 };
 
 /**
@@ -282,6 +306,7 @@ const renderTypstTable = (
   node: Table,
   options: ITablePluginOptions,
   processInlineChildren?: InlineChildrenProcessor,
+  sectionOrientation?: "portrait" | "landscape",
 ): string => {
   if (!node.children || node.children.length === 0) return "";
 
@@ -290,7 +315,53 @@ const renderTypstTable = (
     1,
   );
 
-  const columnsSpec = resolveColumns(options.columnWidths, colCount).join(", ");
+  const autoCfg =
+    options.autoLayout === false
+      ? {
+          enabled: false,
+          autoScaleFont: false,
+          autoRotate: false,
+          scaleThreshold: 7,
+          rotateThreshold: 10,
+        }
+      : options.autoLayout === true || options.autoLayout === undefined
+        ? {
+            enabled: true,
+            autoScaleFont: true,
+            autoRotate: true,
+            scaleThreshold: 7,
+            rotateThreshold: 10,
+          }
+        : {
+            enabled: options.autoLayout.enabled ?? true,
+            autoScaleFont: options.autoLayout.autoScaleFont ?? true,
+            autoRotate: options.autoLayout.autoRotate ?? true,
+            scaleThreshold: options.autoLayout.scaleThreshold ?? 7,
+            rotateThreshold: options.autoLayout.rotateThreshold ?? 10,
+          };
+
+  const shouldScale =
+    autoCfg.enabled &&
+    autoCfg.autoScaleFont &&
+    colCount >= autoCfg.scaleThreshold;
+  const shouldRotate =
+    autoCfg.enabled &&
+    autoCfg.autoRotate &&
+    sectionOrientation !== "landscape" &&
+    colCount >= autoCfg.rotateThreshold;
+
+  const effectiveInset = shouldScale ? "(x: 3pt, y: 4pt)" : options.inset;
+  const effectiveColumnWidths =
+    shouldScale &&
+    sectionOrientation !== "landscape" &&
+    !shouldRotate &&
+    options.columnWidths === "1fr"
+      ? "auto"
+      : options.columnWidths;
+
+  const columnsSpec = resolveColumns(effectiveColumnWidths, colCount).join(
+    ", ",
+  );
   const lines: string[] = [`#table(`, `  columns: (${columnsSpec}),`];
 
   const alignSpec = resolveAlignments(
@@ -305,7 +376,7 @@ const renderTypstTable = (
     lines.push(`  stroke: ${strokeExpr},`);
   }
 
-  const insetExpr = formatTypstInset(options.inset);
+  const insetExpr = formatTypstInset(effectiveInset);
   if (insetExpr) {
     lines.push(`  inset: ${insetExpr},`);
   }
@@ -341,7 +412,15 @@ const renderTypstTable = (
   });
 
   lines.push(`)`);
-  return `${lines.join("\n")}\n\n`;
+  let result = lines.join("\n");
+  if (shouldScale) {
+    const fontSize = colCount >= 11 ? "7.5pt" : "8.5pt";
+    result = `#block[\n#set text(size: ${fontSize})\n${result}\n]`;
+  }
+  if (shouldRotate) {
+    result = `#page(flipped: true, margin: 1.5cm)[\n${result}\n]`;
+  }
+  return `${result}\n\n`;
 };
 
 /**
@@ -378,9 +457,14 @@ export const tablePlugin = (options: ITablePluginOptions = {}): IPlugin => {
 
   return {
     name: "@m2p/table",
-    block: (node, _context, _processBlockChildren, processInlineChildren) => {
+    block: (node, context, _processBlockChildren, processInlineChildren) => {
       if (node.type !== "table") return undefined;
-      return renderTypstTable(node, resolvedOptions, processInlineChildren);
+      return renderTypstTable(
+        node,
+        resolvedOptions,
+        processInlineChildren,
+        context?.pageProps?.orientation,
+      );
     },
   };
 };

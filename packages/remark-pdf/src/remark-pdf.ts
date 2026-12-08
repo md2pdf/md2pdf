@@ -98,7 +98,9 @@ const parseMarkdownToAst = (
 /**
  * Resolves the active list of built-in and user-supplied `@m2p/*` plugins.
  */
-const resolvePlugins = (pluginProps?: Mdast2PdfPluginProps): IPlugin[] => {
+export const resolvePlugins = (
+  pluginProps?: Mdast2PdfPluginProps,
+): IPlugin[] => {
   const defaultPlugins: IPlugin[] = [];
 
   (

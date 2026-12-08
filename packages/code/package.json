@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Styled code block and inline code formatting plugin for @m2p/core with themes, language header badges, line numbers, and safe Typst backtick fencing.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -41,15 +41,24 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2p/core": "workspace:*"
+  },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "vitest": "^5.1.2"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/code",
+      "@mdast2pdf/code"
+    ],
+    "icon": "CodeXml",
+    "description": "Styled Code Blocks & Line Numbers Plugin"
   },
   "funding": [
     {
@@ -63,6 +72,21 @@
   ],
   "keywords": [
     "@m2p/code",
+    "code",
+    "code-block",
+    "syntax-highlighting",
+    "line-numbers",
+    "gutter",
+    "themes",
+    "typst",
+    "pdf",
+    "md2pdf",
+    "mdast2pdf",
+    "markdown",
+    "plugin",
+    "github-light",
+    "github-dark",
+    "monokai",
     "turboforge"
   ]
 }

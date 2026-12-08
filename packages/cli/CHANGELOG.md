@@ -1,0 +1,14 @@
+# @m2p/cli
+
+## 0.1.0
+
+### Minor Changes
+
+- [`0733f71`](https://github.com/md2pdf/md2pdf/commit/0733f71ffc8f778eb3d9d3112ff5415d83f11285) Thanks [@mayank1513](https://github.com/mayank1513)! - Implement `@m2p/cli` with both the `m2p`/`md2pdf` CLI binary (supporting `md2pdf.config.*` loading, `--paper`, `--width`, `--height`, `--orientation`, `--margin`, `--columns`, `--font-dir`, `--watch`, `--init`, and metadata flags via `@turboforge/cli-kit`) and the programmatic Node.js API (`md2pdf`, `toPdfFile`, `defineConfig`, `DEFAULT_CONFIG`, and re-exported core/remark types).
+
+### Patch Changes
+
+- Updated dependencies [[`cef05cf`](https://github.com/md2pdf/md2pdf/commit/cef05cf9ce9fed6adf7bcd3c61bd4dd3589bb971), [`14af20b`](https://github.com/md2pdf/md2pdf/commit/14af20b97ddeb4acd5ac80d39efd0eeab8c09b15), [`bc37400`](https://github.com/md2pdf/md2pdf/commit/bc374009b3c28845719c3ef2b5155642f8f49b38), [`58fa20e`](https://github.com/md2pdf/md2pdf/commit/58fa20ee60057800042474adc097e9db61ee8b9b)]:
+  - @m2p/core@0.1.0
+  - @m2p/remark-pdf-node@0.1.0
+  - @m2p/remark-section@0.1.0

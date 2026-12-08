@@ -1,0 +1,14 @@
+# @m2p/md2pdf
+
+## 0.1.0
+
+### Minor Changes
+
+- [`bb1a777`](https://github.com/md2pdf/md2pdf/commit/bb1a777226738efddc377fd9e4d0f2842bfb722c) Thanks [@mayank1513](https://github.com/mayank1513)! - Implement `@m2p/md2pdf` (`md2pdf`) batteries-included Markdown-to-PDF converter powered by Unified, `@m2p/remark-section`, and `@m2p/remark-pdf`, with `blob` default output, type re-exports, and Node.js `warnOnce` diagnostics.
+
+### Patch Changes
+
+- Updated dependencies [[`cef05cf`](https://github.com/md2pdf/md2pdf/commit/cef05cf9ce9fed6adf7bcd3c61bd4dd3589bb971), [`14af20b`](https://github.com/md2pdf/md2pdf/commit/14af20b97ddeb4acd5ac80d39efd0eeab8c09b15), [`21a2eb6`](https://github.com/md2pdf/md2pdf/commit/21a2eb68ae3cc102b7b4a71ebc08ac7003bee324), [`58fa20e`](https://github.com/md2pdf/md2pdf/commit/58fa20ee60057800042474adc097e9db61ee8b9b)]:
+  - @m2p/core@0.1.0
+  - @m2p/remark-pdf@0.1.0
+  - @m2p/remark-section@0.1.0

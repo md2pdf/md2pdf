@@ -2,8 +2,8 @@
   "title": "@m2p/emoji",
   "description": "Emoji Shortcode Plugin",
   "tagLine": "A plugin for @m2p/core that parses emoji shortcodes like :smile: and replaces them with their corresponding Unicode emoji characters for PDF (Typst) output.",
-  "lastModified": "2026-12-08T15:59:04.148Z",
-  "version": "0.0.0",
+  "lastModified": "2026-12-08T19:50:34.937Z",
+  "version": "0.1.0",
   "root": true,
   "icon": "Sparkles",
   "pages": [

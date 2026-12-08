@@ -2,8 +2,8 @@
   "title": "@m2p/remark-pdf-node",
   "description": "Server-side Remark PDF Compiler Plugin with native image, Mermaid & HTML support",
   "tagLine": "Unified & Remark compiler plugin to convert MDAST trees to PDF on Node.js via Typst WASM with native image, Mermaid, HTML, math, table, code, list, emoji, and frontmatter support.",
-  "lastModified": "2026-12-08T15:59:45.431Z",
-  "version": "0.0.0",
+  "lastModified": "2026-12-08T19:50:57.739Z",
+  "version": "0.1.0",
   "root": true,
   "icon": "FileCheck",
   "pages": [

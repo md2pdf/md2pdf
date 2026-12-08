@@ -133,6 +133,11 @@ export interface IFontOptions {
   size?: string;
   /** Raw font bytes to preload into the WASM compiler (offline support) */
   data?: Uint8Array[];
+  /**
+   * Remote Typst font asset bundles to preload in browser environments (e.g. `["text"]` for math/serif/mono, `["text", "emoji"]`).
+   * Defaults to `["text"]` in browsers and `false` in Node.js (to avoid network requests).
+   */
+  assets?: ("text" | "cjk" | "emoji")[] | false;
 }
 
 export type DefinitionsScope = "shared" | "section";

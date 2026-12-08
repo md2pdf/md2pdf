@@ -222,6 +222,7 @@ export const toPdf = async <T extends OutputType = "uint8array">(
   const typstSource = await toTypst(astInputs, pdfProps, defaultPageProps);
   const pdfBytes = await compileTypstToPdf(typstSource, {
     fonts: pdfProps.font?.data,
+    fontAssets: pdfProps.font?.assets,
     shadowFiles: pdfProps.shadowFiles,
     wasmUrl: pdfProps.wasmUrl,
     getModule: pdfProps.getModule,

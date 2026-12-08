@@ -20,6 +20,8 @@ export const BACKUP_TYPST_WASM_CDN =
 export interface ICompileTypstOptions {
   /** Raw font file buffers to embed into the WASM compiler */
   fonts?: Uint8Array[];
+  /** Remote Typst font asset bundles (`"text" | "cjk" | "emoji"`), or `false` to disable. Defaults to `["text"]` in browsers and `false` in Node. */
+  fontAssets?: ("text" | "cjk" | "emoji")[] | false;
   /** In-memory shadow files (e.g. decoded images) mapped into the WASM virtual filesystem */
   shadowFiles?: Record<string, Uint8Array>;
   /**
@@ -77,11 +79,12 @@ export const compileTypstToPdf = async (
   const compiler = createTypstCompiler();
 
   const fontList = options.fonts || [];
+  const assets = options.fontAssets ?? (isBrowser ? ["text"] : false);
   const initOpts: {
     beforeBuild: unknown[];
     getModule?: () => unknown;
   } = {
-    beforeBuild: [loadFonts(fontList, { assets: false })],
+    beforeBuild: [loadFonts(fontList, { assets })],
   };
 
   if (options.getModule) {

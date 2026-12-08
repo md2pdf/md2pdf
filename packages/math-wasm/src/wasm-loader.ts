@@ -76,11 +76,24 @@ const instantiateFromUrl = async (url: string | URL): Promise<MitexWasmApi> => {
   return bg;
 };
 
+const getNodeBuiltin = <T>(name: string): T => {
+  const proc = process as unknown as {
+    getBuiltinModule?: (id: string) => T | undefined;
+  };
+  const mod = proc.getBuiltinModule?.(name);
+  if (!mod) {
+    throw new Error(
+      `Node.js builtin "${name}" is unavailable in this environment (requires Node >= 22).`,
+    );
+  }
+  return mod;
+};
+
 const loadInNode = async (): Promise<MitexWasmApi> => {
-  const [{ readFile }, { createRequire }] = await Promise.all([
-    import("node:fs/promises"),
-    import("node:module"),
-  ]);
+  const { readFile } =
+    getNodeBuiltin<typeof import("node:fs/promises")>("node:fs/promises");
+  const { createRequire } =
+    getNodeBuiltin<typeof import("node:module")>("node:module");
   const req = createRequire(import.meta.url);
   const wasmPath = req.resolve("mitex-wasm/mitex_wasm_bg.wasm");
   const bytes = await readFile(wasmPath);

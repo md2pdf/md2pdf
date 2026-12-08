@@ -1,0 +1,64 @@
+[**@m2p/math**](../index.mdx)
+
+***
+
+[@m2p/math](../index.mdx) / ILatexToTypstOptions
+
+# Interface: ILatexToTypstOptions
+
+Defined in: [packages/math/src/math.ts:27](https://github.com/md2pdf/md2pdf/blob/main/packages/math/src/math.ts#L27)
+
+Options for [latexToTypst](../functions/latexToTypst.mdx).
+
+## Properties
+
+### converter?
+
+> `optional` **converter?**: [`MathConverter`](../type-aliases/MathConverter.mdx)
+
+Defined in: [packages/math/src/math.ts:44](https://github.com/md2pdf/md2pdf/blob/main/packages/math/src/math.ts#L44)
+
+Optional custom converter escape hatch that overrides the default `tex2typst` converter.
+
+***
+
+### display?
+
+> `optional` **display?**: `boolean`
+
+Defined in: [packages/math/src/math.ts:34](https://github.com/md2pdf/md2pdf/blob/main/packages/math/src/math.ts#L34)
+
+Whether the expression is display (block) math (`true`) or inline math (`false`).
+Forwarded to the custom `converter` when provided.
+
+#### Default
+
+```ts
+false
+```
+
+***
+
+### errorMode?
+
+> `optional` **errorMode?**: [`MathErrorMode`](../type-aliases/MathErrorMode.mdx)
+
+Defined in: [packages/math/src/math.ts:40](https://github.com/md2pdf/md2pdf/blob/main/packages/math/src/math.ts#L40)
+
+Error handling strategy when conversion fails.
+
+#### Default
+
+```ts
+"warn"
+```
+
+***
+
+### tex2typstOptions?
+
+> `optional` **tex2typstOptions?**: `Partial`\<[`Tex2TypstOptions`](Tex2TypstOptions.mdx)\>
+
+Defined in: [packages/math/src/math.ts:48](https://github.com/md2pdf/md2pdf/blob/main/packages/math/src/math.ts#L48)
+
+Additional options forwarded to `tex2typst(tex, tex2typstOptions)`.

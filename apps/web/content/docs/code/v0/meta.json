@@ -1,0 +1,8 @@
+{
+  "title": "Version 0.0.0",
+  "description": "Styled code block and inline code formatting plugin for @m2p/core with themes, language header badges, line numbers, and safe Typst backtick fencing.",
+  "pages": [
+    "overview",
+    "api"
+  ]
+}

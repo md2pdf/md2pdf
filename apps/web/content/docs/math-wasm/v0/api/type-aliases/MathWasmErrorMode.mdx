@@ -1,0 +1,16 @@
+[**@m2p/math-wasm**](../index.mdx)
+
+***
+
+[@m2p/math-wasm](../index.mdx) / MathWasmErrorMode
+
+# Type Alias: MathWasmErrorMode
+
+> **MathWasmErrorMode** = `"fallback"` \| `"warn"` \| `"throw"`
+
+Defined in: [packages/math-wasm/src/types.ts:9](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L9)
+
+Error handling strategy when LaTeX-to-Typst conversion fails.
+- `"warn"`: Logs a warning once and falls back to safe raw output (default).
+- `"fallback"`: Silently falls back to safe raw output.
+- `"throw"`: Re-throws the underlying conversion error.

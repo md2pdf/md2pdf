@@ -1,0 +1,231 @@
+[**@m2p/mermaid**](../index.mdx)
+
+***
+
+[@m2p/mermaid](../index.mdx) / IMermaidPluginOptions
+
+# Interface: IMermaidPluginOptions
+
+Defined in: [types.ts:7](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L7)
+
+## Properties
+
+### align?
+
+> `optional` **align?**: [`MermaidAlign`](../type-aliases/MermaidAlign.mdx)
+
+Defined in: [types.ts:18](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L18)
+
+Layout alignment for the rendered diagram image in Typst.
+
+#### Default
+
+```ts
+"center"
+```
+
+***
+
+### autoFix?
+
+> `optional` **autoFix?**: `boolean`
+
+Defined in: [types.ts:66](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L66)
+
+Whether to automatically attempt best-effort repair of common Mermaid syntax errors
+(e.g. unquoted labels containing special characters like @, :, /, parentheses).
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### autoRotate?
+
+> `optional` **autoRotate?**: `boolean`
+
+Defined in: [types.ts:36](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L36)
+
+Automatically rotate wide landscape diagrams (`width >= 750` and `height / width <= 0.6`)
+to a landscape page (`#page(flipped: true)`) when the current section is portrait.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### cache?
+
+> `optional` **cache?**: `Record`\<`string`, `Promise`\<`unknown`\>\> \| `Map`\<`string`, `string`\>
+
+Defined in: [types.ts:84](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L84)
+
+In-memory cache object, useful for cache sharing across plugins/tabs.
+
+***
+
+### cacheConfig?
+
+> `optional` **cacheConfig?**: `CacheConfigType`\<`string` \| `undefined`\>
+
+Defined in: [types.ts:89](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L89)
+
+Persistent cache configuration backed by `@m2d/cache` (IndexedDB in browser + memory).
+
+***
+
+### fallbackMode?
+
+> `optional` **fallbackMode?**: [`MermaidFallbackMode`](../type-aliases/MermaidFallbackMode.mdx)
+
+Defined in: [types.ts:59](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L59)
+
+Strategy when diagram rendering fails:
+- "code": Fall back to a standard monospace code block preserving the diagram source.
+- "warn": Emit a styled warning message.
+- "silent": Drop the diagram completely.
+
+#### Default
+
+```ts
+"code"
+```
+
+***
+
+### fixMermaid?
+
+> `optional` **fixMermaid?**: (`code`, `error`) => `string`
+
+Defined in: [types.ts:71](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L71)
+
+Optional custom fixer function to repair invalid Mermaid code before retrying render.
+
+#### Parameters
+
+##### code
+
+`string`
+
+##### error
+
+`Error`
+
+#### Returns
+
+`string`
+
+***
+
+### format?
+
+> `optional` **format?**: `"svg"` \| `"png"`
+
+Defined in: [types.ts:44](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L44)
+
+Output format embedded into Typst:
+- `"svg"`: Vector SVG (best for Node/resvg or small diagram counts).
+- `"png"`: High-DPI raster PNG via browser Canvas (avoids Typst WASM `usvg` overhead, ~10x faster).
+Defaults to `"png"` in browser DOM environments and `"svg"` otherwise.
+
+***
+
+### maxAgeMinutes?
+
+> `optional` **maxAgeMinutes?**: `number`
+
+Defined in: [types.ts:95](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L95)
+
+Clean up cached entries that are not used for the specified minutes.
+
+#### Default
+
+```ts
+30 * 24 * 60 (30 days)
+```
+
+***
+
+### maxHeight?
+
+> `optional` **maxHeight?**: `string`
+
+Defined in: [types.ts:29](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L29)
+
+Maximum height constraint for the rendered diagram (e.g. "500pt").
+
+***
+
+### maxWidth?
+
+> `optional` **maxWidth?**: `string`
+
+Defined in: [types.ts:24](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L24)
+
+Maximum width for the rendered diagram (e.g. "100%", "450pt", "15cm").
+
+#### Default
+
+```ts
+"100%"
+```
+
+***
+
+### mermaidConfig?
+
+> `optional` **mermaidConfig?**: `MermaidConfig`
+
+Defined in: [types.ts:12](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L12)
+
+Options passed to Mermaid configuration.
+
+#### See
+
+https://mermaid.js.org/config/schema-docs.html
+
+***
+
+### renderer?
+
+> `optional` **renderer?**: (`code`, `options`) => `Promise`\<`string` \| `Uint8Array`\<`ArrayBufferLike`\>\>
+
+Defined in: [types.ts:76](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L76)
+
+Optional custom diagram renderer (e.g. for serverless, headless or custom rendering engines).
+
+#### Parameters
+
+##### code
+
+`string`
+
+##### options
+
+`IMermaidPluginOptions`
+
+#### Returns
+
+`Promise`\<`string` \| `Uint8Array`\<`ArrayBufferLike`\>\>
+
+***
+
+### scale?
+
+> `optional` **scale?**: `number`
+
+Defined in: [types.ts:50](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid/src/types.ts#L50)
+
+Pixel scale factor when `format === "png"`.
+
+#### Default
+
+```ts
+2
+```

@@ -1,0 +1,33 @@
+[**@m2p/math**](../index.mdx)
+
+***
+
+[@m2p/math](../index.mdx) / MathConverter
+
+# Type Alias: MathConverter
+
+> **MathConverter** = (`tex`, `display`) => `string`
+
+Defined in: [packages/math/src/math.ts:22](https://github.com/md2pdf/md2pdf/blob/main/packages/math/src/math.ts#L22)
+
+Custom LaTeX-to-Typst converter function.
+
+## Parameters
+
+### tex
+
+`string`
+
+Raw LaTeX math expression (without surrounding `$` or `$$` delimiters).
+
+### display
+
+`boolean`
+
+`true` for block/display math (`math` node), `false` for inline math (`inlineMath` node).
+
+## Returns
+
+`string`
+
+Converted Typst math expression (without surrounding `$` delimiters).

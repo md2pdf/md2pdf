@@ -1,0 +1,83 @@
+[**@m2p/frontmatter**](../index.mdx)
+
+***
+
+[@m2p/frontmatter](../index.mdx) / FrontmatterPluginOptions
+
+# Interface: FrontmatterPluginOptions
+
+Defined in: [types.ts:118](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/types.ts#L118)
+
+Configuration options for [frontmatterPlugin](../functions/frontmatterPlugin.mdx).
+
+## Properties
+
+### coverPage?
+
+> `optional` **coverPage?**: `boolean` \| [`CoverPageOptions`](CoverPageOptions.mdx)
+
+Defined in: [types.ts:148](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/types.ts#L148)
+
+Automatically generate a Typst cover page (`#align(center + horizon)[...]` + `#pagebreak()`)
+from front-matter metadata.
+
+***
+
+### infoBox?
+
+> `optional` **infoBox?**: `boolean` \| [`InfoBoxOptions`](InfoBoxOptions.mdx)
+
+Defined in: [types.ts:154](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/types.ts#L154)
+
+Automatically generate a styled Typst `#block(...)` metadata summary box
+from front-matter metadata.
+
+***
+
+### parser?
+
+> `optional` **parser?**: [`FrontmatterParser`](../type-aliases/FrontmatterParser.mdx)
+
+Defined in: [types.ts:132](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/types.ts#L132)
+
+Custom parser function to parse the raw front-matter string.
+Enables full YAML 1.2 (e.g. via `yaml`) or full TOML (e.g. via `smol-toml`).
+
+#### Example
+
+```ts
+import { parse as parseToml } from "smol-toml";
+frontmatterPlugin({
+  parser: (raw, type) =>
+    type === "toml" ? parseToml(raw) : parseFrontmatter(raw, type),
+});
+```
+
+***
+
+### transform?
+
+> `optional` **transform?**: (`frontmatter`, `pdfProps`, `pageProps`) => `void`
+
+Defined in: [types.ts:138](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/types.ts#L138)
+
+Custom transformer to map parsed front-matter fields onto PDF and page properties.
+When provided, replaces the default metadata and layout mapping.
+
+#### Parameters
+
+##### frontmatter
+
+[`FrontmatterData`](FrontmatterData.mdx)
+
+##### pdfProps
+
+`IPdfProps`
+
+##### pageProps
+
+`ISectionProps`
+
+#### Returns
+
+`void`

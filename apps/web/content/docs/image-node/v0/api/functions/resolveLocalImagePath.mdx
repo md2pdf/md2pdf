@@ -1,0 +1,33 @@
+[**@m2p/image-node**](../index.mdx)
+
+***
+
+[@m2p/image-node](../index.mdx) / resolveLocalImagePath
+
+# Function: resolveLocalImagePath()
+
+> **resolveLocalImagePath**(`src`, `options?`): `string`
+
+Defined in: [image-node/src/image-node.ts:23](https://github.com/md2pdf/md2pdf/blob/main/packages/image-node/src/image-node.ts#L23)
+
+Resolves a local image path or `file://` URL against `baseDir` or `cwd`.
+
+## Parameters
+
+### src
+
+`string`
+
+Relative path, absolute path, or `file://` URL.
+
+### options?
+
+`Pick`\<[`INodeImagePluginOptions`](../interfaces/INodeImagePluginOptions.mdx), `"baseDir"` \| `"cwd"`\>
+
+Directory resolution options (`baseDir` takes precedence over `cwd`).
+
+## Returns
+
+`string`
+
+Absolute filesystem path.

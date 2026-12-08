@@ -1,0 +1,35 @@
+[**@m2p/mermaid-node**](../index.mdx)
+
+***
+
+[@m2p/mermaid-node](../index.mdx) / inlineSvgCssVariables
+
+# Function: inlineSvgCssVariables()
+
+> **inlineSvgCssVariables**(`svg`, `transparent?`): `string`
+
+Defined in: [packages/mermaid-node/src/svg-utils.ts:45](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/svg-utils.ts#L45)
+
+Inlines CSS custom properties in `beautiful-mermaid` SVG output into resolved
+hex colors so SVG rasterizers and Typst's vector SVG compiler render diagrams
+in full color rather than falling back to solid black.
+
+## Parameters
+
+### svg
+
+`string`
+
+Raw SVG string produced by `beautiful-mermaid`.
+
+### transparent?
+
+`boolean` = `true`
+
+Whether to strip background styles for transparent output.
+
+## Returns
+
+`string`
+
+SVG string with resolved color values.

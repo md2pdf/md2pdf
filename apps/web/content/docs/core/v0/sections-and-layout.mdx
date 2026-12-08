@@ -1,0 +1,44 @@
+---
+title: Sections & Page Resizing
+description: Multi-section PDFs, custom page dimensions, orientation, margins, columns, and headers/footers in @m2p/core.
+---
+
+# Sections & Page Resizing
+
+`@m2p/core` supports multi-section PDF documents where each section can independently configure its page size, orientation, margins, columns, background fill, page numbering, and conditional headers/footers.
+
+## Programmatic Multi-Section API
+
+Pass an array of `{ ast, props }` objects to `toPdf()` or `toTypst()`:
+
+```ts
+import { toPdf } from "@m2p/core";
+
+const pdf = await toPdf([
+  {
+    ast: coverAst,
+    props: {
+      paper: "a4",
+      orientation: "portrait",
+      margin: "2.5cm",
+      headerAst: false,
+      footerAst: false,
+    },
+  },
+  {
+    ast: wideChartAst,
+    props: {
+      width: "1200pt",
+      height: "800pt",
+      orientation: "landscape",
+      fill: "#f8fafc",
+      numbering: "1 / 1",
+      pageBreak: "odd",
+    },
+  },
+]);
+```
+
+## Markdown `SectionNode` Support
+
+When using `@m2p/remark-section`, `~~~section` and `~~~layout` fenced blocks split a single MDAST `Root` into `SectionNode` (`type: "section"`) containers. `@m2p/core` automatically normalizes `SectionNode` children into independent Typst `#set page(...)` blocks.

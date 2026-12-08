@@ -1,0 +1,27 @@
+[**@m2p/tiptap**](../index.mdx)
+
+***
+
+[@m2p/tiptap](../index.mdx) / tiptapToMdast
+
+# Function: tiptapToMdast()
+
+> **tiptapToMdast**(`doc`): `Root`
+
+Defined in: [mdast.ts:275](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/mdast.ts#L275)
+
+Converts a Tiptap `JSONContent` document into a standard MDAST `Root` AST.
+
+## Parameters
+
+### doc
+
+`JSONContent`
+
+Tiptap JSON document (`{ type: "doc", content: [...] }`).
+
+## Returns
+
+`Root`
+
+MDAST `Root` node ready for `@m2p/core` (`toPdf` / `toTypst`).

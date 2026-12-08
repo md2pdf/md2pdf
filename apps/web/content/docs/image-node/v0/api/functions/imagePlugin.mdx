@@ -1,0 +1,31 @@
+[**@m2p/image-node**](../index.mdx)
+
+***
+
+[@m2p/image-node](../index.mdx) / imagePlugin
+
+# Function: imagePlugin()
+
+> **imagePlugin**(`options?`): `IPlugin`
+
+Defined in: [image-node/src/image-node.ts:155](https://github.com/md2pdf/md2pdf/blob/main/packages/image-node/src/image-node.ts#L155)
+
+Creates the `@m2p/image-node` plugin for compiling Markdown images into Typst PDFs in Node.js.
+
+Wraps `@m2p/image` with local filesystem resolution (`fs/promises`) and `sharp` format
+normalization so relative paths (e.g. `./assets/diagram.png`) and modern formats
+(WebP, AVIF, TIFF) embed cleanly in Typst WASM.
+
+## Parameters
+
+### options?
+
+[`INodeImagePluginOptions`](../interfaces/INodeImagePluginOptions.mdx)
+
+Node image plugin configuration options.
+
+## Returns
+
+`IPlugin`
+
+Configured `@m2p/core` plugin.

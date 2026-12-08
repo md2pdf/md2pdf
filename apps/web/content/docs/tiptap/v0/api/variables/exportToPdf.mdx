@@ -1,0 +1,39 @@
+[**@m2p/tiptap**](../index.mdx)
+
+***
+
+[@m2p/tiptap](../index.mdx) / exportToPdf
+
+# Variable: exportToPdf
+
+> `const` **exportToPdf**: \<`T`\>(`input`, `options?`, `defaultOptions?`) => `Promise`\<`OutputTypeMap`\[`T`\]\> = `tiptapToPdf`
+
+Defined in: [tiptap.ts:288](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L288)
+
+Alias for [tiptapToPdf](../functions/tiptapToPdf.mdx).
+
+Converts a Tiptap `Editor` instance or `JSONContent` document into a PDF via `@m2p/core`.
+
+## Type Parameters
+
+### T
+
+`T` *extends* keyof `OutputTypeMap` = `"uint8array"`
+
+## Parameters
+
+### input
+
+[`TiptapInput`](../type-aliases/TiptapInput.mdx)
+
+### options?
+
+[`PdfExportOptions`](../interfaces/PdfExportOptions.mdx)\<`T`\>
+
+### defaultOptions?
+
+[`PdfExtensionOptions`](../interfaces/PdfExtensionOptions.mdx)
+
+## Returns
+
+`Promise`\<`OutputTypeMap`\[`T`\]\>

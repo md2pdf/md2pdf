@@ -1,0 +1,8 @@
+{
+  "title": "Version 0.0.0",
+  "description": "MDAST to PDF (Typst) plugin for converting embedded block and inline HTML elements, tables, lists, images, and comments into clean Typst markup.",
+  "pages": [
+    "overview",
+    "api"
+  ]
+}

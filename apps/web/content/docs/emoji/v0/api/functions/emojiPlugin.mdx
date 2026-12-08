@@ -1,0 +1,47 @@
+[**@m2p/emoji**](../index.mdx)
+
+***
+
+[@m2p/emoji](../index.mdx) / emojiPlugin
+
+# Function: emojiPlugin()
+
+> **emojiPlugin**(`options?`): `IPlugin`
+
+Defined in: [emoji.ts:67](https://github.com/md2pdf/md2pdf/blob/main/packages/emoji/src/emoji.ts#L67)
+
+Adds support for GitHub-style emoji shortcodes (e.g., `:smile:`, `:rocket:`,
+`:white_check_mark:`) in the Markdown-to-PDF (`@m2p/core`) conversion pipeline.
+
+Intercepts MDAST `text` nodes during inline traversal, replaces recognized
+`:shortcode:` tokens with their corresponding Unicode emoji characters, and
+escapes the resulting text for Typst with `escapeTypstText`.
+
+## Parameters
+
+### options?
+
+[`IEmojiPluginOptions`](../interfaces/IEmojiPluginOptions.mdx)
+
+Optional plugin configuration for adding or overriding emoji shortcodes.
+
+## Returns
+
+`IPlugin`
+
+An `@m2p/core` `IPlugin` instance.
+
+## Example
+
+```ts
+import { toPdf } from "@m2p/core";
+import { emojiPlugin } from "@m2p/emoji";
+
+const pdf = await toPdf(mdast, {}, {
+  plugins: [
+    emojiPlugin({
+      emojis: { custom_badge: "🏅" },
+    }),
+  ],
+});
+```

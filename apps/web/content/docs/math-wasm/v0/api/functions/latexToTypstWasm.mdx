@@ -1,0 +1,43 @@
+[**@m2p/math-wasm**](../index.mdx)
+
+***
+
+[@m2p/math-wasm](../index.mdx) / latexToTypstWasm
+
+# Function: latexToTypstWasm()
+
+> **latexToTypstWasm**(`tex`, `options?`): `Promise`\<`string`\>
+
+Defined in: [packages/math-wasm/src/math-wasm.ts:104](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/math-wasm.ts#L104)
+
+Converts a LaTeX math expression into Typst math syntax using `mitex-wasm`.
+
+Lazily initializes the underlying WebAssembly module on first invocation
+and caches it for subsequent calls.
+
+## Parameters
+
+### tex
+
+`string`
+
+Raw LaTeX math source (without surrounding `$` or `$$` delimiters).
+
+### options?
+
+[`IMathWasmOptions`](../interfaces/IMathWasmOptions.mdx) = `{}`
+
+Optional WASM initialization, `spec`, and `errorMode` settings.
+
+## Returns
+
+`Promise`\<`string`\>
+
+The converted Typst math expression (trimmed), or `tex` on fallback.
+
+## Example
+
+```ts
+const typst = await latexToTypstWasm("\\frac{a}{b}");
+// => "frac(a ,b )"
+```

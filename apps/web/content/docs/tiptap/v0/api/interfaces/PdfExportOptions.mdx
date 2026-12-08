@@ -1,0 +1,73 @@
+[**@m2p/tiptap**](../index.mdx)
+
+***
+
+[@m2p/tiptap](../index.mdx) / PdfExportOptions
+
+# Interface: PdfExportOptions\<T\>
+
+Defined in: [tiptap.ts:37](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L37)
+
+Options for exporting Tiptap content to PDF or Typst.
+
+## Extended by
+
+- [`PdfExtensionOptions`](PdfExtensionOptions.mdx)
+
+## Type Parameters
+
+### T
+
+`T` *extends* `OutputType` = `OutputType`
+
+## Properties
+
+### filename?
+
+> `optional` **filename?**: `string`
+
+Defined in: [tiptap.ts:42](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L42)
+
+Filename to use when downloading the PDF document.
+
+#### Default
+
+```ts
+"document.pdf"
+```
+
+***
+
+### outputType?
+
+> `optional` **outputType?**: `T`
+
+Defined in: [tiptap.ts:58](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L58)
+
+Output format for `tiptapToPdf` / `exportToPdf`.
+
+#### Default
+
+```ts
+"uint8array"
+```
+
+***
+
+### pdfProps?
+
+> `optional` **pdfProps?**: `IPdfProps`
+
+Defined in: [tiptap.ts:47](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L47)
+
+Document metadata, typography, font bytes, and WASM loader options.
+
+***
+
+### sectionProps?
+
+> `optional` **sectionProps?**: `ISectionProps`
+
+Defined in: [tiptap.ts:52](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L52)
+
+Section layout properties (paper size, margins, orientation, headers/footers, plugins).

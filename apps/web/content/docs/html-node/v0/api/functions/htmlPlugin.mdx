@@ -1,0 +1,31 @@
+[**@m2p/html-node**](../index.mdx)
+
+***
+
+[@m2p/html-node](../index.mdx) / htmlPlugin
+
+# Function: htmlPlugin()
+
+> **htmlPlugin**(`options?`): `IPlugin`
+
+Defined in: [html-node/src/html-node.ts:37](https://github.com/md2pdf/md2pdf/blob/main/packages/html-node/src/html-node.ts#L37)
+
+Node.js/SSR-ready HTML plugin for `@m2p/core`.
+
+Wraps `@m2p/html`'s `htmlPlugin` and injects [parseHtmlNode](../variables/parseHtmlNode.mdx) (backed by `linkedom`)
+so embedded block and inline HTML in Markdown converts cleanly to Typst markup
+without requiring browser globals (`DOMParser`, `window`, `document`) or `happy-dom`.
+
+## Parameters
+
+### options?
+
+[`IHtmlPluginOptions`](../interfaces/IHtmlPluginOptions.mdx)
+
+Optional plugin configuration; `parseHtml` defaults to [parseHtmlNode](../variables/parseHtmlNode.mdx).
+
+## Returns
+
+`IPlugin`
+
+Configured `@m2p/core` plugin.

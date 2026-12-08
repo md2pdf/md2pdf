@@ -1,0 +1,79 @@
+[**@m2p/core**](../index.mdx)
+
+***
+
+[@m2p/core](../index.mdx) / ITypographyOptions
+
+# Interface: ITypographyOptions
+
+Defined in: [packages/core/src/types.ts:172](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L172)
+
+## Properties
+
+### fontSize?
+
+> `optional` **fontSize?**: [`TypstLength`](../type-aliases/TypstLength.mdx)
+
+Defined in: [packages/core/src/types.ts:174](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L174)
+
+Base font size (e.g. "10.5pt", "11pt", "12pt"). Default: "10.5pt"
+
+***
+
+### headingAbove?
+
+> `optional` **headingAbove?**: [`TypstLength`](../type-aliases/TypstLength.mdx)
+
+Defined in: [packages/core/src/types.ts:180](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L180)
+
+Space above headings (e.g. "1.0em", "1.5em", "1.65em"). Default: "1.5em"
+
+***
+
+### headingBelow?
+
+> `optional` **headingBelow?**: [`TypstLength`](../type-aliases/TypstLength.mdx)
+
+Defined in: [packages/core/src/types.ts:182](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L182)
+
+Space below headings (e.g. "0.5em", "0.7em", "0.85em"). Default: "0.7em"
+
+***
+
+### headings?
+
+> `optional` **headings?**: `Partial`\<`Record`\<[`HeadingLevelKey`](../type-aliases/HeadingLevelKey.mdx), [`IHeadingStyle`](IHeadingStyle.mdx)\>\>
+
+Defined in: [packages/core/src/types.ts:186](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L186)
+
+Per-level heading style overrides (`title`, `h1`..`h6`)
+
+***
+
+### lineHeight?
+
+> `optional` **lineHeight?**: [`TypstLength`](../type-aliases/TypstLength.mdx)
+
+Defined in: [packages/core/src/types.ts:176](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L176)
+
+Typst paragraph leading / line spacing (e.g. "0.65em", "0.8em", "0.95em"). Default: "0.8em"
+
+***
+
+### listSpacing?
+
+> `optional` **listSpacing?**: [`TypstLength`](../type-aliases/TypstLength.mdx)
+
+Defined in: [packages/core/src/types.ts:184](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L184)
+
+Vertical spacing between list items (e.g. "0.45em", "0.65em", "0.8em"). Default: "0.65em"
+
+***
+
+### paragraphSpacing?
+
+> `optional` **paragraphSpacing?**: [`TypstLength`](../type-aliases/TypstLength.mdx)
+
+Defined in: [packages/core/src/types.ts:178](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L178)
+
+Vertical spacing between paragraphs (e.g. "0.85em", "1.2em", "1.4em"). Default: "1.2em"

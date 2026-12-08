@@ -1,0 +1,79 @@
+[**@m2p/core**](../index.mdx)
+
+***
+
+[@m2p/core](../index.mdx) / SectionNode
+
+# Interface: SectionNode
+
+Defined in: [packages/core/src/types.ts:59](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L59)
+
+Abstract unist node that contains other nodes (*children*).
+
+This interface is supposed to be extended.
+
+For example, in XML, an element is a parent of different things, such as
+comments, text, and further elements.
+
+## Extends
+
+- [`Parent`](Parent.mdx)
+
+## Properties
+
+### children
+
+> **children**: [`RootContent`](../type-aliases/RootContent.mdx)[]
+
+Defined in: [packages/core/src/types.ts:61](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L61)
+
+List of children.
+
+#### Overrides
+
+[`Parent`](Parent.mdx).[`children`](Parent.mdx#children)
+
+***
+
+### data?
+
+> `optional` **data?**: [`ISectionProps`](ISectionProps.mdx)
+
+Defined in: [packages/core/src/types.ts:62](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L62)
+
+Info from the ecosystem.
+
+#### Overrides
+
+[`Parent`](Parent.mdx).[`data`](Parent.mdx#data)
+
+***
+
+### position?
+
+> `optional` **position?**: `Position`
+
+Defined in: node\_modules/.pnpm/@types+unist@3.0.3/node\_modules/@types/unist/index.d.ts:103
+
+Position of a node in a source document.
+
+Nodes that are generated (not in the original source document) must not
+have a position.
+
+#### Inherited from
+
+[`Parent`](Parent.mdx).[`position`](Parent.mdx#position)
+
+***
+
+### type
+
+> **type**: `"section"`
+
+Defined in: [packages/core/src/types.ts:60](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L60)
+
+Node type.
+
+#### Overrides
+
+[`Parent`](Parent.mdx).[`type`](Parent.mdx#type)

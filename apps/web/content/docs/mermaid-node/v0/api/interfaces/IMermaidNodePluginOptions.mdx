@@ -1,0 +1,197 @@
+[**@m2p/mermaid-node**](../index.mdx)
+
+***
+
+[@m2p/mermaid-node](../index.mdx) / IMermaidNodePluginOptions
+
+# Interface: IMermaidNodePluginOptions
+
+Defined in: [packages/mermaid-node/src/types.ts:29](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L29)
+
+Configuration options for `@m2p/mermaid-node` (`mermaidPlugin`).
+
+## Properties
+
+### align?
+
+> `optional` **align?**: [`MermaidNodeAlign`](../type-aliases/MermaidNodeAlign.mdx)
+
+Defined in: [packages/mermaid-node/src/types.ts:53](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L53)
+
+Horizontal layout alignment for the rendered diagram image in Typst.
+
+#### Default
+
+```ts
+"center"
+```
+
+***
+
+### cache?
+
+> `optional` **cache?**: `Record`\<`string`, `Promise`\<`unknown`\>\> \| `Map`\<`string`, `string`\>
+
+Defined in: [packages/mermaid-node/src/types.ts:88](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L88)
+
+In-memory cache object (`Map` or `Record`), useful for sharing cached SVGs across plugin runs.
+
+***
+
+### cacheConfig?
+
+> `optional` **cacheConfig?**: `CacheConfigType`\<`string` \| `undefined`\>
+
+Defined in: [packages/mermaid-node/src/types.ts:93](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L93)
+
+Persistent cache configuration backed by `@m2d/cache`.
+
+***
+
+### fallbackMode?
+
+> `optional` **fallbackMode?**: [`MermaidNodeFallbackMode`](../type-aliases/MermaidNodeFallbackMode.mdx)
+
+Defined in: [packages/mermaid-node/src/types.ts:70](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L70)
+
+Fallback strategy when diagram rendering fails.
+
+#### Default
+
+```ts
+"code"
+```
+
+***
+
+### fixMermaid?
+
+> `optional` **fixMermaid?**: (`code`, `error`) => `string`
+
+Defined in: [packages/mermaid-node/src/types.ts:75](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L75)
+
+Optional custom fixer function to repair invalid Mermaid source before retrying render.
+
+#### Parameters
+
+##### code
+
+`string`
+
+##### error
+
+`Error`
+
+#### Returns
+
+`string`
+
+***
+
+### maxAgeMinutes?
+
+> `optional` **maxAgeMinutes?**: `number`
+
+Defined in: [packages/mermaid-node/src/types.ts:99](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L99)
+
+Clean up persistent cache entries unused for the specified number of minutes.
+
+#### Default
+
+```ts
+43200 (30 days)
+```
+
+***
+
+### maxHeight?
+
+> `optional` **maxHeight?**: `string`
+
+Defined in: [packages/mermaid-node/src/types.ts:64](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L64)
+
+Maximum height constraint for the rendered diagram in Typst (e.g. `"500pt"`).
+
+***
+
+### maxWidth?
+
+> `optional` **maxWidth?**: `string`
+
+Defined in: [packages/mermaid-node/src/types.ts:59](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L59)
+
+Maximum width constraint for the rendered diagram in Typst (e.g. `"100%"`, `"450pt"`, `"15cm"`).
+
+#### Default
+
+```ts
+"100%"
+```
+
+***
+
+### renderer?
+
+> `optional` **renderer?**: (`code`, `options`) => `Promise`\<`string` \| `Uint8Array`\<`ArrayBufferLike`\>\>
+
+Defined in: [packages/mermaid-node/src/types.ts:80](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L80)
+
+Optional custom diagram renderer overriding `beautiful-mermaid`.
+
+#### Parameters
+
+##### code
+
+`string`
+
+##### options
+
+`IMermaidNodePluginOptions`
+
+#### Returns
+
+`Promise`\<`string` \| `Uint8Array`\<`ArrayBufferLike`\>\>
+
+***
+
+### renderOptions?
+
+> `optional` **renderOptions?**: [`RenderOptions`](RenderOptions.mdx)
+
+Defined in: [packages/mermaid-node/src/types.ts:47](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L47)
+
+Additional render options forwarded to `beautiful-mermaid`
+(e.g. `font`, `padding`, `nodeSpacing`, `layerSpacing`, `componentSpacing`).
+
+***
+
+### theme?
+
+> `optional` **theme?**: [`MermaidTheme`](../type-aliases/MermaidTheme.mdx)
+
+Defined in: [packages/mermaid-node/src/types.ts:35](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L35)
+
+Built-in theme name (e.g. `"zinc-light"`, `"zinc-dark"`, `"github-light"`, `"github-dark"`, `"dracula"`)
+or a custom `RenderOptions` theme object.
+
+#### Default
+
+```ts
+"zinc-light"
+```
+
+***
+
+### transparent?
+
+> `optional` **transparent?**: `boolean`
+
+Defined in: [packages/mermaid-node/src/types.ts:41](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L41)
+
+Whether to render the SVG with a transparent background.
+
+#### Default
+
+```ts
+true
+```

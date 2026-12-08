@@ -1,0 +1,42 @@
+[**@m2p/math**](../index.mdx)
+
+***
+
+[@m2p/math](../index.mdx) / mathPlugin
+
+# Function: mathPlugin()
+
+> **mathPlugin**(`options?`): `IPlugin`
+
+Defined in: [packages/math/src/math.ts:149](https://github.com/md2pdf/md2pdf/blob/main/packages/math/src/math.ts#L149)
+
+Adds LaTeX math support (`math` and `inlineMath` MDAST nodes) to the `@m2p/core`
+Markdown-to-PDF conversion pipeline without requiring WebAssembly.
+
+- Intercepts block-level `math` nodes and emits Typst display math (`$ ... $\n\n`).
+- Intercepts inline `inlineMath` nodes and emits Typst inline math (`$...$`).
+
+## Parameters
+
+### options?
+
+[`IMathPluginOptions`](../interfaces/IMathPluginOptions.mdx)
+
+Optional plugin configuration for `tex2typst`, error handling, or a custom converter.
+
+## Returns
+
+`IPlugin`
+
+An `@m2p/core` `IPlugin` instance.
+
+## Example
+
+```ts
+import { toPdf } from "@m2p/core";
+import { mathPlugin } from "@m2p/math";
+
+const pdf = await toPdf(mdast, {}, {
+  plugins: [mathPlugin()],
+});
+```

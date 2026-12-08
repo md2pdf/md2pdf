@@ -1,0 +1,8 @@
+{
+  "title": "Version 0.0.0",
+  "description": "MDAST to PDF (Typst) plugin for resolving and embedding images. Supports base64 data URLs, remote URLs, SVG, and custom resolvers.",
+  "pages": [
+    "overview",
+    "api"
+  ]
+}

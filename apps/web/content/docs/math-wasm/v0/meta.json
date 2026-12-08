@@ -1,0 +1,8 @@
+{
+  "title": "Version 0.0.0",
+  "description": "WebAssembly-powered LaTeX-to-Typst math plugin for @m2p/core using mitex-wasm.",
+  "pages": [
+    "overview",
+    "api"
+  ]
+}

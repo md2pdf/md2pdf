@@ -1,0 +1,149 @@
+[**@m2p/core**](../index.mdx)
+
+***
+
+[@m2p/core](../index.mdx) / IPlugin
+
+# Interface: IPlugin
+
+Defined in: [packages/core/src/types.ts:246](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L246)
+
+## Properties
+
+### block?
+
+> `optional` **block?**: (`node`, `context`, `processBlockChildren?`, `processInlineChildren?`) => `string` \| `undefined`
+
+Defined in: [packages/core/src/types.ts:256](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L256)
+
+Intercepts block-level MDAST nodes and returns Typst markup
+
+#### Parameters
+
+##### node
+
+[`RootContent`](../type-aliases/RootContent.mdx)
+
+##### context
+
+[`IPluginContext`](IPluginContext.mdx)
+
+##### processBlockChildren?
+
+[`BlockChildrenProcessor`](../type-aliases/BlockChildrenProcessor.mdx)
+
+##### processInlineChildren?
+
+[`InlineChildrenProcessor`](../type-aliases/InlineChildrenProcessor.mdx)
+
+#### Returns
+
+`string` \| `undefined`
+
+***
+
+### inline?
+
+> `optional` **inline?**: (`node`, `context`, `processInlineChildren?`) => `string` \| `undefined`
+
+Defined in: [packages/core/src/types.ts:263](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L263)
+
+Intercepts inline-level MDAST nodes and returns Typst markup
+
+#### Parameters
+
+##### node
+
+[`Node`](Node.mdx)
+
+##### context
+
+[`IPluginContext`](IPluginContext.mdx)
+
+##### processInlineChildren?
+
+[`InlineChildrenProcessor`](../type-aliases/InlineChildrenProcessor.mdx)
+
+#### Returns
+
+`string` \| `undefined`
+
+***
+
+### name?
+
+> `optional` **name?**: `string`
+
+Defined in: [packages/core/src/types.ts:247](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L247)
+
+***
+
+### postprocess?
+
+> `optional` **postprocess?**: (`typstSource`, `context`) => `string`
+
+Defined in: [packages/core/src/types.ts:269](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L269)
+
+Post-processes the fully generated Typst document string before WASM compilation
+
+#### Parameters
+
+##### typstSource
+
+`string`
+
+##### context
+
+[`IPluginContext`](IPluginContext.mdx)
+
+#### Returns
+
+`string`
+
+***
+
+### preprocess?
+
+> `optional` **preprocess?**: (`astInputs`, `context`) => `void` \| `Promise`\<`void`\>
+
+Defined in: [packages/core/src/types.ts:251](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L251)
+
+Pre-processes the AST(s) asynchronously before Typst generation (e.g. fetching assets)
+
+#### Parameters
+
+##### astInputs
+
+[`Root`](Root.mdx)
+
+##### context
+
+[`IPluginContext`](IPluginContext.mdx)
+
+#### Returns
+
+`void` \| `Promise`\<`void`\>
+
+***
+
+### root?
+
+> `optional` **root?**: (`pdfProps`, `pageProps`) => `void`
+
+Defined in: [packages/core/src/types.ts:249](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L249)
+
+Configures document-level or page-level properties before AST traversal
+
+#### Parameters
+
+##### pdfProps
+
+[`IPdfProps`](IPdfProps.mdx)
+
+##### pageProps
+
+[`ISectionProps`](ISectionProps.mdx)
+
+#### Returns
+
+`void`

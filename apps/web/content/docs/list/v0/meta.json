@@ -1,0 +1,8 @@
+{
+  "title": "Version 0.0.0",
+  "description": "MDAST to PDF (Typst) plugin for ordered, unordered, nested, multi-paragraph, and GFM task lists with customizable markers, numbering, and spacing.",
+  "pages": [
+    "overview",
+    "api"
+  ]
+}

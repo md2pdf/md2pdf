@@ -1,0 +1,97 @@
+[**@m2p/frontmatter**](../index.mdx)
+
+***
+
+[@m2p/frontmatter](../index.mdx) / CoverPageOptions
+
+# Interface: CoverPageOptions
+
+Defined in: [types.ts:78](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/types.ts#L78)
+
+Configuration options for generating a Typst cover page from front-matter metadata.
+
+## Properties
+
+### author?
+
+> `optional` **author?**: `string`
+
+Defined in: [types.ts:86](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/types.ts#L86)
+
+Author override (defaults to frontmatter.author, creator, or pdfProps.author)
+
+***
+
+### date?
+
+> `optional` **date?**: `string`
+
+Defined in: [types.ts:88](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/types.ts#L88)
+
+Date string override (defaults to frontmatter.date or pdfProps.date)
+
+***
+
+### enabled?
+
+> `optional` **enabled?**: `boolean`
+
+Defined in: [types.ts:80](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/types.ts#L80)
+
+Whether the cover page is enabled
+
+***
+
+### organization?
+
+> `optional` **organization?**: `string`
+
+Defined in: [types.ts:92](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/types.ts#L92)
+
+Organization or company name
+
+***
+
+### removeMatchingHeading?
+
+> `optional` **removeMatchingHeading?**: `boolean`
+
+Defined in: [types.ts:94](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/types.ts#L94)
+
+Whether to remove a duplicate H1 heading from the body if it matches the cover title.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### subtitle?
+
+> `optional` **subtitle?**: `string`
+
+Defined in: [types.ts:84](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/types.ts#L84)
+
+Subtitle or description override (defaults to frontmatter.subtitle, description, or subject)
+
+***
+
+### title?
+
+> `optional` **title?**: `string`
+
+Defined in: [types.ts:82](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/types.ts#L82)
+
+Title override (defaults to frontmatter.title or pdfProps.title)
+
+***
+
+### version?
+
+> `optional` **version?**: `string` \| `number`
+
+Defined in: [types.ts:90](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/types.ts#L90)
+
+Version or revision override (defaults to frontmatter.version or frontmatter.revision)

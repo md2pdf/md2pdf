@@ -1,0 +1,12 @@
+{
+  "title": "@m2p/math-wasm",
+  "description": "WASM LaTeX-to-Typst Math Plugin (MiTeX)",
+  "tagLine": "WebAssembly-powered LaTeX-to-Typst math plugin for @m2p/core using mitex-wasm.",
+  "lastModified": "2026-12-08T15:59:29.140Z",
+  "version": "0.0.0",
+  "root": true,
+  "icon": "Sigma",
+  "pages": [
+    "v0"
+  ]
+}

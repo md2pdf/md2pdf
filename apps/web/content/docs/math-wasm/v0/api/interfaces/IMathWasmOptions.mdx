@@ -1,0 +1,73 @@
+[**@m2p/math-wasm**](../index.mdx)
+
+***
+
+[@m2p/math-wasm](../index.mdx) / IMathWasmOptions
+
+# Interface: IMathWasmOptions
+
+Defined in: [packages/math-wasm/src/types.ts:23](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L23)
+
+Options for initializing and running `mitex-wasm` LaTeX-to-Typst conversion.
+
+## Extended by
+
+- [`IMathWasmPluginOptions`](IMathWasmPluginOptions.mdx)
+
+## Properties
+
+### errorMode?
+
+> `optional` **errorMode?**: [`MathWasmErrorMode`](../type-aliases/MathWasmErrorMode.mdx)
+
+Defined in: [packages/math-wasm/src/types.ts:46](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L46)
+
+Error handling strategy when conversion fails.
+
+#### Default
+
+```ts
+"warn"
+```
+
+***
+
+### spec?
+
+> `optional` **spec?**: `Uint8Array`\<`ArrayBufferLike`\>
+
+Defined in: [packages/math-wasm/src/types.ts:28](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L28)
+
+Optional binary `rkyv` command specification passed to `mitex-wasm`'s
+`convert_math(input, spec)`. Defaults to an empty `Uint8Array`.
+
+***
+
+### wasmBytes?
+
+> `optional` **wasmBytes?**: `BufferSource`
+
+Defined in: [packages/math-wasm/src/types.ts:37](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L37)
+
+Pre-loaded WASM binary bytes for offline or custom instantiation.
+
+***
+
+### wasmModule?
+
+> `optional` **wasmModule?**: `Module`
+
+Defined in: [packages/math-wasm/src/types.ts:41](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L41)
+
+Pre-compiled `WebAssembly.Module` instance.
+
+***
+
+### wasmUrl?
+
+> `optional` **wasmUrl?**: `string` \| `URL`
+
+Defined in: [packages/math-wasm/src/types.ts:33](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L33)
+
+Explicit URL to `mitex_wasm_bg.wasm` for browser or edge environments
+without a bundler WASM loader.

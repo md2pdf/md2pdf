@@ -1,0 +1,93 @@
+[**@m2p/math-wasm**](../index.mdx)
+
+***
+
+[@m2p/math-wasm](../index.mdx) / IMathWasmPluginOptions
+
+# Interface: IMathWasmPluginOptions
+
+Defined in: [packages/math-wasm/src/types.ts:52](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L52)
+
+Configuration options for [mathWasmPlugin](../functions/mathWasmPlugin.mdx).
+
+## Extends
+
+- [`IMathWasmOptions`](IMathWasmOptions.mdx)
+
+## Properties
+
+### errorMode?
+
+> `optional` **errorMode?**: [`MathWasmErrorMode`](../type-aliases/MathWasmErrorMode.mdx)
+
+Defined in: [packages/math-wasm/src/types.ts:46](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L46)
+
+Error handling strategy when conversion fails.
+
+#### Default
+
+```ts
+"warn"
+```
+
+#### Inherited from
+
+[`IMathWasmOptions`](IMathWasmOptions.mdx).[`errorMode`](IMathWasmOptions.mdx#errormode)
+
+***
+
+### spec?
+
+> `optional` **spec?**: `Uint8Array`\<`ArrayBufferLike`\>
+
+Defined in: [packages/math-wasm/src/types.ts:28](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L28)
+
+Optional binary `rkyv` command specification passed to `mitex-wasm`'s
+`convert_math(input, spec)`. Defaults to an empty `Uint8Array`.
+
+#### Inherited from
+
+[`IMathWasmOptions`](IMathWasmOptions.mdx).[`spec`](IMathWasmOptions.mdx#spec)
+
+***
+
+### wasmBytes?
+
+> `optional` **wasmBytes?**: `BufferSource`
+
+Defined in: [packages/math-wasm/src/types.ts:37](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L37)
+
+Pre-loaded WASM binary bytes for offline or custom instantiation.
+
+#### Inherited from
+
+[`IMathWasmOptions`](IMathWasmOptions.mdx).[`wasmBytes`](IMathWasmOptions.mdx#wasmbytes)
+
+***
+
+### wasmModule?
+
+> `optional` **wasmModule?**: `Module`
+
+Defined in: [packages/math-wasm/src/types.ts:41](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L41)
+
+Pre-compiled `WebAssembly.Module` instance.
+
+#### Inherited from
+
+[`IMathWasmOptions`](IMathWasmOptions.mdx).[`wasmModule`](IMathWasmOptions.mdx#wasmmodule)
+
+***
+
+### wasmUrl?
+
+> `optional` **wasmUrl?**: `string` \| `URL`
+
+Defined in: [packages/math-wasm/src/types.ts:33](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L33)
+
+Explicit URL to `mitex_wasm_bg.wasm` for browser or edge environments
+without a bundler WASM loader.
+
+#### Inherited from
+
+[`IMathWasmOptions`](IMathWasmOptions.mdx).[`wasmUrl`](IMathWasmOptions.mdx#wasmurl)

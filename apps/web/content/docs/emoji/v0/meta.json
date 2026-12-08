@@ -1,0 +1,8 @@
+{
+  "title": "Version 0.0.0",
+  "description": "A plugin for @m2p/core that parses emoji shortcodes like :smile: and replaces them with their corresponding Unicode emoji characters for PDF (Typst) output.",
+  "pages": [
+    "overview",
+    "api"
+  ]
+}

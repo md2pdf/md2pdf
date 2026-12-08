@@ -1,0 +1,22 @@
+[**@m2p/html**](../index.mdx)
+
+***
+
+[@m2p/html](../index.mdx) / IHtmlPluginOptions
+
+# Interface: IHtmlPluginOptions
+
+Defined in: [types.ts:11](https://github.com/md2pdf/md2pdf/blob/main/packages/html/src/types.ts#L11)
+
+Configuration options for `@m2p/html`.
+
+## Properties
+
+### parseHtml?
+
+> `optional` **parseHtml?**: [`HtmlParser`](../type-aliases/HtmlParser.mdx)
+
+Defined in: [types.ts:16](https://github.com/md2pdf/md2pdf/blob/main/packages/html/src/types.ts#L16)
+
+Custom HTML parser adapter returning a `Document` or `Element`.
+Defaults to `globalThis.DOMParser` when available (browsers and DOM-enabled environments).

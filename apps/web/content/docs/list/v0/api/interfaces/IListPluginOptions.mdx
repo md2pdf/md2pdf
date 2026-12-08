@@ -1,0 +1,70 @@
+[**@m2p/list**](../index.mdx)
+
+***
+
+[@m2p/list](../index.mdx) / IListPluginOptions
+
+# Interface: IListPluginOptions
+
+Defined in: [types.ts:20](https://github.com/md2pdf/md2pdf/blob/main/packages/list/src/types.ts#L20)
+
+Configuration options for the `@m2p/list` plugin.
+
+## Properties
+
+### bulletMarker?
+
+> `optional` **bulletMarker?**: `string` \| `string`[]
+
+Defined in: [types.ts:34](https://github.com/md2pdf/md2pdf/blob/main/packages/list/src/types.ts#L34)
+
+Bullet marker(s) for unordered lists (`#list(marker: ...)`).
+Accepts a single marker string (e.g. `"•"`, `"-"`, `"▸"`) or an array of
+markers indexed by nesting depth (e.g. `["•", "◦", "▪"]`).
+
+#### Default
+
+```ts
+["•", "◦", "▪"]
+```
+
+***
+
+### enumNumbering?
+
+> `optional` **enumNumbering?**: `string` \| `string`[]
+
+Defined in: [types.ts:41](https://github.com/md2pdf/md2pdf/blob/main/packages/list/src/types.ts#L41)
+
+Numbering pattern(s) for ordered lists (`#enum(numbering: ...)`).
+Accepts a single Typst numbering pattern (e.g. `"1."`, `"a)"`, `"i."`)
+or an array of patterns indexed by nesting depth (e.g. `["1.", "a.", "i."]`).
+
+#### Default
+
+```ts
+"1."
+```
+
+***
+
+### taskSymbols?
+
+> `optional` **taskSymbols?**: [`ITaskSymbols`](ITaskSymbols.mdx)
+
+Defined in: [types.ts:45](https://github.com/md2pdf/md2pdf/blob/main/packages/list/src/types.ts#L45)
+
+Custom symbols or Typst expressions for GFM task list checkboxes.
+
+***
+
+### tight?
+
+> `optional` **tight?**: `boolean`
+
+Defined in: [types.ts:27](https://github.com/md2pdf/md2pdf/blob/main/packages/list/src/types.ts#L27)
+
+Controls list item spacing (`tight` parameter in Typst `#list` and `#enum`).
+- `true`: compact spacing between items.
+- `false`: loose spacing between items.
+- `undefined` (default): inferred from MDAST `node.spread` (`!node.spread`).

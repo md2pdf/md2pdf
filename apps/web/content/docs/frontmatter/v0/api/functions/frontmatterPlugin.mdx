@@ -1,0 +1,31 @@
+[**@m2p/frontmatter**](../index.mdx)
+
+***
+
+[@m2p/frontmatter](../index.mdx) / frontmatterPlugin
+
+# Function: frontmatterPlugin()
+
+> **frontmatterPlugin**(`options?`): `IPlugin`
+
+Defined in: [frontmatter.ts:43](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/frontmatter.ts#L43)
+
+Front-matter plugin for `@m2p/core` (`md2pdf`).
+
+Parses YAML and TOML front-matter blocks, maps document metadata onto `pdfProps`
+and page layout properties onto `pageProps`, suppresses raw front-matter output,
+and optionally emits a Typst cover page and metadata info-box.
+
+## Parameters
+
+### options?
+
+[`FrontmatterPluginOptions`](../interfaces/FrontmatterPluginOptions.mdx) = `{}`
+
+Optional plugin configuration.
+
+## Returns
+
+`IPlugin`
+
+An `IPlugin` instance for `@m2p/core`.

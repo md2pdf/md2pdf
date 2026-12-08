@@ -1,0 +1,12 @@
+{
+  "title": "@m2p/mermaid",
+  "description": "Enhance Markdown-to-PDF conversion with Mermaid and mindmap diagram support using this plugin for @m2p/core. Converts code blocks into vector SVG images with customizable Mermaid config.",
+  "tagLine": "Enhance Markdown-to-PDF conversion with Mermaid and mindmap diagram support using this plugin for @m2p/core. Converts code blocks into vector SVG images with customizable Mermaid config.",
+  "lastModified": "2026-12-08T15:59:35.683Z",
+  "version": "0.0.0",
+  "root": true,
+  "icon": "LibraryBig",
+  "pages": [
+    "v0"
+  ]
+}

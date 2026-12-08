@@ -1,0 +1,211 @@
+[**@m2p/cli**](../index.mdx)
+
+***
+
+[@m2p/cli](../index.mdx) / ToPdfFileOptions
+
+# Interface: ToPdfFileOptions
+
+Defined in: [cli/src/shared.ts:62](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L62)
+
+Configuration options for file-based Markdown to PDF conversion via CLI or `toPdfFile`.
+
+## Properties
+
+### author?
+
+> `optional` **author?**: `string`
+
+Defined in: [cli/src/shared.ts:70](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L70)
+
+Document author metadata
+
+***
+
+### columns?
+
+> `optional` **columns?**: `number`
+
+Defined in: [cli/src/shared.ts:86](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L86)
+
+Number of layout columns
+
+***
+
+### debug?
+
+> `optional` **debug?**: `boolean`
+
+Defined in: [cli/src/shared.ts:102](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L102)
+
+Enable verbose debug logging
+
+***
+
+### description?
+
+> `optional` **description?**: `string`
+
+Defined in: [cli/src/shared.ts:72](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L72)
+
+Document description metadata
+
+***
+
+### fontDir?
+
+> `optional` **fontDir?**: `string`
+
+Defined in: [cli/src/shared.ts:88](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L88)
+
+Directory containing `.ttf`/`.otf`/`.ttc`/`.otc` font files to preload into Typst WASM
+
+***
+
+### height?
+
+> `optional` **height?**: `number` \| `TypstLength`
+
+Defined in: [cli/src/shared.ts:80](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L80)
+
+Custom page height (e.g. `"297mm"`, `"11in"`, `800`)
+
+***
+
+### input?
+
+> `optional` **input?**: `string`
+
+Defined in: [cli/src/shared.ts:64](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L64)
+
+Input Markdown file path
+
+***
+
+### logLevel?
+
+> `optional` **logLevel?**: `LogLevel`
+
+Defined in: [cli/src/shared.ts:100](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L100)
+
+Log severity level
+
+***
+
+### margin?
+
+> `optional` **margin?**: `string` \| \{ `bottom?`: `string`; `left?`: `string`; `right?`: `string`; `top?`: `string`; \}
+
+Defined in: [cli/src/shared.ts:84](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L84)
+
+Page margins (e.g. `"2.5cm"` or `{ top, right, bottom, left }`)
+
+***
+
+### orientation?
+
+> `optional` **orientation?**: `"portrait"` \| `"landscape"`
+
+Defined in: [cli/src/shared.ts:82](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L82)
+
+Page orientation (`"portrait"` or `"landscape"`)
+
+***
+
+### output?
+
+> `optional` **output?**: `string`
+
+Defined in: [cli/src/shared.ts:66](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L66)
+
+Output PDF file path (defaults to `<input>.pdf`)
+
+***
+
+### paper?
+
+> `optional` **paper?**: `string`
+
+Defined in: [cli/src/shared.ts:76](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L76)
+
+Paper size preset (e.g. `"a4"`, `"us-letter"`, `"a5"`)
+
+***
+
+### pdfProps?
+
+> `optional` **pdfProps?**: [`IPdfProps`](IPdfProps.mdx)
+
+Defined in: [cli/src/shared.ts:92](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L92)
+
+Global PDF document properties
+
+***
+
+### pluginProps?
+
+> `optional` **pluginProps?**: [`Mdast2PdfNodePluginProps`](Mdast2PdfNodePluginProps.mdx)
+
+Defined in: [cli/src/shared.ts:96](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L96)
+
+Built-in plugin configuration overrides
+
+***
+
+### plugins?
+
+> `optional` **plugins?**: [`IPlugin`](IPlugin.mdx)[]
+
+Defined in: [cli/src/shared.ts:90](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L90)
+
+Additional custom `@m2p/core` plugins
+
+***
+
+### sectionProps?
+
+> `optional` **sectionProps?**: [`RemarkSectionProps`](RemarkSectionProps.mdx)
+
+Defined in: [cli/src/shared.ts:94](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L94)
+
+Default section/page properties
+
+***
+
+### subject?
+
+> `optional` **subject?**: `string`
+
+Defined in: [cli/src/shared.ts:74](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L74)
+
+Document subject metadata
+
+***
+
+### title?
+
+> `optional` **title?**: `string`
+
+Defined in: [cli/src/shared.ts:68](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L68)
+
+Document title metadata
+
+***
+
+### watch?
+
+> `optional` **watch?**: `boolean`
+
+Defined in: [cli/src/shared.ts:98](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L98)
+
+Watch the input file and recompile on changes
+
+***
+
+### width?
+
+> `optional` **width?**: `number` \| `TypstLength`
+
+Defined in: [cli/src/shared.ts:78](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L78)
+
+Custom page width (e.g. `"210mm"`, `"8.5in"`, `600`)

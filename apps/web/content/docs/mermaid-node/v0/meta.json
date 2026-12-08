@@ -1,0 +1,8 @@
+{
+  "title": "Version 0.0.0",
+  "description": "Server-side Node.js Mermaid diagram plugin for @m2p/core using beautiful-mermaid. Renders Mermaid code blocks to vector SVG with zero DOM or Puppeteer overhead.",
+  "pages": [
+    "overview",
+    "api"
+  ]
+}

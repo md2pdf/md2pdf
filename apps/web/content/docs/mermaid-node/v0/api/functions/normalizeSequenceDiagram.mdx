@@ -1,0 +1,28 @@
+[**@m2p/mermaid-node**](../index.mdx)
+
+***
+
+[@m2p/mermaid-node](../index.mdx) / normalizeSequenceDiagram
+
+# Function: normalizeSequenceDiagram()
+
+> **normalizeSequenceDiagram**(`code`): `string`
+
+Defined in: [packages/mermaid-node/src/svg-utils.ts:136](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/svg-utils.ts#L136)
+
+Normalizes `sequenceDiagram` definitions containing multi-word actor names
+by declaring underscore-joined participant aliases before message lines.
+
+## Parameters
+
+### code
+
+`string`
+
+Mermaid diagram source code.
+
+## Returns
+
+`string`
+
+Normalized Mermaid source code.

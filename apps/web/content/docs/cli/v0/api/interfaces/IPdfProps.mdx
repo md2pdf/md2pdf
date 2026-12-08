@@ -1,0 +1,156 @@
+[**@m2p/cli**](../index.mdx)
+
+***
+
+[@m2p/cli](../index.mdx) / IPdfProps
+
+# Interface: IPdfProps
+
+Defined in: [core/src/types.ts:189](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L189)
+
+## Properties
+
+### author?
+
+> `optional` **author?**: `string` \| `string`[]
+
+Defined in: [core/src/types.ts:197](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L197)
+
+Document author(s)
+
+***
+
+### date?
+
+> `optional` **date?**: `string`
+
+Defined in: [core/src/types.ts:201](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L201)
+
+Publication date
+
+***
+
+### definitionsScope?
+
+> `optional` **definitionsScope?**: `DefinitionsScope`
+
+Defined in: [core/src/types.ts:214](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L214)
+
+Scope of reference link definitions and footnotes across multiple sections.
+- "shared": Definitions declared in any section are available across all sections.
+- "section": Definitions are strictly scoped to the AST where they are declared.
+
+#### Default
+
+```ts
+"shared"
+```
+
+***
+
+### description?
+
+> `optional` **description?**: `string`
+
+Defined in: [core/src/types.ts:193](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L193)
+
+Document description or subject
+
+***
+
+### font?
+
+> `optional` **font?**: `IFontOptions`
+
+Defined in: [core/src/types.ts:207](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L207)
+
+Typography and font configurations
+
+***
+
+### getModule?
+
+> `optional` **getModule?**: () => `WasmModuleRef` \| `Promise`\<`WasmModuleRef`\>
+
+Defined in: [core/src/types.ts:229](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L229)
+
+Advanced callback to fetch or resolve the Typst WebAssembly module in browser/edge environments.
+Can return a URL string, Request, Response, BufferSource, or WebAssembly.Module.
+Takes precedence over `wasmUrl` if both are specified.
+
+#### Returns
+
+`WasmModuleRef` \| `Promise`\<`WasmModuleRef`\>
+
+***
+
+### headings?
+
+> `optional` **headings?**: `Partial`\<`Record`\<`HeadingLevelKey`, `IHeadingStyle`\>\>
+
+Defined in: [core/src/types.ts:205](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L205)
+
+Per-level heading style overrides (`title`, `h1`..`h6`), symmetrical to DOCX heading styles
+
+***
+
+### keywords?
+
+> `optional` **keywords?**: `string`[]
+
+Defined in: [core/src/types.ts:199](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L199)
+
+Document description or keywords
+
+***
+
+### shadowFiles?
+
+> `optional` **shadowFiles?**: `Record`\<`string`, `Uint8Array`\<`ArrayBufferLike`\>\>
+
+Defined in: [core/src/types.ts:216](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L216)
+
+In-memory virtual shadow files for the Typst compiler (e.g. images, SVGs, fonts)
+
+***
+
+### subject?
+
+> `optional` **subject?**: `string`
+
+Defined in: [core/src/types.ts:195](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L195)
+
+Document subject
+
+***
+
+### title?
+
+> `optional` **title?**: `string`
+
+Defined in: [core/src/types.ts:191](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L191)
+
+Document title metadata
+
+***
+
+### typography?
+
+> `optional` **typography?**: `ITypographyOptions`
+
+Defined in: [core/src/types.ts:203](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L203)
+
+Typography & spacing defaults
+
+***
+
+### wasmUrl?
+
+> `optional` **wasmUrl?**: `string`
+
+Defined in: [core/src/types.ts:223](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L223)
+
+Explicit URL to the Typst WebAssembly module (`typst_ts_web_compiler_bg.wasm`).
+If not provided in browser or edge environments, the compiler defaults to fetching
+from the official jsDelivr CDN (`https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm`),
+with automatic fallback to the GitHub raw backup CDN (`https://raw.githubusercontent.com/md2pdf/md2pdf/main/typst_ts_web_compiler_bg.wasm`).

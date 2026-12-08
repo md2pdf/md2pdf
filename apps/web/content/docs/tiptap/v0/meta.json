@@ -1,0 +1,8 @@
+{
+  "title": "Version 0.0.0",
+  "description": "Tiptap extension and converter to export rich-text editor content or JSON documents directly to PDF via WebAssembly-compiled Typst.",
+  "pages": [
+    "overview",
+    "api"
+  ]
+}

@@ -1,0 +1,36 @@
+[**@m2p/html**](../index.mdx)
+
+***
+
+[@m2p/html](../index.mdx) / htmlPlugin
+
+# Function: htmlPlugin()
+
+> **htmlPlugin**(`options?`): `IPlugin`
+
+Defined in: [html.ts:65](https://github.com/md2pdf/md2pdf/blob/main/packages/html/src/html.ts#L65)
+
+Creates the `@m2p/html` plugin for `@m2p/core`.
+
+Intercepts both block-level and inline-level `html` MDAST nodes and converts
+common HTML tags (`<b>`, `<i>`, `<u>`, `<s>`, `<code>`, `<sub>`, `<sup>`, `<br>`,
+`<hr>`, `<a>`, `<img>`, `<p>`, `<div>`, `<h1>`-`<h6>`, `<ul>`/`<ol>`/`<li>`,
+`<table>`/`<tr>`/`<th>`/`<td>`, `<blockquote>`, `<details>`/`<summary>`) into
+clean Typst markup while stripping HTML comments (`<!-- ... ->`).
+
+Uses `globalThis.DOMParser` in browser environments. In Node.js/SSR environments,
+pass a custom `parseHtml` adapter or use `@m2p/html-node`.
+
+## Parameters
+
+### options?
+
+[`IHtmlPluginOptions`](../interfaces/IHtmlPluginOptions.mdx)
+
+Optional plugin configuration.
+
+## Returns
+
+`IPlugin`
+
+Configured `@m2p/core` plugin.

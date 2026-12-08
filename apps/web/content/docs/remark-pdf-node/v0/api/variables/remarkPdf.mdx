@@ -1,0 +1,47 @@
+[**@m2p/remark-pdf-node**](../index.mdx)
+
+***
+
+[@m2p/remark-pdf-node](../index.mdx) / remarkPdf
+
+# Variable: remarkPdf
+
+> `const` **remarkPdf**: `Plugin`\<\[`outputType?`: `OutputType`, `pdfProps?`: `IPdfProps`, `sectionProps?`: [`RemarkSectionProps`](../interfaces/RemarkSectionProps.mdx), `pluginProps?`: [`Mdast2PdfNodePluginProps`](../interfaces/Mdast2PdfNodePluginProps.mdx)\], `Root`\>
+
+Defined in: [remark-pdf-node/src/remark-pdf-node.ts:126](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf-node/src/remark-pdf-node.ts#L126)
+
+Unified compiler plugin to convert MDAST trees to PDF on Node.js via `@m2p/core`
+and Typst WebAssembly.
+
+Automatically wires Node.js-native `@m2p/*` plugins (`frontmatterPlugin`,
+`mermaidPlugin`, `codePlugin`, `htmlPlugin`, `listPlugin`, `mathPlugin`,
+`tablePlugin`, `emojiPlugin`, and `imagePlugin`). Any default plugin can be
+disabled by passing `false` in `pluginProps`.
+
+## Param
+
+**outputType**
+
+Output format (`"buffer"`, `"uint8array"`, or `"blob"`). Defaults to `"buffer"`.
+
+## Param
+
+**pdfProps**
+
+Global PDF document properties passed to `toPdf`.
+
+## Param
+
+**sectionProps**
+
+Default section/page properties, including `headerMarkdown` and `footerMarkdown`.
+
+## Param
+
+**pluginProps**
+
+Per-plugin options (`false` to disable) and custom `plugins` array.
+
+## Returns
+
+A Unified plugin that attaches a PDF compiler to the processor.

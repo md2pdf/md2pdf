@@ -1,0 +1,14 @@
+[**@m2p/tiptap**](../index.mdx)
+
+***
+
+[@m2p/tiptap](../index.mdx) / TiptapInput
+
+# Type Alias: TiptapInput
+
+> **TiptapInput** = `Editor` \| `JSONContent` \| \{ `getHTML?`: () => `string`; `getJSON?`: () => `JSONContent`; `getMarkdown?`: () => `string`; `storage?`: `Record`\<`string`, `unknown`\>; \}
+
+Defined in: [tiptap.ts:24](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L24)
+
+Accepted Tiptap input: a live `Editor` instance, a Tiptap `JSONContent` document,
+or a lightweight editor-like object exposing `getJSON()`, `getMarkdown()`, or `getHTML()`.

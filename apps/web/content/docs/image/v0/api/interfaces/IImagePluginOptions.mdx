@@ -1,0 +1,161 @@
+[**@m2p/image**](../index.mdx)
+
+***
+
+[@m2p/image](../index.mdx) / IImagePluginOptions
+
+# Interface: IImagePluginOptions
+
+Defined in: [types.ts:28](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L28)
+
+## Properties
+
+### align?
+
+> `optional` **align?**: [`ImageAlign`](../type-aliases/ImageAlign.mdx)
+
+Defined in: [types.ts:79](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L79)
+
+Layout alignment: "center" | "left" | "right".
+
+***
+
+### cache?
+
+> `optional` **cache?**: `Record`\<`string`, `Promise`\<`unknown`\>\> \| `Map`\<`string`, [`ResolvedImageData`](ResolvedImageData.mdx)\>
+
+Defined in: [types.ts:89](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L89)
+
+In-memory cache object, useful for cache sharing across plugins/tabs.
+
+***
+
+### cacheConfig?
+
+> `optional` **cacheConfig?**: `CacheConfigType`\<[`ResolvedImageData`](ResolvedImageData.mdx) \| [`ImageErrorData`](ImageErrorData.mdx) \| `undefined`\>
+
+Defined in: [types.ts:94](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L94)
+
+Persistent cache configuration backed by `@m2d/cache` (IndexedDB in browser + memory).
+
+***
+
+### errorMode?
+
+> `optional` **errorMode?**: [`ImageErrorMode`](../type-aliases/ImageErrorMode.mdx)
+
+Defined in: [types.ts:37](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L37)
+
+Error behavior when an image fails to download or decode.
+- "warn": Emits a styled link or badge with the image alt/url.
+- "silent": Drops the image completely.
+- "throw": Rejects conversion with the underlying error.
+- "placeholder": Uses `options.placeholder` image.
+
+#### Default
+
+```ts
+"warn"
+```
+
+***
+
+### fit?
+
+> `optional` **fit?**: [`ImageFit`](../type-aliases/ImageFit.mdx)
+
+Defined in: [types.ts:74](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L74)
+
+How the image should fit within its bounding box: "cover" | "contain" | "stretch".
+
+***
+
+### headers?
+
+> `optional` **headers?**: `Record`\<`string`, `string`\>
+
+Defined in: [types.ts:53](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L53)
+
+HTTP request headers for fetching remote images (e.g. Authorization, User-Agent).
+
+***
+
+### imageResolver?
+
+> `optional` **imageResolver?**: [`ImageResolver`](../type-aliases/ImageResolver.mdx)
+
+Defined in: [types.ts:84](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L84)
+
+Custom image resolver to intercept and transform image sources.
+
+***
+
+### maxAgeMinutes?
+
+> `optional` **maxAgeMinutes?**: `number`
+
+Defined in: [types.ts:99](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L99)
+
+Duration in minutes after which cached records are removed as stale. Default: 7 days (10080 minutes).
+
+***
+
+### maxHeight?
+
+> `optional` **maxHeight?**: `string`
+
+Defined in: [types.ts:69](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L69)
+
+Default maximum height for rendered images (e.g. "300pt").
+
+***
+
+### maxWidth?
+
+> `optional` **maxWidth?**: `string`
+
+Defined in: [types.ts:64](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L64)
+
+Default maximum width for rendered images (e.g. "100%", "400pt", "10cm").
+
+***
+
+### placeholder?
+
+> `optional` **placeholder?**: `string`
+
+Defined in: [types.ts:42](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L42)
+
+Optional placeholder image source (base64 data URL or URL) used on error.
+
+***
+
+### scale?
+
+> `optional` **scale?**: `number`
+
+Defined in: [types.ts:59](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L59)
+
+Scale factor applied to dimensions.
+
+#### Default
+
+```ts
+1
+```
+
+***
+
+### timeout?
+
+> `optional` **timeout?**: `number`
+
+Defined in: [types.ts:48](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L48)
+
+Network request timeout in milliseconds for remote images.
+
+#### Default
+
+```ts
+5000
+```

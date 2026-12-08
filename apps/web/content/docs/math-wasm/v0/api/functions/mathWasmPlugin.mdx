@@ -1,0 +1,40 @@
+[**@m2p/math-wasm**](../index.mdx)
+
+***
+
+[@m2p/math-wasm](../index.mdx) / mathWasmPlugin
+
+# Function: mathWasmPlugin()
+
+> **mathWasmPlugin**(`options?`): `IPlugin`
+
+Defined in: [packages/math-wasm/src/math-wasm.ts:138](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/math-wasm.ts#L138)
+
+Creates the `@m2p/math-wasm` plugin for `@m2p/core`.
+
+Pre-initializes `mitex-wasm` and pre-converts all `math` (display) and
+`inlineMath` (inline) MDAST nodes during the async `preprocess` hook,
+caching results in a `WeakMap` so `block` and `inline` remain synchronous.
+
+## Parameters
+
+### options?
+
+[`IMathWasmPluginOptions`](../interfaces/IMathWasmPluginOptions.mdx) = `{}`
+
+Optional `mitex-wasm` configuration and `errorMode` (`"warn"` by default).
+
+## Returns
+
+`IPlugin`
+
+An `@m2p/core` IPlugin instance.
+
+## Example
+
+```ts
+import { toPdf } from "@m2p/core";
+import { mathWasmPlugin } from "@m2p/math-wasm";
+
+const pdf = await toPdf(ast, {}, { plugins: [mathWasmPlugin()] });
+```

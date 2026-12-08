@@ -1,0 +1,29 @@
+[**@m2p/core**](../index.mdx)
+
+***
+
+[@m2p/core](../index.mdx) / compileTypstToPdf
+
+# Function: compileTypstToPdf()
+
+> **compileTypstToPdf**(`typstSource`, `options?`): `Promise`\<`Uint8Array`\<`ArrayBufferLike`\>\>
+
+Defined in: [packages/core/src/compiler.ts:206](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L206)
+
+Compiles a Typst document string to PDF bytes via pure WebAssembly.
+Reuses a cached `WebAssembly.Module` (backed by browser `CacheStorage`) and
+an initialized `TypstCompiler` singleton across calls.
+
+## Parameters
+
+### typstSource
+
+`string`
+
+### options?
+
+[`ICompileTypstOptions`](../interfaces/ICompileTypstOptions.mdx) = `{}`
+
+## Returns
+
+`Promise`\<`Uint8Array`\<`ArrayBufferLike`\>\>

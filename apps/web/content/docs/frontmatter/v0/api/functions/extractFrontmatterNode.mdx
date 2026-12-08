@@ -1,0 +1,27 @@
+[**@m2p/frontmatter**](../index.mdx)
+
+***
+
+[@m2p/frontmatter](../index.mdx) / extractFrontmatterNode
+
+# Function: extractFrontmatterNode()
+
+> **extractFrontmatterNode**(`root`): RootContent & \{ type: "yaml" \| "toml"; value: string; \} \| `undefined`
+
+Defined in: [parser.ts:251](https://github.com/md2pdf/md2pdf/blob/main/packages/frontmatter/src/parser.ts#L251)
+
+Extracts the first front-matter AST node (`yaml` or `toml`) from a `Root` or `RootContent[]`.
+
+## Parameters
+
+### root
+
+`Root` \| `RootContent`[] \| `undefined`
+
+MDAST `Root` node or array of `RootContent` nodes.
+
+## Returns
+
+RootContent & \{ type: "yaml" \| "toml"; value: string; \} \| `undefined`
+
+The matching front-matter node, or `undefined` if none is found.

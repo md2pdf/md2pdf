@@ -1,0 +1,43 @@
+[**@m2p/list**](../index.mdx)
+
+***
+
+[@m2p/list](../index.mdx) / ITaskSymbols
+
+# Interface: ITaskSymbols
+
+Defined in: [types.ts:4](https://github.com/md2pdf/md2pdf/blob/main/packages/list/src/types.ts#L4)
+
+Custom symbols or Typst markup expressions for GFM task list checkboxes.
+
+## Properties
+
+### checked?
+
+> `optional` **checked?**: `string`
+
+Defined in: [types.ts:9](https://github.com/md2pdf/md2pdf/blob/main/packages/list/src/types.ts#L9)
+
+Typst markup or symbol rendered for checked task list items (`checked === true`).
+
+#### Default
+
+```ts
+'#text(fill: rgb("#16a34a"))[☑]'
+```
+
+***
+
+### unchecked?
+
+> `optional` **unchecked?**: `string`
+
+Defined in: [types.ts:14](https://github.com/md2pdf/md2pdf/blob/main/packages/list/src/types.ts#L14)
+
+Typst markup or symbol rendered for unchecked task list items (`checked === false`).
+
+#### Default
+
+```ts
+"☐"
+```

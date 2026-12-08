@@ -1,0 +1,36 @@
+[**@m2p/image-node**](../index.mdx)
+
+***
+
+[@m2p/image-node](../index.mdx) / normalizeImageBuffer
+
+# Function: normalizeImageBuffer()
+
+> **normalizeImageBuffer**(`buffer`, `options?`): `Promise`\<[`ResolvedImageData`](../interfaces/ResolvedImageData.mdx)\>
+
+Defined in: [image-node/src/image-node.ts:47](https://github.com/md2pdf/md2pdf/blob/main/packages/image-node/src/image-node.ts#L47)
+
+Normalizes an image buffer for Typst WASM embedding using `sharp`.
+
+Keeps PNG, JPEG, GIF, and SVG buffers untouched. Converts unsupported formats
+(e.g. WebP, AVIF, TIFF) to PNG (or JPEG if `fallbackFormat: "jpg"`).
+
+## Parameters
+
+### buffer
+
+`Uint8Array`\<`ArrayBufferLike`\> \| `Buffer`\<`ArrayBufferLike`\>
+
+Raw image bytes.
+
+### options?
+
+`Pick`\<[`INodeImagePluginOptions`](../interfaces/INodeImagePluginOptions.mdx), `"fallbackFormat"`\>
+
+Optional fallback format configuration.
+
+## Returns
+
+`Promise`\<[`ResolvedImageData`](../interfaces/ResolvedImageData.mdx)\>
+
+Normalized image bytes and Typst-compatible extension.

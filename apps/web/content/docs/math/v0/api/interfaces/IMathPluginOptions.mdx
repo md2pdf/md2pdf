@@ -1,0 +1,47 @@
+[**@m2p/math**](../index.mdx)
+
+***
+
+[@m2p/math](../index.mdx) / IMathPluginOptions
+
+# Interface: IMathPluginOptions
+
+Defined in: [packages/math/src/math.ts:54](https://github.com/md2pdf/md2pdf/blob/main/packages/math/src/math.ts#L54)
+
+Configuration options for [mathPlugin](../functions/mathPlugin.mdx).
+
+## Properties
+
+### converter?
+
+> `optional` **converter?**: [`MathConverter`](../type-aliases/MathConverter.mdx)
+
+Defined in: [packages/math/src/math.ts:64](https://github.com/md2pdf/md2pdf/blob/main/packages/math/src/math.ts#L64)
+
+Optional custom converter escape hatch that overrides the default `tex2typst` converter.
+
+***
+
+### errorMode?
+
+> `optional` **errorMode?**: [`MathErrorMode`](../type-aliases/MathErrorMode.mdx)
+
+Defined in: [packages/math/src/math.ts:60](https://github.com/md2pdf/md2pdf/blob/main/packages/math/src/math.ts#L60)
+
+Error handling strategy when conversion fails.
+
+#### Default
+
+```ts
+"warn"
+```
+
+***
+
+### tex2typstOptions?
+
+> `optional` **tex2typstOptions?**: `Partial`\<[`Tex2TypstOptions`](Tex2TypstOptions.mdx)\>
+
+Defined in: [packages/math/src/math.ts:68](https://github.com/md2pdf/md2pdf/blob/main/packages/math/src/math.ts#L68)
+
+Additional options forwarded to `tex2typst(tex, tex2typstOptions)`.

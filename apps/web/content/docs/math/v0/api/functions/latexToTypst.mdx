@@ -1,0 +1,45 @@
+[**@m2p/math**](../index.mdx)
+
+***
+
+[@m2p/math](../index.mdx) / latexToTypst
+
+# Function: latexToTypst()
+
+> **latexToTypst**(`tex`, `options?`): `string`
+
+Defined in: [packages/math/src/math.ts:93](https://github.com/md2pdf/md2pdf/blob/main/packages/math/src/math.ts#L93)
+
+Converts a LaTeX math expression into Typst math syntax (without surrounding `$` delimiters).
+
+Uses `tex2typst` by default, or delegates to `options.converter` when provided.
+Returns an empty string for empty or whitespace-only inputs.
+
+## Parameters
+
+### tex
+
+`string`
+
+Raw LaTeX math string (without `$` or `$$` delimiters).
+
+### options?
+
+[`ILatexToTypstOptions`](../interfaces/ILatexToTypstOptions.mdx)
+
+Optional conversion settings, custom converter, and error handling mode.
+
+## Returns
+
+`string`
+
+The converted Typst math expression, trimmed of leading and trailing whitespace.
+
+## Example
+
+```ts
+import { latexToTypst } from "@m2p/math";
+
+latexToTypst("\\frac{a}{b}"); // "a/b"
+latexToTypst("\\sum_{i=1}^n i^2", { tex2typstOptions: { fracToSlash: false } });
+```

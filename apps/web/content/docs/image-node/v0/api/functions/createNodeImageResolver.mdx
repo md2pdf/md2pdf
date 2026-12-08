@@ -1,0 +1,29 @@
+[**@m2p/image-node**](../index.mdx)
+
+***
+
+[@m2p/image-node](../index.mdx) / createNodeImageResolver
+
+# Function: createNodeImageResolver()
+
+> **createNodeImageResolver**(`nodeOptions?`): [`ImageResolver`](../type-aliases/ImageResolver.mdx)
+
+Defined in: [image-node/src/image-node.ts:95](https://github.com/md2pdf/md2pdf/blob/main/packages/image-node/src/image-node.ts#L95)
+
+Creates a Node.js [ImageResolver](../type-aliases/ImageResolver.mdx) that resolves local filesystem paths,
+`file://` URLs, HTTP/HTTPS URLs, and `data:image/*` URLs, normalizing
+unsupported formats (such as WebP/AVIF/TIFF) via `sharp`.
+
+## Parameters
+
+### nodeOptions?
+
+[`INodeImagePluginOptions`](../interfaces/INodeImagePluginOptions.mdx)
+
+Node image resolution and normalization options.
+
+## Returns
+
+[`ImageResolver`](../type-aliases/ImageResolver.mdx)
+
+An `ImageResolver` compatible with `@m2p/image`.

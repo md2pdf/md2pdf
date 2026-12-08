@@ -1,0 +1,33 @@
+[**@m2p/image-node**](../index.mdx)
+
+***
+
+[@m2p/image-node](../index.mdx) / fetchImageBuffer
+
+# Function: fetchImageBuffer()
+
+> **fetchImageBuffer**(`url`, `options?`): `Promise`\<\{ `data`: `Uint8Array`; `ext`: `"png"` \| `"jpg"` \| `"gif"` \| `"svg"`; \}\>
+
+Defined in: [image/src/utils.ts:181](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/utils.ts#L181)
+
+Fetches a remote image over HTTP/HTTPS with timeout and custom headers.
+
+## Parameters
+
+### url
+
+`string`
+
+### options?
+
+#### headers?
+
+`Record`\<`string`, `string`\>
+
+#### timeout?
+
+`number`
+
+## Returns
+
+`Promise`\<\{ `data`: `Uint8Array`; `ext`: `"png"` \| `"jpg"` \| `"gif"` \| `"svg"`; \}\>

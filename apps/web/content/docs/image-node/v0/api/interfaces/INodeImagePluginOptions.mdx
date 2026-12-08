@@ -1,0 +1,270 @@
+[**@m2p/image-node**](../index.mdx)
+
+***
+
+[@m2p/image-node](../index.mdx) / INodeImagePluginOptions
+
+# Interface: INodeImagePluginOptions
+
+Defined in: [image-node/src/types.ts:29](https://github.com/md2pdf/md2pdf/blob/main/packages/image-node/src/types.ts#L29)
+
+Configuration options for `@m2p/image-node`.
+Extends `@m2p/image` options with Node.js filesystem resolution and `sharp` normalization.
+
+## Extends
+
+- [`IImagePluginOptions`](IImagePluginOptions.mdx)
+
+## Properties
+
+### align?
+
+> `optional` **align?**: [`ImageAlign`](../type-aliases/ImageAlign.mdx)
+
+Defined in: [image/src/types.ts:79](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L79)
+
+Layout alignment: "center" | "left" | "right".
+
+#### Inherited from
+
+[`IImagePluginOptions`](IImagePluginOptions.mdx).[`align`](IImagePluginOptions.mdx#align)
+
+***
+
+### baseDir?
+
+> `optional` **baseDir?**: `string`
+
+Defined in: [image-node/src/types.ts:35](https://github.com/md2pdf/md2pdf/blob/main/packages/image-node/src/types.ts#L35)
+
+Base directory used to resolve relative local image paths (e.g. `./assets/diagram.png`).
+Takes precedence over `cwd`.
+
+#### Default
+
+```ts
+options.cwd ?? process.cwd()
+```
+
+***
+
+### cache?
+
+> `optional` **cache?**: `Record`\<`string`, `Promise`\<`unknown`\>\> \| `Map`\<`string`, [`ResolvedImageData`](ResolvedImageData.mdx)\>
+
+Defined in: [image/src/types.ts:89](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L89)
+
+In-memory cache object, useful for cache sharing across plugins/tabs.
+
+#### Inherited from
+
+[`IImagePluginOptions`](IImagePluginOptions.mdx).[`cache`](IImagePluginOptions.mdx#cache)
+
+***
+
+### cacheConfig?
+
+> `optional` **cacheConfig?**: `CacheConfigType`\<[`ResolvedImageData`](ResolvedImageData.mdx) \| [`ImageErrorData`](ImageErrorData.mdx) \| `undefined`\>
+
+Defined in: [image/src/types.ts:94](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L94)
+
+Persistent cache configuration backed by `@m2d/cache` (IndexedDB in browser + memory).
+
+#### Inherited from
+
+[`IImagePluginOptions`](IImagePluginOptions.mdx).[`cacheConfig`](IImagePluginOptions.mdx#cacheconfig)
+
+***
+
+### cwd?
+
+> `optional` **cwd?**: `string`
+
+Defined in: [image-node/src/types.ts:41](https://github.com/md2pdf/md2pdf/blob/main/packages/image-node/src/types.ts#L41)
+
+Working directory fallback used to resolve relative local image paths when `baseDir` is omitted.
+
+#### Default
+
+```ts
+process.cwd()
+```
+
+***
+
+### errorMode?
+
+> `optional` **errorMode?**: [`ImageErrorMode`](../type-aliases/ImageErrorMode.mdx)
+
+Defined in: [image/src/types.ts:37](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L37)
+
+Error behavior when an image fails to download or decode.
+- "warn": Emits a styled link or badge with the image alt/url.
+- "silent": Drops the image completely.
+- "throw": Rejects conversion with the underlying error.
+- "placeholder": Uses `options.placeholder` image.
+
+#### Default
+
+```ts
+"warn"
+```
+
+#### Inherited from
+
+[`IImagePluginOptions`](IImagePluginOptions.mdx).[`errorMode`](IImagePluginOptions.mdx#errormode)
+
+***
+
+### fallbackFormat?
+
+> `optional` **fallbackFormat?**: [`NormalizedFallbackFormat`](../type-aliases/NormalizedFallbackFormat.mdx)
+
+Defined in: [image-node/src/types.ts:48](https://github.com/md2pdf/md2pdf/blob/main/packages/image-node/src/types.ts#L48)
+
+Target raster format when `sharp` converts formats not natively supported by Typst
+(such as WebP, AVIF, TIFF, or BMP).
+
+#### Default
+
+```ts
+"png"
+```
+
+***
+
+### fit?
+
+> `optional` **fit?**: [`ImageFit`](../type-aliases/ImageFit.mdx)
+
+Defined in: [image/src/types.ts:74](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L74)
+
+How the image should fit within its bounding box: "cover" | "contain" | "stretch".
+
+#### Inherited from
+
+[`IImagePluginOptions`](IImagePluginOptions.mdx).[`fit`](IImagePluginOptions.mdx#fit)
+
+***
+
+### headers?
+
+> `optional` **headers?**: `Record`\<`string`, `string`\>
+
+Defined in: [image/src/types.ts:53](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L53)
+
+HTTP request headers for fetching remote images (e.g. Authorization, User-Agent).
+
+#### Inherited from
+
+[`IImagePluginOptions`](IImagePluginOptions.mdx).[`headers`](IImagePluginOptions.mdx#headers)
+
+***
+
+### imageResolver?
+
+> `optional` **imageResolver?**: [`ImageResolver`](../type-aliases/ImageResolver.mdx)
+
+Defined in: [image/src/types.ts:84](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L84)
+
+Custom image resolver to intercept and transform image sources.
+
+#### Inherited from
+
+[`IImagePluginOptions`](IImagePluginOptions.mdx).[`imageResolver`](IImagePluginOptions.mdx#imageresolver)
+
+***
+
+### maxAgeMinutes?
+
+> `optional` **maxAgeMinutes?**: `number`
+
+Defined in: [image/src/types.ts:99](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L99)
+
+Duration in minutes after which cached records are removed as stale. Default: 7 days (10080 minutes).
+
+#### Inherited from
+
+[`IImagePluginOptions`](IImagePluginOptions.mdx).[`maxAgeMinutes`](IImagePluginOptions.mdx#maxageminutes)
+
+***
+
+### maxHeight?
+
+> `optional` **maxHeight?**: `string`
+
+Defined in: [image/src/types.ts:69](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L69)
+
+Default maximum height for rendered images (e.g. "300pt").
+
+#### Inherited from
+
+[`IImagePluginOptions`](IImagePluginOptions.mdx).[`maxHeight`](IImagePluginOptions.mdx#maxheight)
+
+***
+
+### maxWidth?
+
+> `optional` **maxWidth?**: `string`
+
+Defined in: [image/src/types.ts:64](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L64)
+
+Default maximum width for rendered images (e.g. "100%", "400pt", "10cm").
+
+#### Inherited from
+
+[`IImagePluginOptions`](IImagePluginOptions.mdx).[`maxWidth`](IImagePluginOptions.mdx#maxwidth)
+
+***
+
+### placeholder?
+
+> `optional` **placeholder?**: `string`
+
+Defined in: [image/src/types.ts:42](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L42)
+
+Optional placeholder image source (base64 data URL or URL) used on error.
+
+#### Inherited from
+
+[`IImagePluginOptions`](IImagePluginOptions.mdx).[`placeholder`](IImagePluginOptions.mdx#placeholder)
+
+***
+
+### scale?
+
+> `optional` **scale?**: `number`
+
+Defined in: [image/src/types.ts:59](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L59)
+
+Scale factor applied to dimensions.
+
+#### Default
+
+```ts
+1
+```
+
+#### Inherited from
+
+[`IImagePluginOptions`](IImagePluginOptions.mdx).[`scale`](IImagePluginOptions.mdx#scale)
+
+***
+
+### timeout?
+
+> `optional` **timeout?**: `number`
+
+Defined in: [image/src/types.ts:48](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/types.ts#L48)
+
+Network request timeout in milliseconds for remote images.
+
+#### Default
+
+```ts
+5000
+```
+
+#### Inherited from
+
+[`IImagePluginOptions`](IImagePluginOptions.mdx).[`timeout`](IImagePluginOptions.mdx#timeout)

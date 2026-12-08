@@ -1,0 +1,73 @@
+[**@m2p/remark-section**](../index.mdx)
+
+***
+
+[@m2p/remark-section](../index.mdx) / RemarkSectionOptions
+
+# Interface: RemarkSectionOptions
+
+Defined in: [remark-section.ts:277](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-section/src/remark-section.ts#L277)
+
+Configuration options accepted by the `remarkSection` / `remarkLayout` Unified plugin.
+
+## Properties
+
+### fenceLangs?
+
+> `readonly` `optional` **fenceLangs?**: readonly `string`[]
+
+Defined in: [remark-section.ts:287](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-section/src/remark-section.ts#L287)
+
+Fence `lang` identifiers that trigger a section boundary.
+
+#### Default
+
+```ts
+["section", "layout"]
+```
+
+***
+
+### onError?
+
+> `readonly` `optional` **onError?**: (`error`, `raw`) => `void`
+
+Defined in: [remark-section.ts:292](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-section/src/remark-section.ts#L292)
+
+Optional error/diagnostic handler invoked when a section block fails to parse
+or contains invalid/unknown property values. Defaults to silent fallback.
+
+#### Parameters
+
+##### error
+
+`Error`
+
+##### raw
+
+`string`
+
+#### Returns
+
+`void`
+
+***
+
+### parser?
+
+> `readonly` `optional` **parser?**: (`raw`) => `Record`\<`string`, `unknown`\>
+
+Defined in: [remark-section.ts:282](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-section/src/remark-section.ts#L282)
+
+Custom parser function to override the built-in simple YAML + JSON parser
+(e.g. using `yaml` for full YAML 1.2 support). Must return a plain object.
+
+#### Parameters
+
+##### raw
+
+`string`
+
+#### Returns
+
+`Record`\<`string`, `unknown`\>

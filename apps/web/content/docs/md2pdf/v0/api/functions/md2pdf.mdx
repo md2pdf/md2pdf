@@ -1,0 +1,62 @@
+[**@m2p/md2pdf**](../index.mdx)
+
+***
+
+[@m2p/md2pdf](../index.mdx) / md2pdf
+
+# Function: md2pdf()
+
+> **md2pdf**\<`T`\>(`md`, `pdfProps?`, `sectionProps?`, `outputType?`, `pluginProps?`): `Promise`\<[`OutputTypeMap`](../type-aliases/OutputTypeMap.mdx)\[`T`\]\>
+
+Defined in: [md2pdf/src/md2pdf.ts:33](https://github.com/md2pdf/md2pdf/blob/main/packages/md2pdf/src/md2pdf.ts#L33)
+
+Converts a Markdown string into a PDF document using Unified and `@m2p/remark-pdf`.
+Optimized for client-side and browser environments.
+For server-side Node.js workflows with native HTML, image, and diagram rendering,
+use `@m2p/cli` or `@m2p/remark-pdf-node`.
+
+## Type Parameters
+
+### T
+
+`T` *extends* keyof [`OutputTypeMap`](../type-aliases/OutputTypeMap.mdx) = `"blob"`
+
+The requested PDF output format key (`"blob"`, `"buffer"`, or `"uint8array"`).
+
+## Parameters
+
+### md
+
+`string`
+
+The Markdown string to convert.
+
+### pdfProps?
+
+[`IPdfProps`](../interfaces/IPdfProps.mdx) = `{}`
+
+Global PDF document properties passed to `@m2p/core` (`toPdf`).
+
+### sectionProps?
+
+[`RemarkSectionProps`](../interfaces/RemarkSectionProps.mdx)
+
+Default section-level properties (page size, margins, orientation, headers/footers, plugins).
+
+### outputType?
+
+`T` = `...`
+
+Desired PDF output format (`"blob"`, `"buffer"`, or `"uint8array"`). Default: `"blob"`.
+
+### pluginProps?
+
+[`Mdast2PdfPluginProps`](../interfaces/Mdast2PdfPluginProps.mdx)
+
+Configurations for built-in plugins (`code`, `mermaid`, `list`, `table`, `emoji`, `image`, `html`, `math`, `frontmatter`), or `false` to disable any default plugin.
+
+## Returns
+
+`Promise`\<[`OutputTypeMap`](../type-aliases/OutputTypeMap.mdx)\[`T`\]\>
+
+A promise resolving to the generated PDF output in the requested format.

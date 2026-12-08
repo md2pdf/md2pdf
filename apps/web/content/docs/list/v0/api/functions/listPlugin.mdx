@@ -1,0 +1,35 @@
+[**@m2p/list**](../index.mdx)
+
+***
+
+[@m2p/list](../index.mdx) / listPlugin
+
+# Function: listPlugin()
+
+> **listPlugin**(`options?`): `IPlugin`
+
+Defined in: [list.ts:182](https://github.com/md2pdf/md2pdf/blob/main/packages/list/src/list.ts#L182)
+
+Creates the `@m2p/list` plugin for `@m2p/core`.
+
+Intercepts MDAST `list` nodes in the `block` phase and emits structured
+Typst `#list(...)` and `#enum(...)` expressions with full support for:
+- GFM task lists (`checked: true | false`)
+- Ordered lists with `start` attribute (`#enum(start: n, ...)`)
+- Deeply nested lists with per-depth `bulletMarker` / `enumNumbering`
+- Multi-paragraph list items and nested block elements (code, blockquotes, etc.)
+- Configurable `tight` spacing and `taskSymbols`
+
+## Parameters
+
+### options?
+
+[`IListPluginOptions`](../interfaces/IListPluginOptions.mdx)
+
+Optional list formatting and styling configuration.
+
+## Returns
+
+`IPlugin`
+
+An `IPlugin` instance for `@m2p/core`.

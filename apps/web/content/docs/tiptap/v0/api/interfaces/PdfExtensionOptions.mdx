@@ -1,0 +1,115 @@
+[**@m2p/tiptap**](../index.mdx)
+
+***
+
+[@m2p/tiptap](../index.mdx) / PdfExtensionOptions
+
+# Interface: PdfExtensionOptions
+
+Defined in: [tiptap.ts:64](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L64)
+
+Configuration options for the Tiptap `PdfExtension`.
+
+## Extends
+
+- [`PdfExportOptions`](PdfExportOptions.mdx)
+
+## Properties
+
+### defaultFilename?
+
+> `optional` **defaultFilename?**: `string`
+
+Defined in: [tiptap.ts:69](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L69)
+
+Default filename for downloaded PDF files.
+
+#### Default
+
+```ts
+"document.pdf"
+```
+
+***
+
+### filename?
+
+> `optional` **filename?**: `string`
+
+Defined in: [tiptap.ts:42](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L42)
+
+Filename to use when downloading the PDF document.
+
+#### Default
+
+```ts
+"document.pdf"
+```
+
+#### Inherited from
+
+[`PdfExportOptions`](PdfExportOptions.mdx).[`filename`](PdfExportOptions.mdx#filename)
+
+***
+
+### outputType?
+
+> `optional` **outputType?**: keyof OutputTypeMap
+
+Defined in: [tiptap.ts:58](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L58)
+
+Output format for `tiptapToPdf` / `exportToPdf`.
+
+#### Default
+
+```ts
+"uint8array"
+```
+
+#### Inherited from
+
+[`PdfExportOptions`](PdfExportOptions.mdx).[`outputType`](PdfExportOptions.mdx#outputtype)
+
+***
+
+### pdfProps?
+
+> `optional` **pdfProps?**: `IPdfProps`
+
+Defined in: [tiptap.ts:47](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L47)
+
+Document metadata, typography, font bytes, and WASM loader options.
+
+#### Inherited from
+
+[`PdfExportOptions`](PdfExportOptions.mdx).[`pdfProps`](PdfExportOptions.mdx#pdfprops)
+
+***
+
+### preserveFrontmatter?
+
+> `optional` **preserveFrontmatter?**: `boolean`
+
+Defined in: [tiptap.ts:75](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L75)
+
+Automatically preserve YAML/TOML frontmatter delimiters outside ProseMirror canvas.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### sectionProps?
+
+> `optional` **sectionProps?**: `ISectionProps`
+
+Defined in: [tiptap.ts:52](https://github.com/md2pdf/md2pdf/blob/main/packages/tiptap/src/tiptap.ts#L52)
+
+Section layout properties (paper size, margins, orientation, headers/footers, plugins).
+
+#### Inherited from
+
+[`PdfExportOptions`](PdfExportOptions.mdx).[`sectionProps`](PdfExportOptions.mdx#sectionprops)

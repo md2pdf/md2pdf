@@ -1,0 +1,8 @@
+{
+  "title": "Version 0.0.0",
+  "description": "Command-line interface and programmatic Node.js engine for Markdown to PDF conversion.",
+  "pages": [
+    "overview",
+    "api"
+  ]
+}

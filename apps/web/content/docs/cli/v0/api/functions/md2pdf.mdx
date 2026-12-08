@@ -1,0 +1,57 @@
+[**@m2p/cli**](../index.mdx)
+
+***
+
+[@m2p/cli](../index.mdx) / md2pdf
+
+# Function: md2pdf()
+
+> **md2pdf**\<`T`\>(`md`, `pdfProps?`, `sectionProps?`, `outputType?`, `pluginProps?`): `Promise`\<[`OutputTypeMap`](../type-aliases/OutputTypeMap.mdx)\[`T`\]\>
+
+Defined in: [cli/src/shared.ts:40](https://github.com/md2pdf/md2pdf/blob/main/packages/cli/src/shared.ts#L40)
+
+Converts Markdown to PDF in Node.js using `@m2p/remark-pdf-node` with native image, HTML, and Mermaid support.
+
+## Type Parameters
+
+### T
+
+`T` *extends* keyof [`OutputTypeMap`](../type-aliases/OutputTypeMap.mdx) = `"buffer"`
+
+## Parameters
+
+### md
+
+`string`
+
+Markdown string input
+
+### pdfProps?
+
+[`IPdfProps`](../interfaces/IPdfProps.mdx) = `{}`
+
+Global PDF document properties passed to `@m2p/core`
+
+### sectionProps?
+
+[`RemarkSectionProps`](../interfaces/RemarkSectionProps.mdx)
+
+Default section properties (paper size, margins, orientation, columns, headers/footers, plugins)
+
+### outputType?
+
+`T` = `...`
+
+Desired PDF output format (`"buffer"` by default on Node.js)
+
+### pluginProps?
+
+[`Mdast2PdfNodePluginProps`](../interfaces/Mdast2PdfNodePluginProps.mdx)
+
+Configurations for built-in plugins (`frontmatter`, `code`, `html`, `mermaid`, `list`, `math`, `table`, `emoji`, `image`), or `false` to disable any default plugin
+
+## Returns
+
+`Promise`\<[`OutputTypeMap`](../type-aliases/OutputTypeMap.mdx)\[`T`\]\>
+
+The generated PDF output in the requested format

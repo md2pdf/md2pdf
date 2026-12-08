@@ -1,0 +1,76 @@
+[**@m2p/math-wasm**](../index.mdx)
+
+***
+
+[@m2p/math-wasm](../index.mdx) / MathLikeNode
+
+# Interface: MathLikeNode
+
+Defined in: [packages/math-wasm/src/types.ts:14](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L14)
+
+MDAST node representing display math (`$$...$$`) or inline math (`$...$`).
+
+## Extends
+
+- `Node`
+
+## Properties
+
+### data?
+
+> `optional` **data?**: `Data`
+
+Defined in: node\_modules/.pnpm/@types+unist@3.0.3/node\_modules/@types/unist/index.d.ts:95
+
+Info from the ecosystem.
+
+#### Inherited from
+
+`Node.data`
+
+***
+
+### meta?
+
+> `optional` **meta?**: `string` \| `null`
+
+Defined in: [packages/math-wasm/src/types.ts:17](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L17)
+
+***
+
+### position?
+
+> `optional` **position?**: `Position`
+
+Defined in: node\_modules/.pnpm/@types+unist@3.0.3/node\_modules/@types/unist/index.d.ts:103
+
+Position of a node in a source document.
+
+Nodes that are generated (not in the original source document) must not
+have a position.
+
+#### Inherited from
+
+`Node.position`
+
+***
+
+### type
+
+> **type**: `"math"` \| `"inlineMath"`
+
+Defined in: [packages/math-wasm/src/types.ts:15](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L15)
+
+Node type.
+
+#### Overrides
+
+`Node.type`
+
+***
+
+### value
+
+> **value**: `string`
+
+Defined in: [packages/math-wasm/src/types.ts:16](https://github.com/md2pdf/md2pdf/blob/main/packages/math-wasm/src/types.ts#L16)

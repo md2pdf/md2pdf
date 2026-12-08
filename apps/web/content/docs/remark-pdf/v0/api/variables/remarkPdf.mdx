@@ -1,0 +1,42 @@
+[**@m2p/remark-pdf**](../index.mdx)
+
+***
+
+[@m2p/remark-pdf](../index.mdx) / remarkPdf
+
+# Variable: remarkPdf
+
+> `const` **remarkPdf**: `Plugin`\<\[`outputType?`: `OutputType`, `pdfProps?`: `IPdfProps`, `sectionProps?`: [`RemarkSectionProps`](../interfaces/RemarkSectionProps.mdx), `pluginProps?`: [`Mdast2PdfPluginProps`](../interfaces/Mdast2PdfPluginProps.mdx)\], `Root`\>
+
+Defined in: [remark-pdf/src/remark-pdf.ts:153](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L153)
+
+A Unified compiler plugin to convert MDAST to PDF output using `@m2p/core` (`toPdf`).
+
+## Param
+
+**outputType**
+
+The output type for PDF generation (`"uint8array"`, `"buffer"`, or `"blob"`).
+                    Defaults to `"uint8array"`.
+
+## Param
+
+**pdfProps**
+
+Global PDF document properties passed to `toPdf`. Optional.
+
+## Param
+
+**sectionProps**
+
+Default section-level props including `headerMarkdown` / `footerMarkdown`. Optional.
+
+## Param
+
+**pluginProps**
+
+Configurations for default browser-safe `@m2p/*` plugins, or `false` to disable any default plugin.
+
+## Returns
+
+A Unified plugin that attaches the async PDF compiler.

@@ -1,0 +1,17 @@
+[**@m2p/math**](../index.mdx)
+
+***
+
+[@m2p/math](../index.mdx) / MathErrorMode
+
+# Type Alias: MathErrorMode
+
+> **MathErrorMode** = `"fallback"` \| `"warn"` \| `"throw"`
+
+Defined in: [packages/math/src/math.ts:13](https://github.com/md2pdf/md2pdf/blob/main/packages/math/src/math.ts#L13)
+
+Strategy for handling LaTeX-to-Typst conversion errors.
+
+- `"warn"`: Emit a deduplicated warning via `warnOnce` and fall back to the raw LaTeX string.
+- `"fallback"`: Silently fall back to the raw LaTeX string without logging.
+- `"throw"`: Re-throw the conversion error.

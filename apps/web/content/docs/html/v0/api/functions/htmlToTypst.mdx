@@ -1,0 +1,43 @@
+[**@m2p/html**](../index.mdx)
+
+***
+
+[@m2p/html](../index.mdx) / htmlToTypst
+
+# Function: htmlToTypst()
+
+> **htmlToTypst**(`html`, `parseHtml`, `isBlock?`, `imageMap?`): `string`
+
+Defined in: [html.ts:28](https://github.com/md2pdf/md2pdf/blob/main/packages/html/src/html.ts#L28)
+
+Converts an HTML string directly into Typst markup using the provided DOM parser.
+
+## Parameters
+
+### html
+
+`string`
+
+Raw HTML string.
+
+### parseHtml
+
+[`HtmlParser`](../type-aliases/HtmlParser.mdx)
+
+HTML parser returning a `Document` or `Element`.
+
+### isBlock?
+
+`boolean` = `true`
+
+Whether to render in block mode (`true`) or inline mode (`false`).
+
+### imageMap?
+
+`Map`\<`string`, `string`\>
+
+## Returns
+
+`string`
+
+Rendered Typst markup string.

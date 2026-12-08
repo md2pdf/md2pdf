@@ -1,0 +1,26 @@
+[**@m2p/html-node**](../index.mdx)
+
+***
+
+[@m2p/html-node](../index.mdx) / parseHtmlNode
+
+# Variable: parseHtmlNode
+
+> `const` **parseHtmlNode**: [`HtmlParser`](../type-aliases/HtmlParser.mdx)
+
+Defined in: [html-node/src/html-node.ts:20](https://github.com/md2pdf/md2pdf/blob/main/packages/html-node/src/html-node.ts#L20)
+
+Parses an HTML string into a `Document` using `linkedom` for Node.js/SSR environments.
+
+HTML fragments are wrapped in a minimal HTML5 document shell so `document.body.childNodes`
+reliably contains all parsed elements, text nodes, and comments.
+
+## Param
+
+**html**
+
+Raw HTML string or fragment.
+
+## Returns
+
+Parsed `Document` instance.

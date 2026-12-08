@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Node.js image resolution and sharp format-normalization plugin for @m2p/core. Resolves local filesystem paths, remote URLs, and data URLs, converting WebP/AVIF/TIFF to PNG for Typst WASM.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -42,14 +42,20 @@
     "dev": "tsup --watch"
   },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "vitest": "^5.1.2"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/image-node",
+      "@mdast2pdf/image-node"
+    ],
+    "icon": "Image",
+    "description": "Node.js Local Image & Sharp Normalization Plugin"
   },
   "funding": [
     {
@@ -63,6 +69,20 @@
   ],
   "keywords": [
     "@m2p/image-node",
+    "md2pdf",
+    "mdast",
+    "typst",
+    "pdf",
+    "image",
+    "sharp",
+    "nodejs",
+    "webp",
+    "avif",
     "turboforge"
-  ]
+  ],
+  "dependencies": {
+    "@m2p/core": "workspace:*",
+    "@m2p/image": "workspace:*",
+    "sharp": "^0.35.6"
+  }
 }

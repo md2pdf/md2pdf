@@ -28,6 +28,8 @@ import {
 } from "./utils";
 
 const NAMESPACE = "m2p-img";
+const NEGATIVE_CACHE_TTL_MS = 5 * 60 * 1000;
+const negativeUrlCache = new Map<string, number>();
 
 const shouldCacheImage = (
   res: ResolvedImageData | ImageErrorData | undefined,
@@ -40,7 +42,7 @@ const shouldCacheImage = (
 
 const defaultOptions: IImagePluginOptions = {
   errorMode: "warn",
-  timeout: 5000,
+  timeout: 3000,
   scale: 1,
 };
 
@@ -101,18 +103,36 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
     }
 
     if (src.startsWith("http://") || src.startsWith("https://")) {
-      const fetched = await fetchImageBuffer(src, {
-        timeout: opt.timeout,
-        headers: opt.headers,
-      });
-      const res: ResolvedImageData = {
-        data: fetched.data,
-        ext: fetched.ext,
-      };
-      if (options.cache instanceof Map) {
-        options.cache.set(src, res);
+      const failedAt = negativeUrlCache.get(src);
+      if (
+        failedAt !== undefined &&
+        Date.now() - failedAt < NEGATIVE_CACHE_TTL_MS
+      ) {
+        return {
+          isError: true,
+          errorReason: "Cached failure for unreachable image URL",
+        };
       }
-      return res;
+      try {
+        const fetched = await fetchImageBuffer(src, {
+          timeout: opt.timeout,
+          headers: opt.headers,
+        });
+        const res: ResolvedImageData = {
+          data: fetched.data,
+          ext: fetched.ext,
+        };
+        if (options.cache instanceof Map) {
+          options.cache.set(src, res);
+        }
+        return res;
+      } catch (err) {
+        negativeUrlCache.set(src, Date.now());
+        return {
+          isError: true,
+          errorReason: err instanceof Error ? err.message : String(err),
+        };
+      }
     }
 
     return {
@@ -137,6 +157,14 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
       context.shadowFiles = {};
     }
     const shadowFiles = context.shadowFiles;
+    if (context.pdfProps) {
+      Object.defineProperty(context.pdfProps, "__m2pImageMap", {
+        value: imageMap,
+        enumerable: false,
+        configurable: true,
+        writable: true,
+      });
+    }
 
     const { targets: urls, definitions: astDefinitions } = collectImageUrls(
       astInputs,
@@ -184,6 +212,9 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
             }
           } catch (error) {
             failedUrls.add(src);
+            if (src.startsWith("http://") || src.startsWith("https://")) {
+              negativeUrlCache.set(src, Date.now());
+            }
 
             let underlyingError: unknown = error;
             if (
@@ -275,6 +306,10 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
     const { cleanAlt, width, height } = parseImageDimensions(rawAlt, nodeData);
 
     const resolvedPath = imageMap.get(rawUrl);
+    const effectiveMaxWidth =
+      options.maxWidth && options.maxWidth !== "100%"
+        ? options.maxWidth
+        : undefined;
 
     if (resolvedPath) {
       const args: string[] = [escapeTypstString(resolvedPath)];
@@ -283,18 +318,19 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
         args.push(`alt: ${escapeTypstString(cleanAlt)}`);
       }
 
-      const w = width || options.maxWidth;
+      const w = width || effectiveMaxWidth;
       if (w) {
         args.push(`width: ${w}`);
       }
 
-      const h = height || options.maxHeight;
+      const h = height || (w ? options.maxHeight : undefined);
       if (h) {
         args.push(`height: ${h}`);
       }
 
-      if (options.fit) {
-        args.push(`fit: "${options.fit}"`);
+      const fit = options.fit || (w && h ? "contain" : undefined);
+      if (fit) {
+        args.push(`fit: "${fit}"`);
       }
 
       let markup = `#image(${args.join(", ")})`;
@@ -316,11 +352,12 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
       if (cleanAlt) {
         args.push(`alt: ${escapeTypstString(cleanAlt)}`);
       }
-      const w = width || options.maxWidth;
+      const w = width || effectiveMaxWidth;
       if (w) args.push(`width: ${w}`);
-      const h = height || options.maxHeight;
+      const h = height || (w ? options.maxHeight : undefined);
       if (h) args.push(`height: ${h}`);
-      if (options.fit) args.push(`fit: "${options.fit}"`);
+      const fit = options.fit || (w && h ? "contain" : undefined);
+      if (fit) args.push(`fit: "${fit}"`);
 
       let markup = `#image(${args.join(", ")})`;
       if (options.align) {

@@ -252,6 +252,7 @@ export const collectImageUrls = (
     const n = node as {
       type?: string;
       url?: string;
+      value?: string;
       identifier?: string;
       children?: unknown[];
     };
@@ -266,6 +267,14 @@ export const collectImageUrls = (
       targets.push({ url: n.url.trim(), node: n as Image });
     } else if (n.type === "imageReference" && n.identifier) {
       references.push(n as ImageReference);
+    } else if (n.type === "html" && typeof n.value === "string") {
+      const imgTagRe = /<img\b[^>]*\bsrc\s*=\s*(?:"([^"]+)"|'([^']+)')/gi;
+      for (const match of n.value.matchAll(imgTagRe)) {
+        const src = (match[1] || match[2] || "").trim();
+        if (src) {
+          targets.push({ url: src, node: n as unknown as Image });
+        }
+      }
     }
 
     if (Array.isArray(n.children)) {

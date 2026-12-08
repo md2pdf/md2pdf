@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Command-line interface and programmatic Node.js engine for Markdown to PDF conversion.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -36,20 +36,47 @@
   "files": [
     "dist/**"
   ],
+  "bin": {
+    "cli": "./dist/cli.mjs",
+    "m2p": "./dist/cli.mjs",
+    "md2pdf": "./dist/cli.mjs",
+    "md2pdf-node": "./dist/cli.mjs"
+  },
   "scripts": {
     "build": "tsup && gzip -c dist/index.js | wc -c",
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2p/core": "workspace:*",
+    "@m2p/remark-pdf-node": "workspace:*",
+    "@m2p/remark-section": "workspace:*",
+    "@turboforge/cli-kit": "^1.0.2",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5"
+  },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "vitest": "^5.1.2"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/cli",
+      "@mdast2pdf/cli",
+      "@m2p/md2pdf-node",
+      "@md2pdf/md2pdf-node",
+      "@mdast2pdf/md2pdf-node",
+      "md2pdf-node"
+    ],
+    "icon": "Terminal",
+    "description": "Command-line interface and programmatic Node.js engine for Markdown to PDF conversion"
   },
   "funding": [
     {
@@ -63,6 +90,13 @@
   ],
   "keywords": [
     "@m2p/cli",
+    "@md2pdf/cli",
+    "@mdast2pdf/cli",
+    "@m2p/md2pdf-node",
+    "md2pdf-node",
+    "cli",
+    "markdown-to-pdf",
+    "typst",
     "turboforge"
   ]
 }

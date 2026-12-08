@@ -127,8 +127,15 @@ const parseTypstLength = (
   return undefined;
 };
 
-const formatLengthAsString = (val: TypstLength | number): string =>
-  typeof val === "number" ? `${val}pt` : val;
+const formatLengthAsString = (val: TypstLength | number): string => {
+  if (typeof val !== "number") return val;
+  // Large numeric values (>= 144) are DOCX twips (1pt = 20 twips).
+  if (val >= 144) {
+    const pt = Number((val / 20).toFixed(4));
+    return `${pt}pt`;
+  }
+  return `${val}pt`;
+};
 
 const validateMargin = (
   raw: unknown,

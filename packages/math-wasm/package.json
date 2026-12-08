@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "WebAssembly-powered LaTeX-to-Typst math plugin for @m2p/core using mitex-wasm.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -42,14 +42,20 @@
     "dev": "tsup --watch"
   },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "vitest": "^5.1.2"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/math-wasm",
+      "@mdast2pdf/math-wasm"
+    ],
+    "icon": "Sigma",
+    "description": "WASM LaTeX-to-Typst Math Plugin (MiTeX)"
   },
   "funding": [
     {
@@ -63,6 +69,23 @@
   ],
   "keywords": [
     "@m2p/math-wasm",
+    "math",
+    "latex",
+    "tex",
+    "typst",
+    "mitex",
+    "mitex-wasm",
+    "wasm",
+    "equations",
+    "pdf",
+    "md2pdf",
+    "mdast2pdf",
+    "markdown",
+    "plugin",
     "turboforge"
-  ]
+  ],
+  "dependencies": {
+    "@m2p/core": "workspace:*",
+    "mitex-wasm": "^0.2.5"
+  }
 }

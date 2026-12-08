@@ -19,35 +19,124 @@
   <img alt="license" src="https://img.shields.io/npm/l/@m2p/remark-pdf-node" />
 </p>
 
-> @m2p/remark-pdf-node: 
+> **@m2p/remark-pdf-node**: Unified & Remark compiler plugin that converts Markdown AST trees to publication-ready PDFs on Node.js via Typst WebAssembly with native image, Mermaid, HTML, math, table, code, list, emoji, and frontmatter support.
 
 ---
 
 ## ✨ Why @m2p/remark-pdf-node?
 
-- 
-- 
+- 🚀 **Server-Side Native Rendering**: Wires `@m2p/image-node` (`sharp`), `@m2p/mermaid-node` (`beautiful-mermaid`), and `@m2p/html-node` (`linkedom`) for zero-Puppeteer server generation.
+- 📄 **Full Plugin Suite Pre-Wired**: Includes `frontmatterPlugin`, `codePlugin`, `listPlugin`, `mathPlugin`, `tablePlugin`, `emojiPlugin`, `htmlPlugin`, `imagePlugin`, and `mermaidPlugin` out of the box.
+- 🎛️ **Granular Control**: Configure any built-in plugin, pass `false` to disable it, or append custom `IPlugin` instances via `pluginProps.plugins`.
+- 📑 **Markdown Headers & Footers**: Supports `headerMarkdown` and `footerMarkdown` (single string or `{ default, first, even }` map) parsed via Unified's `this.parse`, plus automatic YAML/TOML frontmatter extraction.
+- 📦 **Node-First Default**: Defaults `outputType` to `"buffer"` (also supports `"uint8array"` and `"blob"`).
 
 ---
 
 ## 📦 Installation
 
 ```bash
-$ pnpm add @m2p/remark-pdf-node
+# with pnpm
+$ pnpm add @m2p/remark-pdf-node unified remark-parse remark-gfm remark-math remark-frontmatter
 ```
 
 **_or_**
 
 ```bash
-$ npm install @m2p/remark-pdf-node
+# with npm
+$ npm install @m2p/remark-pdf-node unified remark-parse remark-gfm remark-math remark-frontmatter
 ```
 
 **_or_**
 
 ```bash
-$ yarn add @m2p/remark-pdf-node
+# with yarn
+$ yarn add @m2p/remark-pdf-node unified remark-parse remark-gfm remark-math remark-frontmatter
 ```
 
+---
+
+## 🚀 Quick Start
+
+```typescript
+import fs from "node:fs/promises";
+import { remarkPdf } from "@m2p/remark-pdf-node";
+import remarkFrontmatter from "remark-frontmatter";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
+
+const processor = unified()
+  .use(remarkParse)
+  .use(remarkFrontmatter, ["yaml", "toml"])
+  .use(remarkGfm)
+  .use(remarkMath)
+  .use(remarkPdf);
+
+const markdown = `
+# Server Report :rocket:
+
+Inline math $E = mc^2$ and a diagram:
+
+\`\`\`mermaid
+graph TD
+  Client --> API
+  API --> TypstWasm
+\`\`\`
+`;
+
+const file = await processor.process(markdown);
+const pdfBuffer = await (file.result as Promise<Buffer>);
+
+await fs.writeFile("report.pdf", pdfBuffer);
+```
+
+---
+
+## ⚙️ API Reference
+
+### `remarkPdf` (alias: `remarkPdfNode`)
+
+```typescript
+unified().use(remarkPdf, outputType, pdfProps, sectionProps, pluginProps);
+```
+
+| Parameter      | Type                                 | Default                 | Description                                                         |
+| :------------- | :----------------------------------- | :---------------------- | :------------------------------------------------------------------ |
+| `outputType`   | `"buffer" \| "uint8array" \| "blob"` | `"buffer"`              | Output type returned by `toPdf`.                                    |
+| `pdfProps`     | `IPdfProps`                          | `{}`                    | Global PDF metadata, fonts, shadow files, and WASM options.         |
+| `sectionProps` | `RemarkSectionProps`                 | `DEFAULT_SECTION_PROPS` | Page layout options plus `headerMarkdown` and `footerMarkdown`.     |
+| `pluginProps`  | `Mdast2PdfNodePluginProps`           | `undefined`             | Per-plugin configuration (`false` to disable) and custom `plugins`. |
+
+### Disabling or Configuring Built-in Plugins
+
+```typescript
+import { remarkPdf } from "@m2p/remark-pdf-node";
+
+const processor = unified().use(
+  remarkPdf,
+  "buffer",
+  { title: "Quarterly Report" },
+  {
+    paper: "a4",
+    margin: "2cm",
+    headerMarkdown: "**Acme Corp** — *Confidential*",
+    footerMarkdown: {
+      default: "Page %page% of %pages%",
+      first: "*Cover Page*",
+    },
+  },
+  {
+    code: { theme: "github-dark", showLineNumbers: true },
+    mermaid: { theme: "zinc-light" },
+    emoji: false, // disable emoji plugin
+    plugins: [myCustomPlugin],
+  },
+);
+```
+
+---
 
 ## License
 

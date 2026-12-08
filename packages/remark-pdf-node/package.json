@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Unified & Remark compiler plugin to convert MDAST trees to PDF on Node.js via Typst WASM with native image, Mermaid, HTML, math, table, code, list, emoji, and frontmatter support.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -41,15 +41,41 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2p/code": "workspace:*",
+    "@m2p/core": "workspace:*",
+    "@m2p/emoji": "workspace:*",
+    "@m2p/frontmatter": "workspace:*",
+    "@m2p/html-node": "workspace:*",
+    "@m2p/image-node": "workspace:*",
+    "@m2p/list": "workspace:*",
+    "@m2p/math": "workspace:*",
+    "@m2p/mermaid-node": "workspace:*",
+    "@m2p/table": "workspace:*"
+  },
+  "peerDependencies": {
+    "unified": "^11.0.0"
+  },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "unified": "^11.0.5",
+    "vitest": "^5.1.2"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/remark-pdf-node",
+      "@mdast2pdf/remark-pdf-node"
+    ],
+    "icon": "FileCheck",
+    "description": "Server-side Remark PDF Compiler Plugin with native image, Mermaid & HTML support"
   },
   "funding": [
     {
@@ -63,6 +89,19 @@
   ],
   "keywords": [
     "@m2p/remark-pdf-node",
+    "@md2pdf/remark-pdf-node",
+    "@mdast2pdf/remark-pdf-node",
+    "remark",
+    "pdf",
+    "typst",
+    "unified",
+    "markdown",
+    "node",
+    "image-node",
+    "mermaid-node",
+    "html-node",
+    "mdast2pdf",
+    "md2pdf",
     "turboforge"
   ]
 }

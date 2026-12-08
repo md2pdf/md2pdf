@@ -12,6 +12,12 @@ export function baseOptions(): BaseLayoutProps {
         </span>
       ),
     },
+    links: [
+      { text: "Documentation", url: "/docs" },
+      { text: "Playground", url: "/playground" },
+      { text: "Multi-Section", url: "/multi-section" },
+      { text: "Benchmarks", url: "/benchmarks" },
+    ],
     githubUrl,
   };
 }

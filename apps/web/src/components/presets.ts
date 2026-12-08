@@ -6,6 +6,110 @@ export interface PresetTemplate {
   markdown: string;
 }
 
+export type TargetId = "md2pdf" | "remark-pdf" | "core" | "remark-pdf-node";
+
+export interface TargetConfig {
+  id: TargetId;
+  name: string;
+  badge: string;
+  description: string;
+}
+
+export const TARGETS: TargetConfig[] = [
+  {
+    id: "md2pdf",
+    name: "@m2p/md2pdf",
+    badge: "All-in-One WASM",
+    description:
+      "Zero-config browser orchestrator with GFM, math, frontmatter, sections, and all default plugins.",
+  },
+  {
+    id: "remark-pdf",
+    name: "@m2p/remark-pdf",
+    badge: "Unified Pipeline",
+    description:
+      "Composable Unified/Remark compiler plugin with fine-grained pluginProps control.",
+  },
+  {
+    id: "core",
+    name: "@m2p/core",
+    badge: "Headless AST",
+    description:
+      "Minimal Typst WASM compiler operating directly on MDAST Root + SectionNodes.",
+  },
+  {
+    id: "remark-pdf-node",
+    name: "@m2p/remark-pdf-node",
+    badge: "Server Node.js API",
+    description:
+      "Server-side Node.js pipeline with native sharp, linkedom, and beautiful-mermaid.",
+  },
+];
+
+export const MULTI_SECTION_PRESET = `---
+title: "Multi-Section & Page Resizing Showcase"
+author: "md2pdf Architecture Team"
+date: "2026-12-08"
+---
+
+~~~section
+paper: a4
+orientation: portrait
+margin: 2.5cm
+header: false
+footer: false
+~~~
+
+# Quarterly Architecture & Layout Report
+
+*Section 1 — A4 Portrait Cover (Headers/Footers Suppressed)*
+
+This document demonstrates \`@m2p/remark-section\` splitting a single Markdown file into multiple Typst \`#set page(...)\` sections with independent dimensions, orientations, margins, and column layouts.
+
+~~~section
+width: 1200pt
+height: 720pt
+orientation: landscape
+margin: 1.5cm
+fill: "#f8fafc"
+header: "**Section 2** · Custom 1200×720pt Widescreen Slide"
+footer: "Page %page% of %pages%"
+~~~
+
+# Widescreen Architecture Slide (1200pt × 720pt)
+
+\`\`\`mermaid
+flowchart LR
+  MD["Markdown + ~~~section"] --> RS["@m2p/remark-section"]
+  RS --> CORE["@m2p/core (Typst WASM)"]
+  CORE --> PDF["Multi-Page-Size PDF"]
+\`\`\`
+
+| Feature | Section 1 | Section 2 | Section 3 |
+| :--- | :--- | :--- | :--- |
+| **Page Size** | A4 Portrait | 1200pt × 720pt | US-Letter |
+| **Columns** | 1 Column | 1 Column | 2 Columns |
+| **Header/Footer** | Suppressed | Custom Markdown | Custom Typst |
+
+~~~section
+paper: us-letter
+orientation: portrait
+margin: 1.8cm
+columns: 2
+pageBreak: odd
+header: "Appendix · US-Letter 2-Column"
+footer: "Confidential · Page %page%"
+~~~
+
+## Appendix: Dual-Column Specification
+
+In **Section 3**, the page resizes to **US-Letter** with \`columns: 2\` and \`pageBreak: odd\`, ensuring the appendix begins on an odd-numbered page.
+
+$$
+\\int_{-\\infty}^{\\infty} e^{-x^2} dx = \\sqrt{\\pi}
+$$
+`;
+
 export const ARCHITECTURE_PRESET = `# Enterprise Architecture Report
 *Generated in real-time with @m2p/core & Typst WASM*
 
@@ -214,5 +318,13 @@ export const PRESETS: PresetTemplate[] = [
     iconName: "FileText",
     description: "Scientific KaTeX math, Gaussian integrals, and matrices",
     markdown: MATH_PRESET,
+  },
+  {
+    id: "multi-section",
+    label: "Multi-Section & Resizing",
+    iconName: "Columns",
+    description:
+      "Mixed A4, custom 1200×720pt widescreen, and US-Letter 2-column sections",
+    markdown: MULTI_SECTION_PRESET,
   },
 ];

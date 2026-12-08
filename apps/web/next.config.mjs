@@ -9,12 +9,51 @@ const withMDX = createMDX();
 const config = {
   reactStrictMode: true,
   trailingSlash: true,
+  serverExternalPackages: [
+    "sharp",
+    "linkedom",
+    "beautiful-mermaid",
+    "@m2p/image-node",
+  ],
   typescript: {
     ignoreBuildErrors: Boolean(process.env.VERCEL),
   },
   images: {
     unoptimized: true,
   },
+  ...(!isGitHubActions && {
+    async headers() {
+      return [
+        {
+          source: "/fonts/:path*",
+          headers: [
+            {
+              key: "Cache-Control",
+              value: "public, max-age=31536000, immutable",
+            },
+          ],
+        },
+        {
+          source: "/wasm/:path*",
+          headers: [
+            {
+              key: "Cache-Control",
+              value: "public, max-age=31536000, immutable",
+            },
+          ],
+        },
+        {
+          source: "/_next/static/:path*",
+          headers: [
+            {
+              key: "Cache-Control",
+              value: "public, max-age=31536000, immutable",
+            },
+          ],
+        },
+      ];
+    },
+  }),
   ...(isGitHubActions && {
     // basePath: "/turboforge", // we are publishing to https://turboforge.js.org/ -- so remove basePath
     output: "export",

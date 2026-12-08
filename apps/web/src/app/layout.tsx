@@ -43,6 +43,10 @@ export default function Layout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={inter.className} suppressHydrationWarning>
       <body className="flex flex-col min-h-screen">
+        <div className="w-full bg-amber-500/10 border-b border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs py-1.5 px-4 text-center font-mono">
+          <strong>Early Alpha:</strong> `md2pdf` is in active early-stage
+          development — APIs and rendering behavior may change before v1.0.
+        </div>
         <RootProvider>{children}</RootProvider>
       </body>
     </html>

@@ -246,21 +246,36 @@ importers:
       '@m2p/core':
         specifier: workspace:*
         version: link:../../packages/core
+      '@m2p/frontmatter':
+        specifier: workspace:*
+        version: link:../../packages/frontmatter
       '@m2p/image':
         specifier: workspace:*
         version: link:../../packages/image
+      '@m2p/math':
+        specifier: workspace:*
+        version: link:../../packages/math
+      '@m2p/math-wasm':
+        specifier: workspace:*
+        version: link:../../packages/math-wasm
       '@m2p/md2pdf':
         specifier: workspace:*
         version: link:../../packages/md2pdf
       '@m2p/mermaid':
         specifier: workspace:*
         version: link:../../packages/mermaid
+      '@m2p/remark-pdf':
+        specifier: workspace:*
+        version: link:../../packages/remark-pdf
       '@m2p/remark-pdf-node':
         specifier: workspace:*
         version: link:../../packages/remark-pdf-node
       '@m2p/remark-section':
         specifier: workspace:*
         version: link:../../packages/remark-section
+      '@m2p/tiptap':
+        specifier: workspace:*
+        version: link:../../packages/tiptap
       '@mayank1513/fork-me':
         specifier: ^2.1.3
         version: 2.1.3(@types/react@19.3.3)(next@16.5.0(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)

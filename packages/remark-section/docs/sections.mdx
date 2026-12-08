@@ -1,0 +1,79 @@
+---
+title: Section & Layout Syntax
+description: Split Markdown documents into PDF sections with custom page sizes, orientation, margins, columns, backgrounds, and headers/footers.
+---
+
+# Section & Layout Syntax
+
+`@m2p/remark-section` (also exported as `remarkLayout`) splits a single Markdown AST into `type: "section"` container nodes whenever a `~~~section` or `~~~layout` fenced block appears.
+
+---
+
+## Supported Formats
+
+### 1. Simple YAML (Default)
+
+> **Important:** The built-in YAML parser supports **simple YAML** (flat `key: value` pairs, strings, numbers, booleans, inline `[a, b]` arrays). Multi-line YAML objects or anchors are not supported unless you provide a custom `parser`.
+
+```markdown
+~~~layout
+orientation: landscape
+paper: a4
+columns: 2
+fill: "#f8fafc"
+header: "Confidential — Appendix"
+footer: false
+~~~
+```
+
+### 2. JSON (For Nested Options & LLMs)
+
+If the fence body starts with `{`, it is parsed with `JSON.parse`:
+
+```markdown
+~~~section
+{
+  "orientation": "landscape",
+  "width": "297mm",
+  "height": "210mm",
+  "margin": { "top": "1.5cm", "right": "2cm", "bottom": "1.5cm", "left": "2cm" },
+  "pageBreak": "odd",
+  "header": { "default": "Report", "first": "Cover" }
+}
+~~~
+```
+
+### 3. Custom YAML Parser & Diagnostics
+
+Pass a `parser` option (e.g. `yaml` package — must return a plain object) for full YAML 1.2 support, and an optional `onError` callback to inspect invalid configs or unknown property values:
+
+```typescript
+import YAML from "yaml";
+import { remarkSection } from "@m2p/remark-section";
+
+processor.use(remarkSection, {
+  parser: (raw) => YAML.parse(raw),
+  onError: (err, raw) => console.warn("[remark-section]", err.message, raw),
+});
+```
+
+---
+
+## Supported Section Properties
+
+| Key | Type | Description |
+| :--- | :--- | :--- |
+| `paper` / `pageSize` | `string` | Case-insensitive paper preset (`"a4"`, `"a5"`, `"a6"`, `"a3"`, `"us-letter"` / `"letter"`, `"us-legal"` / `"legal"`, `"presentation-16-9"`, `"presentation-4-3"`, etc.). |
+| `width` / `height` | `TypstLength \| number` | Explicit page dimensions (Typst lengths like `"210mm"`, `"8.5in"`, `"1200pt"`, `"auto"`, or numbers treated as `pt`). |
+| `orientation` | `"portrait" \| "landscape"` | Sets page orientation (`flipped: true` in Typst when `"landscape"`). |
+| `margin` / `margins` | `string \| number \| { top?, right?, bottom?, left? }` | Page margins as a uniform Typst length/number or per-side object. |
+| `columns` | `number` | Positive integer number of layout columns. |
+| `fill` | `string` | Page background color (e.g. `"#ffffff"`, `"rgb(\"#f8fafc\")"`, `"none"`). |
+| `numbering` | `string \| null` | Page numbering pattern (e.g. `"1 / 1"`, `"i"`), or `null` to suppress. |
+| `pageBreak` / `type` | `"next" \| "odd" \| "even" \| "none"` | Section break behavior (also accepts `"nextPage"`, `"oddPage"`, `"evenPage"`, `"continuous"`). |
+| `header` / `footer` | `string \| { default?, first?, even? } \| false` | Markdown compiled to `headerAst` / `footerAst`, or `false` to suppress. |
+| `headerTypst` / `footerTypst` | `string \| { default?, first?, even? } \| false` | Raw Typst expression(s) for headers/footers, or `false` to suppress. |
+| `headerAscent` / `footerDescent` | `TypstLength \| number` | Spacing between header/footer and main body. |
+| `useTitle` | `boolean` | Overrides `ISectionProps.useTitle` for this section. |
+
+> **Empty & Consecutive Sections:** Consecutive `~~~section` / `~~~layout` fences preserve empty `SectionNode`s so explicit section breaks and page layout boundaries are never silently dropped.

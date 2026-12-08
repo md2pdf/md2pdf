@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Remark plugin to split MDAST into PDF sections via ~~~section and ~~~layout fenced blocks (simple YAML & JSON).",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -41,15 +41,33 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2p/frontmatter": "workspace:*"
+  },
+  "peerDependencies": {
+    "@m2p/core": "workspace:*"
+  },
   "devDependencies": {
+    "@m2p/core": "workspace:*",
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
+    "remark-parse": "^11.0.0",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "unified": "^11.0.5",
+    "vitest": "^5.1.2"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/remark-section",
+      "@mdast2pdf/remark-section",
+      "@m2p/remark-layout",
+      "@md2pdf/remark-layout",
+      "@mdast2pdf/remark-layout"
+    ],
+    "icon": "LayoutTemplate",
+    "description": "Remark plugin for multi-section & page layout boundaries"
   },
   "funding": [
     {
@@ -63,6 +81,17 @@
   ],
   "keywords": [
     "@m2p/remark-section",
+    "remark-layout",
+    "remark-section",
+    "remark-plugin",
+    "pdf",
+    "typst",
+    "markdown-to-pdf",
+    "mdast",
+    "md2pdf",
+    "mdast2pdf",
+    "m2p",
+    "mayank1513",
     "turboforge"
   ]
 }

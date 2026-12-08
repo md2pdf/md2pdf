@@ -1,1 +1,2 @@
-export * from "./html";
+export { htmlPlugin, htmlToTypst } from "./html";
+export type { HtmlParser, IHtmlPluginOptions } from "./types";

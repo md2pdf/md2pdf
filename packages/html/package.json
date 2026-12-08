@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "MDAST to PDF (Typst) plugin for converting embedded block and inline HTML elements, tables, lists, images, and comments into clean Typst markup.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -41,15 +41,25 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2p/core": "workspace:*"
+  },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
+    "happy-dom": "^21.0.4",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "vitest": "^5.1.2"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/html",
+      "@mdast2pdf/html"
+    ],
+    "icon": "Code",
+    "description": "HTML to Typst / PDF Plugin"
   },
   "funding": [
     {
@@ -63,6 +73,15 @@
   ],
   "keywords": [
     "@m2p/html",
+    "md2pdf",
+    "mdast2pdf",
+    "html",
+    "html-in-markdown",
+    "typst",
+    "pdf",
+    "mdast",
+    "markdown",
+    "domparser",
     "turboforge"
   ]
 }

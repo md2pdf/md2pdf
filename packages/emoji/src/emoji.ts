@@ -1,4 +1,4 @@
-import { escapeTypstText, type IPlugin, type Text } from "@m2p/core";
+import { type IPlugin, renderExtendedInlineText, type Text } from "@m2p/core";
 import emojis from "./emoji.json";
 
 /**
@@ -83,7 +83,7 @@ export const emojiPlugin = (options?: IEmojiPluginOptions): IPlugin => {
           SHORTCODE_REGEX,
           (match) => consolidatedEmojis.get(match.slice(1, -1)) ?? match,
         );
-        return escapeTypstText(replaced);
+        return renderExtendedInlineText(replaced);
       }
       return undefined;
     },

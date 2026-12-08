@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Tiptap extension and converter to export rich-text editor content or JSON documents directly to PDF via WebAssembly-compiled Typst.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -41,15 +41,33 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2p/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@tiptap/core": "^2.0.0 || ^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@tiptap/core": {
+      "optional": false
+    }
+  },
   "devDependencies": {
+    "@tiptap/core": "^3.35.1",
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "vitest": "^5.1.2"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/tiptap",
+      "@mdast2pdf/tiptap"
+    ],
+    "icon": "FileDown",
+    "description": "Tiptap PDF Export Extension"
   },
   "funding": [
     {
@@ -63,6 +81,14 @@
   ],
   "keywords": [
     "@m2p/tiptap",
+    "tiptap",
+    "tiptap-extension",
+    "pdf",
+    "pdf-generation",
+    "md2pdf",
+    "mdast2pdf",
+    "typst",
+    "export",
     "turboforge"
   ]
 }

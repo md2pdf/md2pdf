@@ -47,7 +47,8 @@ const isNodeRuntime =
 const isBrowserLike =
   !isNodeRuntime &&
   (typeof window !== "undefined" ||
-    typeof WorkerGlobalScope !== "undefined" ||
+    typeof (globalThis as { WorkerGlobalScope?: unknown }).WorkerGlobalScope !==
+      "undefined" ||
     typeof self !== "undefined");
 
 interface CachedCompilerEntry {

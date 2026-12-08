@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Server-side Node.js Mermaid diagram plugin for @m2p/core using beautiful-mermaid. Renders Mermaid code blocks to vector SVG with zero DOM or Puppeteer overhead.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -42,14 +42,20 @@
     "dev": "tsup --watch"
   },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "vitest": "^5.1.2"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/mermaid-node",
+      "@mdast2pdf/mermaid-node"
+    ],
+    "icon": "GitGraph",
+    "description": "Server-Side Mermaid Plugin"
   },
   "funding": [
     {
@@ -63,6 +69,23 @@
   ],
   "keywords": [
     "@m2p/mermaid-node",
+    "mermaid",
+    "mermaid-node",
+    "diagram",
+    "svg",
+    "typst",
+    "pdf",
+    "md2pdf",
+    "mdast2pdf",
+    "markdown",
+    "plugin",
+    "node",
+    "beautiful-mermaid",
     "turboforge"
-  ]
+  ],
+  "dependencies": {
+    "@m2d/cache": "^0.1.0",
+    "@m2p/core": "workspace:*",
+    "beautiful-mermaid": "^1.1.3"
+  }
 }

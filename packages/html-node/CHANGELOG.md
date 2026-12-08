@@ -1,0 +1,13 @@
+# @m2p/html-node
+
+## 0.1.0
+
+### Minor Changes
+
+- [`72e2e74`](https://github.com/md2pdf/md2pdf/commit/72e2e74cfdcf7c5ace741d92cbce2e81df0b838f) Thanks [@mayank1513](https://github.com/mayank1513)! - Implement `@m2p/html-node` providing a Node.js/SSR-compatible `htmlPlugin` and `parseHtmlNode` backed by `linkedom` for converting block and inline HTML in Markdown into Typst markup without browser globals.
+
+### Patch Changes
+
+- Updated dependencies [[`cef05cf`](https://github.com/md2pdf/md2pdf/commit/cef05cf9ce9fed6adf7bcd3c61bd4dd3589bb971), [`14af20b`](https://github.com/md2pdf/md2pdf/commit/14af20b97ddeb4acd5ac80d39efd0eeab8c09b15), [`e9644e6`](https://github.com/md2pdf/md2pdf/commit/e9644e696bbf32ecbd947da221fb87418d6cab37)]:
+  - @m2p/core@0.1.0
+  - @m2p/html@0.1.0

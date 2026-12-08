@@ -1,0 +1,12 @@
+# @m2p/math
+
+## 0.1.0
+
+### Minor Changes
+
+- [`874c177`](https://github.com/md2pdf/md2pdf/commit/874c177a592f7b9c208405147f432333d66ad7e4) Thanks [@mayank1513](https://github.com/mayank1513)! - Implement `@m2p/math` plugin (`mathPlugin` and `latexToTypst`) for `@m2p/core` using `tex2typst`, supporting `math` and `inlineMath` MDAST nodes, `errorMode` (`"warn" | "fallback" | "throw"`), and custom `converter` escape hatch.
+
+### Patch Changes
+
+- Updated dependencies [[`cef05cf`](https://github.com/md2pdf/md2pdf/commit/cef05cf9ce9fed6adf7bcd3c61bd4dd3589bb971), [`14af20b`](https://github.com/md2pdf/md2pdf/commit/14af20b97ddeb4acd5ac80d39efd0eeab8c09b15)]:
+  - @m2p/core@0.1.0

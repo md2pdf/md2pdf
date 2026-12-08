@@ -6,6 +6,8 @@ import { DEFAULT_SECTION_PROPS, toSection } from "./section";
 import type {
   Definitions,
   FootnoteDefinitions,
+  HeadingLevelKey,
+  IHeadingStyle,
   IInputMDAST,
   IPdfProps,
   IPlugin,
@@ -20,6 +22,23 @@ import type {
 
 export { DEFAULT_SECTION_PROPS, toSection };
 export const DEFAULT_PAGE_PROPS = DEFAULT_SECTION_PROPS;
+
+const DEFAULT_HEADING_STYLES: Record<
+  1 | 2 | 3 | 4 | 5 | 6,
+  { size: string; fill: string; weight: string; below?: string }
+> = {
+  1: { size: "22pt", fill: "#0f172a", weight: "bold", below: "1.1em" },
+  2: { size: "16pt", fill: "#0f172a", weight: "bold" },
+  3: { size: "13pt", fill: "#1e293b", weight: "bold" },
+  4: { size: "11.5pt", fill: "#334155", weight: "bold" },
+  5: { size: "10.5pt", fill: "#334155", weight: "bold" },
+  6: { size: "10pt", fill: "#475569", weight: "bold" },
+};
+
+const formatColorExpr = (color: string): string => {
+  const trimmed = color.trim();
+  return trimmed.startsWith("#") ? `rgb("${trimmed}")` : trimmed;
+};
 
 /**
  * Builds document-level metadata and typography settings for Typst.
@@ -39,13 +58,59 @@ const buildDocumentPrelude = (pdfProps: IPdfProps): string => {
     prelude += `#set document(title: ${titleVal}, author: ${authors})\n`;
   }
 
-  // 2. Typography & font settings
-  if (pdfProps.font?.family || pdfProps.font?.size) {
-    const fontFam = pdfProps.font.family
-      ? `font: "${pdfProps.font.family}", `
-      : "";
-    const fontSize = pdfProps.font.size ? `size: ${pdfProps.font.size}, ` : "";
-    prelude += `#set text(${fontFam}${fontSize})\n`;
+  // 2. Typography, line-height & spacing settings (aligned with md2docx defaults)
+  const typo = pdfProps.typography;
+  const resolvedFontSize = pdfProps.font?.size ?? typo?.fontSize ?? "10.5pt";
+  const fontFam = pdfProps.font?.family
+    ? `font: "${pdfProps.font.family}", `
+    : "";
+  prelude += `#set text(${fontFam}size: ${resolvedFontSize}, fill: rgb("#1e293b"))\n`;
+
+  const lineHeight = typo?.lineHeight ?? "0.8em";
+  const paragraphSpacing = typo?.paragraphSpacing ?? "1.2em";
+  const headingAbove = typo?.headingAbove ?? "1.5em";
+  const headingBelow = typo?.headingBelow ?? "0.7em";
+  const listSpacing = typo?.listSpacing ?? "0.65em";
+
+  prelude += `#set par(leading: ${lineHeight}, spacing: ${paragraphSpacing})\n`;
+  prelude += `#set list(spacing: ${listSpacing}, indent: 6pt)\n`;
+  prelude += `#set enum(spacing: ${listSpacing}, indent: 6pt)\n`;
+  prelude += `#set line(stroke: 0.5pt + rgb("#e2e8f0"))\n`;
+  prelude += `#show link: set text(fill: rgb("#2563eb"))\n`;
+  prelude += `#show heading: set block(above: ${headingAbove}, below: ${headingBelow}, sticky: true)\n`;
+
+  const headingOverrides: Partial<Record<HeadingLevelKey, IHeadingStyle>> = {
+    ...typo?.headings,
+    ...pdfProps.headings,
+  };
+
+  for (const level of [1, 2, 3, 4, 5, 6] as const) {
+    const key = `h${level}` as HeadingLevelKey;
+    const base = DEFAULT_HEADING_STYLES[level];
+    const override =
+      level === 1
+        ? { ...headingOverrides.title, ...headingOverrides.h1 }
+        : headingOverrides[key];
+
+    const size = override?.size ?? base.size;
+    const fill = formatColorExpr(override?.fill ?? base.fill);
+    const weight = override?.weight ?? base.weight;
+    const weightExpr =
+      typeof weight === "number" ? String(weight) : `"${weight}"`;
+    const fontExpr = override?.font ? `, font: "${override.font}"` : "";
+
+    prelude += `#show heading.where(level: ${level}): set text(size: ${size}, weight: ${weightExpr}, fill: ${fill}${fontExpr})\n`;
+
+    const blockParts: string[] = [];
+    if (override?.above) blockParts.push(`above: ${override.above}`);
+    const belowVal = override?.below ?? base.below;
+    if (belowVal) blockParts.push(`below: ${belowVal}`);
+    if (override?.sticky !== undefined) {
+      blockParts.push(`sticky: ${override.sticky}`);
+    }
+    if (blockParts.length > 0) {
+      prelude += `#show heading.where(level: ${level}): set block(${blockParts.join(", ")})\n`;
+    }
   }
 
   // 3. Monospace font configuration for raw code blocks & tab-size
@@ -116,11 +181,19 @@ export const toTypst = async (
 ): Promise<string> => {
   const sections = normalizeSections(astInputs, defaultPageProps);
 
-  const rootPlugins: IPlugin[] = [...(defaultPageProps.plugins || [])];
+  const seenPlugins = new Set<IPlugin>();
+  const rootPlugins: IPlugin[] = [];
+  const addPlugin = (p: IPlugin) => {
+    if (!seenPlugins.has(p)) {
+      seenPlugins.add(p);
+      rootPlugins.push(p);
+    }
+  };
+  for (const p of defaultPageProps.plugins || []) addPlugin(p);
   for (let i = 0; i < sections.length; i++) {
     const sec = sections[i];
     if (sec.props?.plugins) {
-      rootPlugins.push(...sec.props.plugins);
+      for (const p of sec.props.plugins) addPlugin(p);
     }
   }
 
@@ -134,9 +207,17 @@ export const toTypst = async (
     shadowFiles: { ...(pdfProps.shadowFiles || {}) },
   };
 
-  for (let i = 0; i < rootPlugins.length; i++) {
-    await rootPlugins[i].preprocess?.(astInputs, context);
+  const htmlPreprocessPlugin = rootPlugins.find(
+    (p) => p.name === "@m2p/html" && p.preprocess,
+  );
+  if (htmlPreprocessPlugin?.preprocess) {
+    await htmlPreprocessPlugin.preprocess(astInputs, context);
   }
+  await Promise.all(
+    rootPlugins
+      .filter((p) => p !== htmlPreprocessPlugin && p.preprocess)
+      .map((p) => p.preprocess?.(astInputs, context)),
+  );
 
   if (context.shadowFiles) {
     pdfProps.shadowFiles = {

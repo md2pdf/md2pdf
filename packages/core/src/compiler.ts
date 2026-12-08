@@ -2,6 +2,7 @@ import { loadFonts } from "@myriaddreamin/typst.ts";
 import {
   CompileFormatEnum,
   createTypstCompiler,
+  type TypstCompiler,
 } from "@myriaddreamin/typst.ts/compiler";
 import type { WasmModuleRef } from "./types";
 
@@ -17,6 +18,8 @@ export const OFFICIAL_TYPST_WASM_CDN =
 export const BACKUP_TYPST_WASM_CDN =
   "https://raw.githubusercontent.com/md2pdf/md2pdf/main/typst_ts_web_compiler_bg.wasm";
 
+const WASM_CACHE_NAME = "m2p-typst-wasm-v1";
+
 export interface ICompileTypstOptions {
   /** Raw font file buffers to embed into the WASM compiler */
   fonts?: Uint8Array[];
@@ -26,8 +29,7 @@ export interface ICompileTypstOptions {
   shadowFiles?: Record<string, Uint8Array>;
   /**
    * Explicit URL to the Typst WebAssembly module (`typst_ts_web_compiler_bg.wasm`).
-   * If omitted in browser environments, defaults to fetching from the official jsDelivr CDN
-   * (`https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm`),
+   * If omitted in browser environments, defaults to fetching from the official jsDelivr CDN,
    * with automatic fallback to the GitHub raw backup CDN.
    */
   wasmUrl?: string;
@@ -39,83 +41,218 @@ export interface ICompileTypstOptions {
   getModule?: () => WasmModuleRef | Promise<WasmModuleRef>;
 }
 
-const isBrowser =
-  typeof window !== "undefined" &&
-  typeof document !== "undefined" &&
-  !(typeof process !== "undefined" && Boolean(process.versions?.node));
+const isNodeRuntime =
+  typeof process !== "undefined" && Boolean(process.versions?.node);
 
-const getDefaultBrowserModule = async (
-  wasmUrl?: string,
-): Promise<string | Response> => {
-  const targetUrl = wasmUrl || OFFICIAL_TYPST_WASM_CDN;
-  try {
-    const res = await fetch(targetUrl);
-    if (res.ok) {
-      return res;
-    }
-  } catch {
-    // If official CDN fails and no custom URL was provided, attempt fallback to GitHub raw backup CDN
-    if (!wasmUrl) {
-      try {
-        const backupRes = await fetch(BACKUP_TYPST_WASM_CDN);
-        if (backupRes.ok) {
-          return backupRes;
-        }
-      } catch {
-        // Fallback to URL string if network fetch encounters streaming issues
-      }
+const isBrowserLike =
+  !isNodeRuntime &&
+  (typeof window !== "undefined" ||
+    typeof WorkerGlobalScope !== "undefined" ||
+    typeof self !== "undefined");
+
+interface CachedCompilerEntry {
+  compiler: TypstCompiler;
+  prevShadows: Set<string>;
+}
+
+const wasmModuleCache = new Map<string, Promise<WebAssembly.Module>>();
+const compilerInstanceCache = new Map<string, Promise<CachedCompilerEntry>>();
+let compileQueue: Promise<unknown> = Promise.resolve();
+
+const compileResponseToWasmModule = async (
+  response: Response,
+): Promise<WebAssembly.Module> => {
+  if (typeof WebAssembly.compileStreaming === "function") {
+    try {
+      return await WebAssembly.compileStreaming(response.clone());
+    } catch {
+      // Fallback if server MIME type is not application/wasm
     }
   }
+  const buffer = await response.arrayBuffer();
+  return WebAssembly.compile(buffer);
+};
+
+const fetchWithCacheStorage = async (
+  wasmUrl?: string,
+): Promise<WebAssembly.Module | string> => {
+  const targetUrl = wasmUrl || OFFICIAL_TYPST_WASM_CDN;
+  const cacheApi = typeof caches !== "undefined" ? caches : undefined;
+
+  if (cacheApi) {
+    try {
+      const cache = await cacheApi.open(WASM_CACHE_NAME);
+      const cached = await cache.match(targetUrl);
+      if (cached) {
+        return await compileResponseToWasmModule(cached);
+      }
+    } catch {
+      // CacheStorage may be unavailable in opaque/restricted origins
+    }
+  }
+
+  const urlsToTry = wasmUrl
+    ? [wasmUrl]
+    : [OFFICIAL_TYPST_WASM_CDN, BACKUP_TYPST_WASM_CDN];
+
+  for (const url of urlsToTry) {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) continue;
+
+      if (cacheApi) {
+        try {
+          const cache = await cacheApi.open(WASM_CACHE_NAME);
+          await cache.put(targetUrl, res.clone());
+        } catch {
+          // Ignore quota or CacheStorage put errors
+        }
+      }
+
+      return await compileResponseToWasmModule(res);
+    } catch {
+      // Try next fallback URL
+    }
+  }
+
   return targetUrl;
+};
+
+const getCachedBrowserModule = (
+  wasmUrl?: string,
+): Promise<WebAssembly.Module | string> => {
+  const key = wasmUrl || OFFICIAL_TYPST_WASM_CDN;
+  const existing = wasmModuleCache.get(key);
+  if (existing) return existing;
+
+  const promise = fetchWithCacheStorage(wasmUrl).then((modOrUrl) => {
+    if (typeof modOrUrl === "string") {
+      // Do not permanently cache failed URL fallback
+      wasmModuleCache.delete(key);
+      return modOrUrl;
+    }
+    return modOrUrl;
+  });
+
+  wasmModuleCache.set(key, promise as Promise<WebAssembly.Module>);
+  return promise;
+};
+
+const buildCompilerCacheKey = (options: ICompileTypstOptions): string => {
+  const wasmKey = options.wasmUrl || OFFICIAL_TYPST_WASM_CDN;
+  const assets = options.fontAssets ?? (isBrowserLike ? ["text"] : false);
+  const fontSig = (options.fonts || []).map((f) => f.byteLength).join(",");
+  return `${wasmKey}::${JSON.stringify(assets)}::${fontSig}`;
+};
+
+const getOrCreateCompiler = async (
+  options: ICompileTypstOptions,
+): Promise<CachedCompilerEntry> => {
+  const createFresh = async (): Promise<CachedCompilerEntry> => {
+    const compiler = createTypstCompiler();
+    const fontList = options.fonts || [];
+    const assets = options.fontAssets ?? (isBrowserLike ? ["text"] : false);
+    const initOpts: {
+      beforeBuild: unknown[];
+      getModule?: () => unknown;
+    } = {
+      beforeBuild: [loadFonts(fontList, { assets })],
+    };
+
+    if (options.getModule) {
+      initOpts.getModule = options.getModule;
+    } else if (options.wasmUrl || isBrowserLike) {
+      initOpts.getModule = () => getCachedBrowserModule(options.wasmUrl);
+    }
+
+    await compiler.init(initOpts as never);
+    return { compiler, prevShadows: new Set<string>() };
+  };
+
+  if (options.getModule) {
+    return createFresh();
+  }
+
+  const key = buildCompilerCacheKey(options);
+  const existing = compilerInstanceCache.get(key);
+  if (existing) {
+    return existing;
+  }
+
+  const entryPromise = createFresh().catch((err) => {
+    compilerInstanceCache.delete(key);
+    throw err;
+  });
+  compilerInstanceCache.set(key, entryPromise);
+  return entryPromise;
+};
+
+/**
+ * Pre-fetches, compiles, and caches the Typst WebAssembly module and font bundles
+ * so the first user-triggered PDF compilation starts immediately.
+ */
+export const warmUpTypstCompiler = async (
+  options: ICompileTypstOptions = {},
+): Promise<void> => {
+  await getOrCreateCompiler(options);
 };
 
 /**
  * Compiles a Typst document string to PDF bytes via pure WebAssembly.
+ * Reuses a cached `WebAssembly.Module` (backed by browser `CacheStorage`) and
+ * an initialized `TypstCompiler` singleton across calls.
  */
-export const compileTypstToPdf = async (
+export const compileTypstToPdf = (
   typstSource: string,
   options: ICompileTypstOptions = {},
 ): Promise<Uint8Array> => {
-  const compiler = createTypstCompiler();
+  const run = async (): Promise<Uint8Array> => {
+    const entry = await getOrCreateCompiler(options);
+    const { compiler, prevShadows } = entry;
 
-  const fontList = options.fonts || [];
-  const assets = options.fontAssets ?? (isBrowser ? ["text"] : false);
-  const initOpts: {
-    beforeBuild: unknown[];
-    getModule?: () => unknown;
-  } = {
-    beforeBuild: [loadFonts(fontList, { assets })],
+    const compilerAny = compiler as unknown as {
+      resetShadow?: () => void;
+      unmapShadow?: (path: string) => void;
+    };
+
+    if (typeof compilerAny.resetShadow === "function") {
+      compilerAny.resetShadow();
+      prevShadows.clear();
+    } else if (typeof compilerAny.unmapShadow === "function") {
+      for (const oldPath of prevShadows) {
+        compilerAny.unmapShadow(oldPath);
+      }
+      prevShadows.clear();
+    }
+
+    if (options.shadowFiles) {
+      for (const [filePath, content] of Object.entries(options.shadowFiles)) {
+        compiler.mapShadow(filePath, content);
+        prevShadows.add(filePath);
+      }
+    }
+
+    compiler.addSource("/main.typ", typstSource);
+
+    const res = (await compiler.compile({
+      mainFilePath: "/main.typ",
+      format: CompileFormatEnum.pdf,
+    })) as { result?: Uint8Array; diagnostics?: unknown };
+
+    if (!res.result) {
+      const errorDetails = res.diagnostics
+        ? JSON.stringify(res.diagnostics)
+        : "Unknown compilation error";
+      throw new Error(`Typst compilation failed: ${errorDetails}`);
+    }
+
+    return res.result;
   };
 
-  if (options.getModule) {
-    initOpts.getModule = options.getModule;
-  } else if (options.wasmUrl) {
-    initOpts.getModule = () => getDefaultBrowserModule(options.wasmUrl);
-  } else if (isBrowser) {
-    initOpts.getModule = () => getDefaultBrowserModule();
-  }
-
-  await compiler.init(initOpts as never);
-
-  if (options.shadowFiles) {
-    for (const [filePath, content] of Object.entries(options.shadowFiles)) {
-      compiler.mapShadow(filePath, content);
-    }
-  }
-
-  compiler.addSource("/main.typ", typstSource);
-
-  const res = (await compiler.compile({
-    mainFilePath: "/main.typ",
-    format: CompileFormatEnum.pdf,
-  })) as { result?: Uint8Array; diagnostics?: unknown };
-
-  if (!res.result) {
-    const errorDetails = res.diagnostics
-      ? JSON.stringify(res.diagnostics)
-      : "Unknown compilation error";
-    throw new Error(`Typst compilation failed: ${errorDetails}`);
-  }
-
-  return res.result;
+  const next = compileQueue.then(run, run);
+  compileQueue = next.then(
+    () => undefined,
+    () => undefined,
+  );
+  return next;
 };

@@ -150,6 +150,42 @@ export type WasmModuleRef =
   | BufferSource
   | WebAssembly.Module;
 
+export type HeadingLevelKey = "title" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
+
+export interface IHeadingStyle {
+  /** Font size (e.g. "22pt", "16pt") */
+  size?: TypstLength;
+  /** Text color / fill (e.g. "#0f172a", 'rgb("#0f172a")') */
+  fill?: string;
+  /** Font weight (e.g. "bold", "semibold", "regular", or 400–800) */
+  weight?: string | number;
+  /** Font family override for this heading level */
+  font?: string;
+  /** Space above the heading (e.g. "1.5em") */
+  above?: TypstLength;
+  /** Space below the heading (e.g. "0.7em") */
+  below?: TypstLength;
+  /** Keep heading attached to the following block (default: true) */
+  sticky?: boolean;
+}
+
+export interface ITypographyOptions {
+  /** Base font size (e.g. "10.5pt", "11pt", "12pt"). Default: "10.5pt" */
+  fontSize?: TypstLength;
+  /** Typst paragraph leading / line spacing (e.g. "0.65em", "0.8em", "0.95em"). Default: "0.8em" */
+  lineHeight?: TypstLength;
+  /** Vertical spacing between paragraphs (e.g. "0.85em", "1.2em", "1.4em"). Default: "1.2em" */
+  paragraphSpacing?: TypstLength;
+  /** Space above headings (e.g. "1.0em", "1.5em", "1.65em"). Default: "1.5em" */
+  headingAbove?: TypstLength;
+  /** Space below headings (e.g. "0.5em", "0.7em", "0.85em"). Default: "0.7em" */
+  headingBelow?: TypstLength;
+  /** Vertical spacing between list items (e.g. "0.45em", "0.65em", "0.8em"). Default: "0.65em" */
+  listSpacing?: TypstLength;
+  /** Per-level heading style overrides (`title`, `h1`..`h6`) */
+  headings?: Partial<Record<HeadingLevelKey, IHeadingStyle>>;
+}
+
 export interface IPdfProps {
   /** Document title metadata */
   title?: string;
@@ -163,6 +199,10 @@ export interface IPdfProps {
   keywords?: string[];
   /** Publication date */
   date?: string;
+  /** Typography & spacing defaults */
+  typography?: ITypographyOptions;
+  /** Per-level heading style overrides (`title`, `h1`..`h6`), symmetrical to DOCX heading styles */
+  headings?: Partial<Record<HeadingLevelKey, IHeadingStyle>>;
   /** Typography and font configurations */
   font?: IFontOptions;
   /**

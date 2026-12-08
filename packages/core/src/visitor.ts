@@ -23,6 +23,72 @@ import type {
 } from "./types";
 import { warnOnce } from "./warn";
 
+const CALLOUT_STYLES: Record<
+  string,
+  { title: string; border: string; fill: string; titleColor: string }
+> = {
+  NOTE: {
+    title: "Note",
+    border: "#2563eb",
+    fill: "#eff6ff",
+    titleColor: "#1d4ed8",
+  },
+  TIP: {
+    title: "Tip",
+    border: "#16a34a",
+    fill: "#f0fdf4",
+    titleColor: "#15803d",
+  },
+  IMPORTANT: {
+    title: "Important",
+    border: "#9333ea",
+    fill: "#faf5ff",
+    titleColor: "#7e22ce",
+  },
+  WARNING: {
+    title: "Warning",
+    border: "#d97706",
+    fill: "#fffbeb",
+    titleColor: "#b45309",
+  },
+  CAUTION: {
+    title: "Caution",
+    border: "#dc2626",
+    fill: "#fef2f2",
+    titleColor: "#b91c1c",
+  },
+};
+
+const EXTENDED_INLINE_RE =
+  /==([^=\n]+)==|(?<!~)~([^~\n\s]+)~(?!~)|\^([^^\n\s]+)\^/g;
+
+export const renderExtendedInlineText = (raw: string): string => {
+  if (!raw) return "";
+  if (!raw.includes("==") && !raw.includes("~") && !raw.includes("^")) {
+    return escapeTypstText(raw);
+  }
+  let out = "";
+  let lastIndex = 0;
+  for (const match of raw.matchAll(EXTENDED_INLINE_RE)) {
+    const matchIndex = match.index ?? 0;
+    if (matchIndex > lastIndex) {
+      out += escapeTypstText(raw.slice(lastIndex, matchIndex));
+    }
+    if (match[1] !== undefined) {
+      out += `#highlight(fill: rgb("#fef08a"))[${escapeTypstText(match[1])}]`;
+    } else if (match[2] !== undefined) {
+      out += `#sub[${escapeTypstText(match[2])}]`;
+    } else if (match[3] !== undefined) {
+      out += `#super[${escapeTypstText(match[3])}]`;
+    }
+    lastIndex = matchIndex + match[0].length;
+  }
+  if (lastIndex < raw.length) {
+    out += escapeTypstText(raw.slice(lastIndex));
+  }
+  return out;
+};
+
 /**
  * Creates an inline content processor that translates MDAST inline nodes to Typst markup.
  *
@@ -61,7 +127,7 @@ export const createInlineProcessor = (
     // 2. Built-in inline nodes with narrowed types
     switch (node.type) {
       case "text":
-        return escapeTypstText((node as Text).value || "");
+        return renderExtendedInlineText((node as Text).value || "");
 
       case "inlineCode":
         return escapeTypstCode((node as InlineCode).value || "");
@@ -217,7 +283,12 @@ export const createBlockProcessor = (
 
       case "paragraph": {
         const content = processInlineChildren(node).trim();
-        return content ? `${content}\n\n` : "";
+        if (!content) return "";
+        const defMatch = content.match(/^([^\n]+)\n:\s+([\s\S]+)$/);
+        if (defMatch) {
+          return `*${defMatch[1].trim()}*\n#pad(left: 16pt)[${defMatch[2].trim()}]\n\n`;
+        }
+        return `${content}\n\n`;
       }
 
       case "code": {
@@ -226,6 +297,38 @@ export const createBlockProcessor = (
       }
 
       case "blockquote": {
+        const firstChild = node.children[0];
+        if (
+          firstChild?.type === "paragraph" &&
+          firstChild.children[0]?.type === "text"
+        ) {
+          const firstText = firstChild.children[0].value || "";
+          const alertMatch = firstText.match(
+            /^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:\r?\n|\s+|$)/i,
+          );
+          if (alertMatch) {
+            const typeKey = alertMatch[1].toUpperCase();
+            const cfg = CALLOUT_STYLES[typeKey];
+            if (cfg) {
+              const strippedFirstText = firstText.slice(alertMatch[0].length);
+              const clonedFirstPara: RootContent = {
+                ...firstChild,
+                children: [
+                  ...(strippedFirstText
+                    ? [{ ...firstChild.children[0], value: strippedFirstText }]
+                    : []),
+                  ...firstChild.children.slice(1),
+                ],
+              };
+              const clonedBlockquote = {
+                ...node,
+                children: [clonedFirstPara, ...node.children.slice(1)],
+              };
+              const inner = processBlockChildren(clonedBlockquote).trim();
+              return `#block(stroke: (left: 3pt + rgb("${cfg.border}")), inset: (left: 12pt, right: 10pt, y: 8pt), fill: rgb("${cfg.fill}"), width: 100%, radius: (right: 3pt))[\n*#text(fill: rgb("${cfg.titleColor}"))[${cfg.title}]*\n\n${inner}\n]\n\n`;
+            }
+          }
+        }
         const inner = processBlockChildren(node).trim();
         return `#block(stroke: (left: 2.5pt + rgb("#2563eb")), inset: (left: 12pt, y: 6pt), fill: rgb("#f8fafc"))[\n${inner}\n]\n\n`;
       }

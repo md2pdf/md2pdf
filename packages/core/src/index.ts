@@ -4,6 +4,7 @@ export {
   compileTypstToPdf,
   type ICompileTypstOptions,
   OFFICIAL_TYPST_WASM_CDN,
+  warmUpTypstCompiler,
 } from "./compiler";
 export {
   DEFAULT_PAGE_PROPS,
@@ -25,4 +26,5 @@ export {
 } from "./section";
 // Type Contracts
 export * from "./types";
+export { renderExtendedInlineText } from "./visitor";
 export { warnOnce } from "./warn";

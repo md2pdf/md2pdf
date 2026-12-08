@@ -239,6 +239,7 @@ describe("@m2p/math-wasm", () => {
         font: {
           family: fontData.length > 0 ? "Arial" : undefined,
           data: fontData.length > 0 ? fontData : undefined,
+          assets: fontData.length > 0 ? false : ["text"],
         },
       },
       { plugins: [mathWasmPlugin(), ...mathFontPlugin] },

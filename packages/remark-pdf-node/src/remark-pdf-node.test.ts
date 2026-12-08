@@ -115,7 +115,10 @@ Second section content with <span>inline HTML</span> and :sparkles: emoji.
         remarkPdf,
         "buffer",
         {
-          font: fontData.length > 0 ? { data: fontData } : undefined,
+          font: {
+            ...(fontData.length > 0 ? { data: fontData } : {}),
+            assets: hasCambria ? false : ["text"],
+          },
         },
         {},
         {

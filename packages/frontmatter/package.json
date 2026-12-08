@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Front-matter plugin for md2pdf to map Markdown YAML/TOML metadata and layout options onto PDF and Typst page properties.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -41,15 +41,23 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2p/core": "workspace:*"
+  },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
     "tsup": "latest",
     "typescript": "latest"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/frontmatter",
+      "@mdast2pdf/frontmatter"
+    ],
+    "icon": "FileText",
+    "description": "Front-matter Metadata Plugin"
   },
   "funding": [
     {
@@ -63,6 +71,17 @@
   ],
   "keywords": [
     "@m2p/frontmatter",
+    "frontmatter",
+    "yaml",
+    "toml",
+    "metadata",
+    "pdf",
+    "typst",
+    "markdown-to-pdf",
+    "mdast-to-pdf",
+    "md2pdf",
+    "mdast2pdf",
+    "m2p",
     "turboforge"
   ]
 }

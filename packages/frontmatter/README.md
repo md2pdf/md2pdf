@@ -19,35 +19,109 @@
   <img alt="license" src="https://img.shields.io/npm/l/@m2p/frontmatter" />
 </p>
 
-> @m2p/frontmatter: 
+> Zero-dependency front-matter plugin for `md2pdf` (`@m2p/core`) to map Markdown YAML and TOML metadata onto PDF document properties, Typst page layout settings, cover pages, and metadata info-boxes.
 
 ---
 
-## ✨ Why @m2p/frontmatter?
+## ✨ Features
 
-- 
-- 
+- **Zero External Dependencies:** Built-in quote-aware parser for YAML (`:`) and basic TOML (`=`).
+- **PDF Metadata Mapping:** Automatically maps `title`, `author` (or `creator`), `description`, `subject`, `keywords` (or `tags`), and `date` onto `IPdfProps` (`#set document(...)`).
+- **Page Layout Mapping:** Maps `paper`, `width`, `height`, `orientation`, `margin`, `columns`, `fill`, and `numbering` directly onto `ISectionProps` (`#set page(...)`).
+- **Typst Cover Page:** Optionally generates a centered `#align(center + horizon)[...]` cover page followed by `#pagebreak()` (`coverPage: true`).
+- **Metadata Info-Box:** Optionally renders a styled Typst `#block(...)` callout or `#table(...)` metadata summary (`infoBox: true`).
+- **Safe Suppression:** Intercepts `yaml` and `toml` MDAST nodes in `preprocess` and `block` so raw front-matter is never emitted as body text.
+- **Pluggable Parsers & Transforms:** Inject `yaml` or `smol-toml` via `parser`, or customize property mapping via `transform`.
 
 ---
 
 ## 📦 Installation
 
 ```bash
-$ pnpm add @m2p/frontmatter
+pnpm add @m2p/frontmatter
 ```
 
 **_or_**
 
 ```bash
-$ npm install @m2p/frontmatter
+npm install @m2p/frontmatter
 ```
 
 **_or_**
 
 ```bash
-$ yarn add @m2p/frontmatter
+yarn add @m2p/frontmatter
 ```
 
+---
+
+## 🚀 Usage
+
+### Basic Example
+
+```typescript
+import { toPdf } from "@m2p/core";
+import { frontmatterPlugin } from "@m2p/frontmatter";
+
+const pdfBytes = await toPdf(
+  mdast,
+  {},
+  {
+    plugins: [frontmatterPlugin()],
+  },
+);
+```
+
+### Cover Page & Info-Box
+
+```typescript
+import { toTypst } from "@m2p/core";
+import { frontmatterPlugin } from "@m2p/frontmatter";
+
+const typst = await toTypst(
+  mdast,
+  {},
+  {
+    plugins: [
+      frontmatterPlugin({
+        coverPage: {
+          organization: "Acme Engineering",
+          removeMatchingHeading: true,
+        },
+        infoBox: {
+          format: "block", // or "table"
+          position: "after-title", // or "top"
+          header: "Document Overview",
+          fields: ["author", "date", "version", "status", "tags"],
+        },
+      }),
+    ],
+  },
+);
+```
+
+### Custom Parser (`smol-toml` or `yaml`)
+
+```typescript
+import { parse as parseToml } from "smol-toml";
+import { frontmatterPlugin, parseFrontmatter } from "@m2p/frontmatter";
+
+const plugin = frontmatterPlugin({
+  parser: (raw, type) =>
+    type === "toml" ? parseToml(raw) : parseFrontmatter(raw, type),
+});
+```
+
+---
+
+## 📖 API Reference
+
+- `frontmatterPlugin(options?: FrontmatterPluginOptions): IPlugin` — Creates the `@m2p/core` plugin.
+- `parseFrontmatter(raw: string, type?: FrontmatterType): FrontmatterData` — Zero-dependency parser for basic YAML and TOML front-matter.
+- `extractFrontmatterNode(root)` — Extracts the first `yaml` or `toml` MDAST node from a `Root` or `RootContent[]`.
+- **Types:** `FrontmatterData`, `FrontmatterType`, `FrontmatterParser`, `FrontmatterPluginOptions`, `CoverPageOptions`, `InfoBoxOptions`.
+
+---
 
 ## License
 

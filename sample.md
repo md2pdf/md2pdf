@@ -3,14 +3,14 @@
 title: "Markdown to PDF Syntax Showcase"
 description: "A comprehensive reference document demonstrating all Markdown, Math, Mermaid diagrams, images, and extended MDAST syntax compiled to publication-grade PDF via md2pdf and Typst WebAssembly."
 author: "Mayank Kumar Chaudhari"
-date: "2026-11-09"
+date: "2026-12-08"
 categories: [Markdown, PDF, Typst, Syntax, Reference]
 tags: [md2pdf, mdast, typst, wasm, unified, remark]
 ---
 
-# Markdown to PDF Syntax Showcase
+# Markdown Syntax Showcase
 
-A comprehensive living document showcasing standard Markdown, GitHub Flavored Markdown (GFM), math, vector diagrams, tables, and media extensions compiled directly into publication-grade PDF via Typst WebAssembly without Headless Chrome.
+A comprehensive living document showcasing standard Markdown, GitHub Flavored Markdown (GFM), math, diagrams, tables, and HTML extensions converted into DOCX.
 
 ## Table of Contents
 
@@ -96,9 +96,9 @@ You can emphasize text using **bold**, _italic_, **_bold and italic_**, ~~strike
 
 ### Blockquotes
 
-> "The Markdown to PDF engine preserves formatting, layout hierarchy, and typographic fidelity across multiple document sections using native Typst WebAssembly."
+> "The Markdown to DOCX engine preserves formatting, layout hierarchy, and typographic fidelity across multiple document sections."
 >
-> — _md2pdf Design Philosophy_
+> — _md2docx Design Philosophy_
 
 Nested blockquote:
 
@@ -169,11 +169,11 @@ Three or more hyphens, asterisks, or underscores:
      - Pure ESM & CJS dual exports
   2. Performance Optimization
      - Fast AST traversal
-     - In-memory shadow file caching
+     - Caching for repeated transforms
 - Q2 Goals:
   1. Extended Plugin Ecosystem
-     - Native Math rendering
-     - Vector SVG to Typst direct embedding
+     - Native MathML rendering
+     - Vector SVG to EMF/WMF embedding
 
 ---
 
@@ -182,20 +182,16 @@ Three or more hyphens, asterisks, or underscores:
 ### JavaScript / TypeScript
 
 ```typescript
-import { toPdf } from "@m2p/core";
-import { imagePlugin } from "@m2p/image";
-import { mermaidPlugin } from "@m2p/mermaid";
+import { toDocx } from "@m2d/core";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 
-export async function convertMarkdown(md: string): Promise<Uint8Array> {
+export async function convertMarkdown(md: string): Promise<Blob> {
   const tree = unified().use(remarkParse).parse(md);
-  return (await toPdf(
-    tree,
-    { title: "Executive Report", author: "md2pdf Engine" },
-    { plugins: [mermaidPlugin(), imagePlugin()] },
-    "uint8array",
-  )) as Uint8Array;
+  return await toDocx(tree, {
+    title: "Executive Report",
+    creator: "md2docx Engine",
+  });
 }
 ```
 
@@ -215,10 +211,10 @@ def transform_ast(node):
 
 ```json
 {
-  "name": "@m2p/core",
-  "version": "0.0.0",
+  "name": "@m2d/core",
+  "version": "1.7.1",
   "license": "MIT",
-  "engine": "typst-wasm"
+  "engine": "docx"
 }
 ```
 
@@ -228,27 +224,28 @@ def transform_ast(node):
 
 ### Standard GFM Table
 
-| Package        | Purpose                          | Category | Status |
-| :------------- | :------------------------------- | :------: | -----: |
-| `@m2p/core`    | Core MDAST to Typst & PDF engine |  Engine  | Stable |
-| `@m2p/image`   | Remote & base64 image resolver   |  Plugin  | Stable |
-| `@m2p/mermaid` | Vector SVG diagram compiler      |  Plugin  | Stable |
-| `@app/web`     | Interactive WebAssembly demo app |   App    | Active |
+| Package      | Purpose                        | Category | Status |
+| :----------- | :----------------------------- | :------: | -----: |
+| `@m2d/core`  | Core MDAST to DOCX engine      |  Engine  | Stable |
+| `@m2d/mdast` | Extended AST type declarations |  Types   | Stable |
+| `@m2d/html`  | Raw HTML to MDAST nodes        |  Plugin  | Active |
+| `@m2d/image` | Image download & embedding     |  Plugin  | Active |
+| `@m2d/table` | Advanced table formatting      |  Plugin  | Active |
 
 ### Column Alignments
 
 | Left Aligned | Centered Content | Right Aligned |
 | :----------- | :--------------: | ------------: |
-| Item Alpha   |        42        |        $19.99 |
-| Item Beta    |       128        |       $149.50 |
-| Item Gamma   |       1024       |     $1,200.00 |
+| Item Alpha   |        42        |       \$19.99 |
+| Item Beta    |       128        |      \$149.50 |
+| Item Gamma   |       1024       |    \$1,200.00 |
 
 ### Multi-line and Formatted Cells
 
 | Metric        | Details                                                                                  | Target     |
 | :------------ | :--------------------------------------------------------------------------------------- | :--------- |
-| Test Coverage | Unit test coverage for AST conversions.<br>- Core Engine: >90%<br>- Plugin modules: >85% | **90%**    |
-| Cold Start    | Pure WebAssembly execution with zero headless browser startup.<br><em>~15ms-45ms</em>    | **< 50ms** |
+| Test Coverage | Unit test coverage for AST conversions.<br>- Core Engine: >95%<br>- Plugin modules: >90% | **95%**    |
+| Bundle Size   | Pure tree-shakeable dual ESM/CJS build.<br><em>Optimized with esbuild/tsup</em>          | **< 10KB** |
 
 ### Nested HTML Tables
 
@@ -282,24 +279,26 @@ def transform_ast(node):
 
 ### Hyperlinks
 
-- [md2pdf GitHub Repository](https://github.com/md2pdf/md2pdf)
-- [Official Documentation](https://md2pdf.dev)
-- Autolink: <https://github.com/md2pdf/md2pdf>
+- [md2docx GitHub Repository](https://github.com/md2docx/md2docx)
+- [Official Documentation](https://md2docx.com)
+- Autolink: <https://github.com/md2docx/md2docx>
 - Email Link: <mailto:contact@mayankchaudhari.com>
 
 ### Reference Links
 
-Here is a [reference link to Typst][typst-site] and a [reference link to remark][remark-js].
+Here is a [reference link to docx][docx-library] and a [reference link to remark][remark-js].
 
-[typst-site]: https://typst.app
+[docx-library]: https://docx.js.org
 [remark-js]: https://remark.js.org
 
 ### Images
 
 SVG Vector Image:
+
 ![Markdown Logo](https://upload.wikimedia.org/wikipedia/commons/4/48/Markdown-mark.svg)
 
 PNG Bitmap Image:
+
 ![GitHub Logo](https://github.githubassets.com/images/modules/logos_page/GitHub-Mark.png)
 
 Base64 Data URL Image:
@@ -320,12 +319,16 @@ Failing Image (Default `errorMode: "warn"` fallback):
 
 - [x] Initial monorepo scaffolding
 - [x] Canonical aliases and package metadata definition
-- [x] Core AST compiler engine (`@m2p/core`)
-- [x] Image resolver plugin (`@m2p/image`)
-- [x] Vector Mermaid diagram plugin (`@m2p/mermaid`)
-- [x] High-performance WebAssembly compiler
-- [ ] Extended MathML and equation styling
-- [x] End-to-end interactive playground in `apps/web`
+- [x] Foundation AST types (`@m2d/mdast`)
+- [x] Core engine implementation (`@m2d/core`)
+- [ ] Plugin conversions:
+  - [ ] `@m2d/html`
+  - [ ] `@m2d/list`
+  - [ ] `@m2d/table`
+  - [ ] `@m2d/image`
+  - [ ] `@m2d/math`
+  - [ ] `@m2d/mermaid`
+- [ ] End-to-end interactive demo in `apps/web`
 
 ---
 
@@ -335,9 +338,9 @@ Here is a statement requiring citation[^1], and another detail requiring clarifi
 
 Long footnote example with multiple paragraphs[^3].
 
-[^1]: Footnote 1: The conversion is powered by Typst WebAssembly compiler and @m2p/core.
+[^1]: Footnote 1: The conversion is powered by OpenXML and the docx library.
 [^2]: Footnote 2: Performance remains under 100ms for standard 20-page documents.
-[^3]: Footnote 3: Footnotes preserve layout hierarchy across document pages.
+[^3]: Footnote 3: Footnotes can contain multiple paragraphs.
 
     Subsequent paragraph inside the footnote definition demonstrating indented content blocks.
 
@@ -388,6 +391,20 @@ f(x) &= (x + 3)^2 \\
 \end{aligned}
 $$
 
+$$
+\begin{bmatrix}
+a & b \\
+c & d
+\end{bmatrix}
+$$
+
+$$
+f(x) = \begin{cases}
+x^2 & x \ge 0 \\
+-x & x < 0
+\end{cases}
+$$
+
 ---
 
 ## 10. Diagrams (Mermaid)
@@ -398,10 +415,10 @@ $$
 graph TD
     A["Markdown Source"] --> B["Unified / Remark Parser"]
     B["Unified / Remark Parser"] --> C["Extended MDAST Tree"]
-    C["Extended MDAST Tree"] --> D["Plugin Pipeline (@m2p/image, @m2p/mermaid)"]
-    D["Plugin Pipeline (@m2p/image, @m2p/mermaid)"] --> E["@m2p/core Typst Compiler"]
-    E["@m2p/core Typst Compiler"] --> F["Typst WASM Compiler"]
-    F["Typst WASM Compiler"] --> G["Publication-Grade Vector PDF"]
+    C["Extended MDAST Tree"] --> D["Plugin Pipeline"]
+    D["Plugin Pipeline"] --> E["@m2d/core Converter"]
+    E["@m2d/core Converter"] --> F["docx Document"]
+    F["docx Document"] --> G["Packer: Blob / Buffer / Stream"]
 ```
 
 ### Sequence Diagrams
@@ -409,13 +426,12 @@ graph TD
 ```mermaid
 sequenceDiagram
     autonumber
-    Client->>Server API: POST /api/convert with Markdown
-    Server API->>Unified Engine: Parse AST (remark-parse)
-    Unified Engine->>Mermaid Plugin: Preprocess diagrams to vector SVGs
-    Unified Engine->>Image Plugin: Resolve image shadow files
-    Server API->>Typst Engine: toPdf(mdast, pdfProps, sectionProps)
-    Typst Engine-->>Server API: Uint8Array Buffer (PDF bytes)
-    Server API-->>Client: 200 OK (application/pdf)
+    Client->>Server API: POST /api/docx with Markdown
+    Server API->>Unified Engine: Parse AST
+    Unified Engine->>Core Converter: toDocx(mdast, props)
+    Core Converter->>DOCX Packer: Pack OpenXML Document
+    DOCX Packer-->>Server API: Uint8Array Buffer
+    Server API-->>Client: 200 OK (application/vnd.openxmlformats...)
 ```
 
 ### Class Diagrams
@@ -423,17 +439,13 @@ sequenceDiagram
 ```mermaid
 classDiagram
     class DocumentConverter {
-      +toPdf(ast, pdfProps, sectionProps)
-      +toTypst(ast, pdfProps, sectionProps)
+      +toDocx(ast, docxProps, sectionProps)
       -processFootnotes()
       -applyPlugins()
     }
     class IPlugin {
-      +root(pdfProps)
-      +preprocess(astInputs, context)
-      +block(node, context)
-      +inline(node, context)
-      +postprocess(typstSource, context)
+      +root(docxProps)
+      +postprocess(sections)
     }
     DocumentConverter o-- IPlugin : executes
 ```
@@ -445,10 +457,8 @@ stateDiagram-v2
     [*] --> Idle
     Idle --> Parsing : Input received
     Parsing --> Transforming : AST generated
-    Transforming --> Preprocessing : Plugins execute (images/diagrams)
-    Preprocessing --> TypstGeneration : Typst markup assembled
-    TypstGeneration --> WASMCompilation : Typst engine compiles
-    WASMCompilation --> Ready : PDF bytes emitted
+    Transforming --> Packing : Sections resolved
+    Packing --> Ready : Buffer compiled
     Ready --> [*]
 ```
 
@@ -456,69 +466,104 @@ stateDiagram-v2
 
 ```mermaid
 gantt
-    title md2pdf Engineering Timeline
+    title Monorepo Migration Timeline
     dateFormat YYYY-MM-DD
     section Core Packages
-    Scaffold & Config         :done, 2026-11-01, 2d
-    @m2p/core Engine          :done, 2026-11-03, 3d
-    @m2p/image Plugin         :done, 2026-11-06, 2d
-    @m2p/mermaid Plugin       :done, 2026-11-08, 2d
+    Scaffold & Config         :done, 2026-10-08, 2d
+    @m2d/mdast Types          :active, 2026-10-11, 2d
+    @m2d/core Engine          :active, 2026-10-12, 2d
     section Demo Application
-    Interactive Playground    :active, 2026-11-09, 2d
-    Release & Packaging       :2026-11-11, 2d
+    Next.js Showcase          :2026-10-14, 2d
+    section Plugin Migration
+    Plugins 1-6 Migration     :2026-10-16, 5d
+```
+
+```mermaid
+gantt
+    title Q4 Enterprise Platform Release Roadmap
+    dateFormat YYYY-MM-DD
+    section Architecture & RFCs
+    System Design & RFCs      :done, rfc, 2026-10-01, 5d
+    AST Schema Stabilization  :done, ast, after rfc, 4d
+    Security & Compliance     :done, sec, after rfc, 6d
+    section Core Runtime
+    Parser & Section Engine   :active, eng, after ast, 7d
+    Worker SVG Rasterizer     :active, wrk, after ast, 6d
+    Resvg WASM Integration    :wasm, after wrk, 5d
+    IndexedDB L2 Cache        :cache, after eng, 4d
+    section Plugin Ecosystem
+    Mermaid & Math Plugins    :plg1, after eng, 6d
+    Tables & AutoLayout       :plg2, after plg1, 5d
+    CLI & Node Pipelines      :cli, after plg1, 6d
+    section QA & Rollout
+    Benchmark Suite           :qa1, after plg2, 4d
+    Cross-Platform PDF Audit  :qa2, after cli, 4d
+    Production Release        :milestone, rel, after qa2, 1d
+```
+
+```mermaid
+gantt
+    dateFormat YYYY-MM-DD
+    section Section
+        A task          :a1, 2014-01-01, 30d
+        Another task    :after a1, 20d
+    section Another
+        Task in Another :2014-01-12, 12d
+        another task    :24d
 ```
 
 ### Pie Charts
 
 ```mermaid
-pie title Markdown to PDF Compilation Breakdown
-    "Typst WASM Layout Engine" : 35
-    "Vector Mermaid Diagrams" : 25
-    "Tables & Semantic Typography" : 20
-    "LaTeX Equations" : 12
-    "Embedded Images & Badges" : 8
+pie title Markdown to DOCX Feature Breakdown
+    "Headings & Formatting" : 30
+    "Tables & Lists" : 25
+    "Mermaid Diagrams" : 20
+    "LaTeX Equations" : 15
+    "Footnotes & Images" : 10
 ```
 
 ### Git Graphs
 
 ```mermaid
 gitGraph
-    commit id: "Initial Monorepo Scaffolding"
-    branch feature/image
-    checkout feature/image
-    commit id: "Add @m2p/image plugin"
+    commit id: "Initial Commit"
+    branch feature/mdast
+    checkout feature/mdast
+    commit id: "Add AST Types"
     checkout main
-    merge feature/image
-    branch feature/mermaid
-    checkout feature/mermaid
-    commit id: "Add @m2p/mermaid plugin"
+    merge feature/mdast
+    branch feature/core
+    checkout feature/core
+    commit id: "Add Core Engine"
     checkout main
-    merge feature/mermaid
-    commit id: "Interactive Showcase Demo"
+    merge feature/core
 ```
 
 ### Mindmaps
 
 ```mermaid
 mindmap
-  root((md2pdf Ecosystem))
+  root((md2docx Monorepo))
     Core Engine
-      @m2p/core
-      Typst WASM
+      @m2d/core
+      @m2d/mdast
     Plugins
-      @m2p/image
-      @m2p/mermaid
-      Future MathML
+      HTML & Rich Text
+      Images & Media
+      Lists & Tables
+      Math & LaTeX
+      Mermaid Diagrams
     Apps
-      Web Showcase Demo
-      Documentation Hub
+      Web Showcase
+      Documentation
 ```
 
 ### Quadrant Charts
 
 ```mermaid
 quadrantChart
-    title Engine Architecture Priorities
+    title Technical Architecture Priorities
     x-axis Low Complexity --> High Complexity
     y-axis Low Value --> High Value
     quadrant-1 High Priority / Strategic
@@ -526,8 +571,7 @@ quadrantChart
     quadrant-3 Revisit Later
     quadrant-4 Architectural Review
     Core AST Types: [0.25, 0.90]
-    Core Typst Conversion: [0.45, 0.95]
-    Vector Mermaid Plugin: [0.55, 0.92]
+    Core DOCX Conversion: [0.45, 0.95]
     Web Showcase Demo: [0.35, 0.85]
     Custom HTML Embeds: [0.80, 0.60]
 ```
@@ -538,14 +582,14 @@ Flowchart demonstrating auto-repair of unquoted special characters (`:`, `/`, pa
 
 ```mermaid
 graph TD
-    Start[Init: /api/v1/convert] --> Decision{Status: (200 OK)?}
-    Decision -->|Success: redirect| Dashboard[Document Preview]
+    Start[Init: /api/v1/auth] --> Decision{Status: (200 OK)?}
+    Decision -->|Success: redirect| Dashboard[User Dashboard]
     Decision -->|Error: 401| Login[Login Page]
 ```
 
 ### Failing Diagram Fallback
 
-Diagram with unrecoverable invalid syntax demonstrating the default `fallbackMode: "code"` fallback (renders original diagram source in monospace code block):
+Diagram with unrecoverable invalid syntax demonstrating the default `mermaidFallback: "code"` fallback (renders original diagram source in monospace):
 
 ```mermaid
 graph TD
@@ -561,10 +605,10 @@ Term 1
 : Definition 1 explaining the concept in detail.
 
 Unified / Remark
-: Ecosystem for parsing, transforming, and compiling structured Markdown abstract syntax trees.
+: Ecosystem for parsing, transforming, and compiling structured syntax trees.
 
-Typst
-: Next-generation, lightning-fast markup-based typesetting system compiled via WebAssembly into PDFs.
+DOCX
+: XML-based Open Packaging Convention file format used by Microsoft Word.
 
 ---
 
@@ -574,10 +618,10 @@ Typst
 > This is an informative callout highlighting important context or reference links.
 
 > [!TIP]
-> Use targeted plugins rather than loading unnecessary dependencies to maintain minimal bundle sizes and fast compile times.
+> Use targeted plugins rather than loading unnecessary dependencies to maintain minimal bundle sizes.
 
 > [!IMPORTANT]
-> The `toPdf` function returns a Promise and accepts output format targets: `"uint8array"` or `"blob"`.
+> The `toDocx` function returns a Promise and accepts output format targets: `"blob"`, `"buffer"`, or `"arraybuffer"`.
 
 > [!WARNING]
 > Ensure remote images use accessible and secure HTTPS URLs when embedding in documents.
@@ -602,9 +646,121 @@ You can use raw HTML tags such as:
 <details>
   <summary><strong>Click to expand advanced technical details</strong></summary>
 
-  <p>The core converter iterates through the Markdown AST, converts phrasing elements to Typst text constructs, processes block content into paragraphs and headers, and compiles the document into native PDF bytes via WebAssembly.</p>
+  <p>The core converter iterates through the Markdown AST, converts phrasing elements to docx <code>TextRun</code> instances, groups block content into <code>Paragraph</code> instances, and organizes sections into a <code>Document</code>.</p>
 </details>
+
+### Combining Markdown and HTML
+
+> This is a **blockquote** with an embedded **HTML table**:
+>
+> <table border="1">
+>   <tr>
+>     <th>Feature</th>
+>     <th>Supported</th>
+>     <th>Engine</th>
+>   </tr>
+>   <tr>
+>     <td>Markdown AST</td>
+>     <td>✅ Yes</td>
+>     <td>Pure Unified / MDAST</td>
+>   </tr>
+>   <tr>
+>     <td>HTML & CSS</td>
+>     <td>✅ Yes</td>
+>     <td><code>@m2d/html</code> / <code>@m2d/html-node</code></td>
+>   </tr>
+> </table>
+
+### Custom Styling via `<style>` Blocks
+
+<style>
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  th, td {
+    border: 1px solid red;
+    padding: 8px;
+    text-align: left;
+  }
+  th {
+    background-color: #f2f2f2;
+  }
+</style>
+
+The `<style>` block above is automatically parsed by `@m2d/html` and `@m2d/html-node`, customizing table borders, cell padding, and header shading (`#f2f2f2`) across the document.
 
 ---
 
-<p align="center"><em>Markdown to PDF Syntax Showcase — Prepared for md2pdf Monorepo</em></p>
+## 14. Custom Directives (MDX)
+
+Embedding custom components:
+
+```mdx
+<MyComponent title="Hello World" />
+```
+
+---
+
+## 15. Multi-Section & Layout Edge Cases (`@m2d/remark-section`)
+
+```section
+orientation: landscape
+type: nextPage
+header: "**Landscape Appendix** — Wide Data Matrix"
+footer: "Page Layout Demo"
+```
+
+### Landscape Wide Table (`~~~section` YAML)
+
+| Service          | Region     | P50 (ms) | P95 (ms) | P99 (ms) | Throughput (ops/s) | Error Rate | Status  |
+| :--------------- | :--------- | :------: | :------: | :------: | :----------------: | :--------: | :------ |
+| AST Parser       | us-east-1  |   1.1    |   2.4    |   4.8    |       18,400       |   0.00%    | Healthy |
+| DOCX Compiler    | eu-west-1  |   3.4    |   7.2    |   12.1   |       9,250        |   0.01%    | Healthy |
+| Template Patcher | ap-south-1 |   4.9    |   9.8    |   16.5   |       6,100        |   0.00%    | Healthy |
+
+```layout
+orientation: portrait
+pageSize: LETTER
+useTitle: false
+header: false
+footer: false
+```
+
+# Consecutive Section Without Loose Content (`~~~layout`, `useTitle: false`, `header/footer: false`)
+
+This section immediately follows the landscape section (verifying no double section break / blank page), switches to US Letter portrait, maps `#` to `Heading 1` (`useTitle: false`), and explicitly suppresses inherited headers and footers.
+
+```section
+{
+  "orientation": "portrait",
+  "margin": { "top": 720, "right": 720, "bottom": 720, "left": 720 },
+  "type": "nextPage"
+}
+```
+
+### JSON Fence With Narrow Margins (`0.5 in` = `720` twips)
+
+This section uses JSON syntax for nested `margin` attributes.
+
+```section
+type: continuous
+```
+
+### Continuous Section Break
+
+This content continues on the same page (`type: continuous`) before returning to trailing default layout.
+
+### Wide Telemetry Matrix (Auto-Layout Candidate)
+
+> Enable `autoLayout: { enabled: true, autoScaleFont: true, autoRotate: true, autoResize: true }` (via `docxProps.autoLayout` or `tablePlugin({ layout })`) to automatically scale font size, rotate to Landscape, or resize to A3 when a table exceeds the printable width.
+
+| Service          | Region       | Env  | P50 (ms) | P95 (ms) | P99 (ms) |  RPS   | Error % | CPU % | Mem (MB) | Queue | Retries |  SLA   | Owner      |
+| :--------------- | :----------- | :--: | :------: | :------: | :------: | :----: | :-----: | :---: | :------: | :---: | :-----: | :----: | :--------- |
+| `ast-parser`     | `us-east-1`  | prod |   1.1    |   2.4    |   4.8    | 18,400 |  0.00%  |  28%  |   256    |   0   |    0    | 99.99% | Core       |
+| `docx-compiler`  | `eu-west-1`  | prod |   3.4    |   7.2    |   12.1   | 9,250  |  0.01%  |  46%  |   512    |   4   |    1    | 99.95% | Platform   |
+| `template-patch` | `ap-south-1` | prod |   4.9    |   9.8    |   16.5   | 6,100  |  0.00%  |  39%  |   384    |   1   |    0    | 99.99% | Enterprise |
+
+---
+
+<p align="center"><em>Markdown Syntax Showcase — Prepared for md2docx Monorepo</em></p>

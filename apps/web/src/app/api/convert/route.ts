@@ -1,9 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { type Root, toPdf } from "@m2p/core";
-import { imagePlugin } from "@m2p/image";
+import { remarkPdf } from "@m2p/remark-pdf-node";
+import { remarkSection } from "@m2p/remark-section";
 import { type NextRequest, NextResponse } from "next/server";
+import remarkFrontmatter from "remark-frontmatter";
 import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 
@@ -57,38 +59,44 @@ export async function POST(req: NextRequest) {
     const orientation = body.orientation || "portrait";
     const columns = body.columns ? Number(body.columns) : 1;
 
-    // 1. Parse Markdown into MDAST
-    const processor = unified().use(remarkParse).use(remarkGfm);
-    const ast = processor.parse(markdown) as Root;
-
-    // 2. Load fonts
+    // 1. Load fonts
     const fontBuffers = getFontBuffers();
     const fontData = fontBuffers.length > 0 ? fontBuffers : undefined;
 
-    // 3. Compile to PDF bytes via @m2p/core
-    const pdfBytes = (await toPdf(
-      ast,
-      {
-        title,
-        author: "md2pdf Engine",
-        font: {
-          family: "Arial",
-          monoFamily: "Consolas",
-          data: fontData,
+    // 2. Compile Markdown to PDF bytes via @m2p/remark-pdf-node
+    const processor = unified()
+      .use(remarkParse)
+      .use(remarkGfm)
+      .use(remarkMath)
+      .use(remarkFrontmatter)
+      .use(remarkSection)
+      .use(
+        remarkPdf,
+        "uint8array",
+        {
+          title,
+          author: "md2pdf Engine",
+          font: {
+            family: "Arial",
+            monoFamily: "Consolas",
+            data: fontData,
+          },
         },
-      },
-      {
-        paper,
-        margin,
-        orientation,
-        columns,
-        footerTypst: "context align(center, counter(page).display())",
-        plugins: [
-          imagePlugin({ maxWidth: "100%", align: "center", errorMode: "warn" }),
-        ],
-      },
-      "uint8array",
-    )) as Uint8Array;
+        {
+          paper,
+          margin,
+          orientation,
+          columns,
+          footerTypst: "context align(center, counter(page).display())",
+        },
+        {
+          image: { maxWidth: "100%", align: "center", errorMode: "warn" },
+          mermaid: { align: "center", maxWidth: "100%", maxHeight: "80%" },
+        },
+      );
+
+    const file = await processor.process(markdown);
+    const pdfBytes = file.result as Uint8Array;
 
     return new Response(Buffer.from(pdfBytes), {
       status: 200,

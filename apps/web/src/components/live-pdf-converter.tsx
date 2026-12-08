@@ -1,8 +1,6 @@
 "use client";
 
-import { type Root, toPdf } from "@m2p/core";
-import { imagePlugin } from "@m2p/image";
-import { mermaidPlugin } from "@m2p/mermaid";
+import { md2pdf } from "@m2p/md2pdf";
 import {
   Check,
   Cloud,
@@ -17,9 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import remarkGfm from "remark-gfm";
-import remarkParse from "remark-parse";
-import { unified } from "unified";
+import { CachePill } from "./cache-pill";
 import {
   ARCHITECTURE_PRESET,
   DIAGRAMS_PRESET,
@@ -69,6 +65,7 @@ export function LivePdfConverter() {
     "portrait",
   );
   const [columns, setColumns] = useState<number>(1);
+  const [enableIdbCache, setEnableIdbCache] = useState<boolean>(true);
 
   const [loading, setLoading] = useState(false);
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
@@ -80,11 +77,28 @@ export function LivePdfConverter() {
 
   // Unified PDF compilation handler (Client-Side or Server-Side)
   const generatePdf = useCallback(
-    async (sourceMarkdown?: string, modeOverride?: "client" | "server") => {
+    async (
+      sourceMarkdown?: string,
+      modeOverride?: "client" | "server",
+      layoutOverrides?: {
+        paper?: string;
+        margin?: string;
+        orientation?: "portrait" | "landscape";
+        columns?: number;
+        enableIdbCache?: boolean;
+      },
+    ) => {
       const contentToCompile = sourceMarkdown ?? markdown;
       if (!contentToCompile?.trim()) return;
 
       const currentMode = modeOverride ?? executionMode;
+      const activePaper = layoutOverrides?.paper ?? paper;
+      const activeMargin = layoutOverrides?.margin ?? margin;
+      const activeOrientation = layoutOverrides?.orientation ?? orientation;
+      const activeColumns = layoutOverrides?.columns ?? columns;
+      const activeIdbCache = layoutOverrides?.enableIdbCache ?? enableIdbCache;
+      const cacheMode = activeIdbCache ? "both" : "memory";
+
       setLoading(true);
       setError(null);
       const startTime = performance.now();
@@ -92,13 +106,10 @@ export function LivePdfConverter() {
       try {
         if (currentMode === "client") {
           // --- 1. CLIENT-SIDE COMPILATION (Browser DOM + WASM) ---
-          // Mermaid runs with full browser DOM access to produce vector SVGs
-          const processor = unified().use(remarkParse).use(remarkGfm);
-          const ast = processor.parse(contentToCompile) as Root;
           const fontData = await loadBrowserFonts();
 
-          const pdfBytes = (await toPdf(
-            ast,
+          const pdfBytes = (await md2pdf(
+            contentToCompile,
             {
               title: "md2pdf Document Showcase",
               author: "md2pdf Engine",
@@ -106,24 +117,31 @@ export function LivePdfConverter() {
                 family: "Arial",
                 monoFamily: "Consolas",
                 data: fontData,
+                assets: ["text", "emoji"],
               },
             },
             {
-              paper,
-              margin,
-              orientation,
-              columns,
+              paper: activePaper,
+              margin: activeMargin,
+              orientation: activeOrientation,
+              columns: activeColumns,
               footerTypst: "context align(center, counter(page).display())",
-              plugins: [
-                mermaidPlugin({ align: "center", maxWidth: "100%" }),
-                imagePlugin({
-                  maxWidth: "100%",
-                  align: "center",
-                  errorMode: "warn",
-                }),
-              ],
             },
             "uint8array",
+            {
+              mermaid: {
+                align: "center",
+                maxWidth: "100%",
+                maxHeight: "80%",
+                cacheConfig: { cacheMode },
+              },
+              image: {
+                maxWidth: "100%",
+                align: "center",
+                errorMode: "warn",
+                cacheConfig: { cacheMode },
+              },
+            },
           )) as Uint8Array;
 
           const blob = new Blob([new Uint8Array(pdfBytes)], {
@@ -143,10 +161,10 @@ export function LivePdfConverter() {
             body: JSON.stringify({
               markdown: contentToCompile,
               title: "md2pdf Server Document",
-              paper,
-              margin,
-              orientation,
-              columns,
+              paper: activePaper,
+              margin: activeMargin,
+              orientation: activeOrientation,
+              columns: activeColumns,
             }),
           });
 
@@ -174,7 +192,15 @@ export function LivePdfConverter() {
         setLoading(false);
       }
     },
-    [markdown, executionMode, paper, margin, orientation, columns],
+    [
+      markdown,
+      executionMode,
+      paper,
+      margin,
+      orientation,
+      columns,
+      enableIdbCache,
+    ],
   );
 
   // Fetch full sample.md on demand or initialization
@@ -277,7 +303,7 @@ export function LivePdfConverter() {
 
   return (
     <section className="py-12 bg-muted/20 border-y border-border">
-      <div className="container mx-auto px-4 max-w-7xl">
+      <div className="w-full px-4 sm:px-6 lg:px-8">
         {/* Header Banner */}
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between pb-6 mb-6 border-b border-border gap-4">
           <div>
@@ -380,8 +406,9 @@ export function LivePdfConverter() {
             <select
               value={paper}
               onChange={(e) => {
-                setPaper(e.target.value);
-                void generatePdf();
+                const nextPaper = e.target.value;
+                setPaper(nextPaper);
+                void generatePdf(undefined, undefined, { paper: nextPaper });
               }}
               className="text-xs bg-background border border-border rounded-lg px-2.5 py-1.5 text-foreground font-mono focus:outline-none"
             >
@@ -393,8 +420,9 @@ export function LivePdfConverter() {
             <select
               value={margin}
               onChange={(e) => {
-                setMargin(e.target.value);
-                void generatePdf();
+                const nextMargin = e.target.value;
+                setMargin(nextMargin);
+                void generatePdf(undefined, undefined, { margin: nextMargin });
               }}
               className="text-xs bg-background border border-border rounded-lg px-2.5 py-1.5 text-foreground font-mono focus:outline-none"
             >
@@ -407,8 +435,13 @@ export function LivePdfConverter() {
             <select
               value={orientation}
               onChange={(e) => {
-                setOrientation(e.target.value as "portrait" | "landscape");
-                void generatePdf();
+                const nextOrientation = e.target.value as
+                  | "portrait"
+                  | "landscape";
+                setOrientation(nextOrientation);
+                void generatePdf(undefined, undefined, {
+                  orientation: nextOrientation,
+                });
               }}
               className="text-xs bg-background border border-border rounded-lg px-2.5 py-1.5 text-foreground font-mono focus:outline-none"
             >
@@ -419,14 +452,29 @@ export function LivePdfConverter() {
             <select
               value={columns}
               onChange={(e) => {
-                setColumns(Number(e.target.value));
-                void generatePdf();
+                const nextColumns = Number(e.target.value);
+                setColumns(nextColumns);
+                void generatePdf(undefined, undefined, {
+                  columns: nextColumns,
+                });
               }}
               className="text-xs bg-background border border-border rounded-lg px-2.5 py-1.5 text-foreground font-mono focus:outline-none"
             >
               <option value={1}>Layout: 1 Column</option>
               <option value={2}>Layout: 2 Columns</option>
             </select>
+
+            <CachePill
+              refreshTrigger={pdfUrl}
+              enableIdbCache={enableIdbCache}
+              onToggleIdbCache={(enabled) => {
+                setEnableIdbCache(enabled);
+                void generatePdf(undefined, undefined, {
+                  enableIdbCache: enabled,
+                });
+              }}
+              onCacheCleared={() => void generatePdf()}
+            />
 
             <button
               type="button"

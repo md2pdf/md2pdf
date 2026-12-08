@@ -14,28 +14,40 @@ const baseUrl = process.env.NEXT_PUBLIC_SITE_URL
     : `https://${process.env.NEXT_PUBLIC_SITE_URL}`
   : process.env.VERCEL_URL
     ? `https://${process.env.VERCEL_URL}`
-    : "https://turboforge.dev";
+    : "https://md2pdf.js.org";
 
 export const metadata: Metadata = {
   metadataBase: new URL(baseUrl),
   title: {
     template: `%s | ${name}`,
-    default: `${name} - Production-grade TypeScript Monorepo Template`,
+    default: `${name} — Markdown (MDAST) to PDF via Typst WebAssembly`,
   },
   description:
-    "Production-grade TypeScript monorepo template powered by Turborepo, Fumadocs, and Biome.",
-  keywords: ["monorepo", "typescript", "turborepo", "fumadocs", "biome"],
+    "Convert Markdown, LaTeX math, Mermaid diagrams, tables, and HTML into publication-grade PDFs in the browser or Node.js via Typst WebAssembly.",
+  keywords: [
+    "md2pdf",
+    "markdown",
+    "pdf",
+    "typst",
+    "wasm",
+    "mdast",
+    "remark",
+    "mermaid",
+    "katex",
+  ],
   openGraph: {
     type: "website",
     siteName: name,
     locale: "en_US",
-    title: `${name} - Production-grade TypeScript Monorepo Template`,
-    description: "Production-grade TypeScript monorepo template.",
+    title: `${name} — Markdown to PDF via Typst WebAssembly`,
+    description:
+      "Publication-grade Markdown to PDF compilation in browsers and Node.js via Typst WASM.",
   },
   twitter: {
     card: "summary_large_image",
-    title: `${name} - Production-grade TypeScript Monorepo Template`,
-    description: "Production-grade TypeScript monorepo template.",
+    title: `${name} — Markdown to PDF via Typst WebAssembly`,
+    description:
+      "Publication-grade Markdown to PDF compilation in browsers and Node.js via Typst WASM.",
   },
 };
 

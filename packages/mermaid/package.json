@@ -70,6 +70,12 @@
   ],
   "keywords": [
     "@m2p/mermaid",
-    "turboforge"
+    "md2pdf",
+    "mdast",
+    "markdown",
+    "pdf",
+    "typst",
+    "mermaid",
+    "diagrams"
   ]
 }

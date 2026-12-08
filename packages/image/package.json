@@ -69,6 +69,12 @@
   ],
   "keywords": [
     "@m2p/image",
-    "turboforge"
+    "md2pdf",
+    "mdast",
+    "markdown",
+    "pdf",
+    "typst",
+    "image",
+    "svg"
   ]
 }

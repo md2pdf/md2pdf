@@ -1,5 +1,6 @@
 {
   "name": "md2pdf",
+  "description": "Publication-grade Markdown (MDAST) to PDF compilation engine powered by Typst WebAssembly.",
   "private": true,
   "scripts": {
     "build": "turbo build --filter=!@app/web",

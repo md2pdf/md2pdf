@@ -2,168 +2,85 @@
 
 > **Early Alpha:** `md2pdf` is in active early-stage development — APIs and rendering behavior may change before v1.0.
 
-![Turboforge banner](./.github/assets/turboforge-banner.jpg)
+**Publication-grade Markdown (MDAST) to PDF compilation powered by Typst WebAssembly — running natively in browsers, Web Workers, Node.js, and edge runtimes.**
 
-Turboforge is a monorepo operating system for teams that want strong defaults without freezing their codebase in a starter template.
+```mermaid
+flowchart LR
+    MD["Markdown / MDX"] --> PARSE["Unified + Remark (MDAST)"]
+    PARSE --> PLUGINS["@m2p/* Plugins (Math, Mermaid, Tables, Images, HTML)"]
+    PLUGINS --> CORE["@m2p/core (Typst AST Visitor)"]
+    CORE --> WASM["Typst WASM Compiler"]
+    WASM --> PDF["Vector PDF (Blob / Uint8Array / Buffer)"]
+```
 
-Most monorepos start clean and get messy fast. Templates drift. Package conventions split. Release tooling forks. Docs become a side project. Turboforge keeps your repo aligned after day one, not just at scaffold time.
+## Key Capabilities
 
-## The Problem
+- **Browser + Node.js Parity:** Pure WebAssembly Typst compilation via `@myriaddreamin/typst.ts` with zero headless-browser (Puppeteer/Playwright) overhead.
+- **High-Performance WASM & Worker Pipeline:** `WebAssembly.Module` caching in browser `CacheStorage`, initialized `TypstCompiler` singleton reuse, `warmUpTypstCompiler()`, and Web Worker offloading.
+- **Rich Syntax & Extensions:** GFM tables with `autoLayout` (font scaling & automatic landscape rotation), LaTeX math (`@m2p/math` & `@m2p/math-wasm`), Mermaid diagrams (vector SVG & 2× browser Canvas PNG rasterization), GitHub admonitions (`[!NOTE]`–`[!CAUTION]`), definition lists, task lists, emojis, footnotes, `==highlight==`, `~sub~`, `^super^`, and embedded HTML/CSS.
+- **Configurable Typography & Multi-Section Layouts:** DOCX-symmetrical `typography` and per-level `headings` (`title`, `h1`–`h6`) styles plus `~~~section` / `~~~layout` page overrides via `@m2p/remark-section`.
 
-Turborepo solves task orchestration. It does not define how your repo should evolve.
+## Quick Start
 
-Templates solve day-zero setup. They do not help when the template improves next month and your repo has already diverged.
+### Browser / Client-Side (`@m2p/md2pdf`)
 
-Custom scripts solve immediate problems. They usually become one-off glue that only one person understands.
+```ts
+import { md2pdf } from "@m2p/md2pdf";
 
-That leaves most teams with the same failure mode:
+const blob = await md2pdf(markdown, {
+  title: "Architecture Spec",
+  headings: {
+    h1: { size: "22pt", fill: "#0f172a" },
+    h2: { size: "16pt", fill: "#1e293b" },
+  },
+});
+```
 
-- a good starting point
-- slow drift across packages
-- duplicated CLI logic
-- manual upgrade work
-- docs and tooling that stop feeling like one system
+### Node.js / CLI (`@m2p/cli` & `@m2p/remark-pdf-node`)
 
-Turboforge exists to close that gap.
+```bash
+pnpx @m2p/cli README.md -o output.pdf
+```
 
-## The Solution
+```ts
+import { toPdfFile } from "@m2p/cli";
 
-Turboforge gives you a maintainable path from “we have a monorepo” to “we have a coherent engineering system.”
+await toPdfFile(markdown, "output.pdf", {
+  pdfProps: { title: "Executive Report" },
+  sectionProps: { paper: "a4", margin: "2.5cm" },
+});
+```
 
-It does that with a focused set of building blocks:
+## Packages
 
-- a sync engine to pull upstream template changes into a real, already-customized repo
-- a monorepo-aware CLI foundation for shared config, root detection, and logging
-- a docs pipeline to turn API output into MDX that lives alongside your product docs
+| Package                                              | Description                                                                          |
+| :--------------------------------------------------- | :----------------------------------------------------------------------------------- |
+| [`@m2p/core`](./packages/core)                       | Core MDAST-to-Typst compiler, WASM singleton, typography & section engine            |
+| [`@m2p/md2pdf`](./packages/md2pdf)                   | Batteries-included client-side Markdown-to-PDF converter                             |
+| [`@m2p/remark-pdf`](./packages/remark-pdf)           | Unified/Remark compiler plugin for browser environments                              |
+| [`@m2p/remark-pdf-node`](./packages/remark-pdf-node) | Unified/Remark compiler plugin for Node.js/SSR environments                          |
+| [`@m2p/cli`](./packages/cli)                         | CLI and Node.js file helper (`toPdfFile`)                                            |
+| [`@m2p/remark-section`](./packages/remark-section)   | Multi-section layout splitter (`~~~section` / `~~~layout` fences)                    |
+| [`@m2p/frontmatter`](./packages/frontmatter)         | YAML/TOML frontmatter metadata, cover page & info box plugin                         |
+| [`@m2p/math`](./packages/math)                       | Lightweight LaTeX-to-Typst math plugin (`tex2typst`)                                 |
+| [`@m2p/math-wasm`](./packages/math-wasm)             | WebAssembly LaTeX-to-Typst math plugin (`mitex-wasm`)                                |
+| [`@m2p/mermaid`](./packages/mermaid)                 | Browser Mermaid & mindmap plugin (PNG/SVG, `autoRotate`, `@m2d/cache`)               |
+| [`@m2p/mermaid-node`](./packages/mermaid-node)       | Server-side Node.js Mermaid plugin (`beautiful-mermaid`)                             |
+| [`@m2p/image`](./packages/image)                     | Browser image resolver, data URLs, HTML `<img>`, and negative URL cache              |
+| [`@m2p/image-node`](./packages/image-node)           | Node.js local/remote image resolver with `sharp` normalization                       |
+| [`@m2p/table`](./packages/table)                     | Styled GFM tables with repeating headers and `autoLayout` rotation                   |
+| [`@m2p/html`](./packages/html)                       | Browser HTML-to-Typst plugin (`<table>`, `<kbd>`, `<mark>`, `<details>`, inline CSS) |
+| [`@m2p/html-node`](./packages/html-node)             | Node.js/SSR HTML-to-Typst plugin (`linkedom`)                                        |
+| [`@m2p/code`](./packages/code)                       | Styled fenced code blocks, themes, and line numbers                                  |
+| [`@m2p/list`](./packages/list)                       | GFM task lists (`[x]` / `[ ]`) and nested list markers                               |
+| [`@m2p/emoji`](./packages/emoji)                     | GitHub `:shortcode:` emoji replacement                                               |
+| [`@m2p/tiptap`](./packages/tiptap)                   | Tiptap `JSONContent` extension and PDF exporter                                      |
 
-The goal is not more tooling. The goal is a repo that stays legible as it grows.
-
-## Highlights
-
-- Sync upstream template changes into a repo that already has local decisions.
-- Build monorepo-aware CLIs on shared config, root detection, and logging primitives.
-- Turn generated TypeDoc output into MDX that fits your docs system.
-
-## Positioning
-
-### One-liner
-
-Turboforge is the layer that keeps your monorepo from drifting apart.
-
-### Who it is for
-
-Turboforge is for teams maintaining a JavaScript or TypeScript monorepo with shared standards, internal tooling, and a need to stay consistent over time.
-
-It is especially useful for:
-
-- OSS maintainers shipping multiple packages from one repo
-- startup teams building platform-style monorepos
-- developer experience teams standardizing workflows across apps and packages
-
-## Philosophy
-
-### 1. Opinionated beats vague
-
-Good tooling should make tradeoffs on purpose. Turboforge assumes you want conventions, not a blank page.
-
-### 2. Day-two matters more than day-zero
-
-A scaffold is easy. Keeping dozens of packages aligned over time is the real work.
-
-### 3. Composition over lock-in
-
-Each package has a clear job. You can adopt one piece or use the full system.
-
-### 4. Upgrades should be a workflow, not a rewrite
-
-Templates are valuable only if changes can keep flowing downstream.
-
-### 5. Docs are part of the product
-
-Tooling, packages, and documentation should reinforce one another instead of living in separate worlds.
-
-## What You Get
-
-### `@turboforge/sync`
-
-Pull changes from an upstream template into an existing monorepo without pretending your repo is still untouched.
-
-Use it when your template evolves but your repo already has local decisions.
-
-### `@turboforge/cli-kit`
-
-Build monorepo-aware CLIs without rebuilding config loading, root detection, workspace discovery, and logging for every tool.
-
-Use it when you are tired of copying the same CLI primitives across repos.
-
-### `@turboforge/remark-typedoc-mdx`
-
-Convert raw TypeDoc markdown into MDX that fits a modern docs site instead of leaking generator artifacts into production.
-
-Use it when your API docs should feel like part of your product.
-
-Together, these packages describe one idea:
-
-Turboforge helps you keep your monorepo intentional as it grows.
-
-## Quickstart
-
-1. Install dependencies.
+## Development
 
 ```bash
 pnpm install
+pnpm test
+pnpm lint
+pnpm build
 ```
-
-2. Explore the packages that make up the system.
-
-```bash
-pnpm --filter @turboforge/cli-kit test
-pnpm --filter @turboforge/sync test
-```
-
-3. Generate docs to see the ecosystem in one place.
-
-```bash
-pnpm docs
-pnpm --filter @app/web dev
-```
-
-4. Start with the package that matches your need:
-
-- repo upgrade workflow: [`packages/forge-sync/README.md`](/c:/Users/G/web/open-source/turbo-forge/packages/forge-sync/README.md)
-- internal CLI foundation: [`packages/cli-kit/README.md`](/c:/Users/G/web/open-source/turbo-forge/packages/cli-kit/README.md)
-- MDX API docs pipeline: [`packages/remark-typedoc-mdx/README.md`](/c:/Users/G/web/open-source/turbo-forge/packages/remark-typedoc-mdx/README.md)
-
-## Mental Model
-
-Think of Turboforge in three layers:
-
-1. Define a strong repo shape.
-2. Keep that shape aligned as the template evolves.
-3. Build tooling and docs that inherit the same conventions.
-
-Turboforge does not replace your package manager, task runner, or framework.
-
-It sits above them and answers a different question:
-
-How do we keep this monorepo intentional as it grows?
-
-## What Turboforge Is Not
-
-- Not a Turborepo replacement. Turborepo runs tasks; Turboforge maintains structure.
-- Not just a starter. Templates get you started; Turboforge keeps them relevant.
-- Not a pile of scripts. The pieces are reusable and form a system.
-
-## Why This Is Different
-
-Most monorepo tooling helps you run work faster.
-
-Turboforge helps you keep that work organized over time.
-
-The hard part of a monorepo is not starting it. It is preventing drift.
-
-## Read Next
-
-- [`packages/forge-sync/README.md`](/c:/Users/G/web/open-source/turbo-forge/packages/forge-sync/README.md)
-- [`packages/cli-kit/README.md`](/c:/Users/G/web/open-source/turbo-forge/packages/cli-kit/README.md)
-- [`packages/remark-typedoc-mdx/README.md`](/c:/Users/G/web/open-source/turbo-forge/packages/remark-typedoc-mdx/README.md)

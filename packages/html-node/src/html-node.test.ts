@@ -113,8 +113,9 @@ describe("@m2p/html-node", () => {
     const typst = await toTypst(ast, {}, { plugins: [htmlPlugin()] });
 
     expect(typst).toContain("#table(\n  columns: (1fr, 1fr),\n");
-    expect(typst).toContain("table.header([*Name*]),");
-    expect(typst).toContain("table.header(table.cell(align: right)[*Score*]),");
+    expect(typst).toContain(
+      "table.header(\n    [*Name*],\n    table.cell(align: right)[*Score*],\n  ),",
+    );
     expect(typst).toContain("[Alice],");
     expect(typst).toContain("table.cell(align: right)[95],");
     expect(typst).toContain("table.cell(colspan: 2)[Summary],");

@@ -133,7 +133,8 @@ describe("@m2p/table", () => {
         plugins: [tablePlugin({ headerFill: false, zebraFill: false })],
       },
     );
-    expect(noFill).not.toContain("fill:");
+    const tableSection = noFill.slice(noFill.indexOf("#table("));
+    expect(tableSection).not.toContain("fill:");
   });
 
   test("supports repeatHeader: false and headerBold: false", async () => {

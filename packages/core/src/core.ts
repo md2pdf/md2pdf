@@ -220,10 +220,11 @@ export const toTypst = async (
   );
 
   if (context.shadowFiles) {
-    pdfProps.shadowFiles = {
-      ...(pdfProps.shadowFiles || {}),
-      ...context.shadowFiles,
-    };
+    if (pdfProps.shadowFiles) {
+      Object.assign(pdfProps.shadowFiles, context.shadowFiles);
+    } else {
+      pdfProps.shadowFiles = { ...context.shadowFiles };
+    }
   }
 
   let typstOutput = buildDocumentPrelude(pdfProps);

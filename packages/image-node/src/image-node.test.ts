@@ -261,8 +261,9 @@ describe("@m2p/image-node", () => {
             }),
             {
               name: "capture-shadow-files",
-              preprocess: async (_inputs, context) => {
+              block: (_node, context) => {
                 Object.assign(capturedShadowFiles, context.shadowFiles);
+                return undefined;
               },
             },
           ],
@@ -361,8 +362,9 @@ describe("@m2p/image-node", () => {
             }),
             {
               name: "capture-shadow-files",
-              preprocess: async (_inputs, context) => {
+              block: (_node, context) => {
                 Object.assign(capturedShadowFiles, context.shadowFiles);
+                return undefined;
               },
             },
           ],
@@ -407,8 +409,9 @@ describe("@m2p/image-node", () => {
             }),
             {
               name: "capture-shadow-files",
-              preprocess: async (_inputs, context) => {
+              block: (_node, context) => {
                 Object.assign(capturedShadowFiles, context.shadowFiles);
+                return undefined;
               },
             },
           ],

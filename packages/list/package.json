@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "MDAST to PDF (Typst) plugin for ordered, unordered, nested, multi-paragraph, and GFM task lists with customizable markers, numbering, and spacing.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -41,15 +41,24 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2p/core": "workspace:*"
+  },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "vitest": "^5.1.2"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/list",
+      "@mdast2pdf/list"
+    ],
+    "icon": "ListTodo",
+    "description": "Customizable ordered, unordered, nested, and GFM task lists for @m2p/core Typst PDF compilation."
   },
   "funding": [
     {
@@ -63,6 +72,14 @@
   ],
   "keywords": [
     "@m2p/list",
+    "md2pdf",
+    "mdast",
+    "typst",
+    "pdf",
+    "list",
+    "task-list",
+    "gfm",
+    "plugin",
     "turboforge"
   ]
 }

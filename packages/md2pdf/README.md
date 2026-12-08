@@ -6,7 +6,7 @@
   </a>
   <a href="https://codecov.io/gh/md2pdf/md2pdf/tree/main/packages/@m2p/md2pdf" rel="noopener noreferrer">
     <img alt="codecov" src="https://codecov.io/gh/md2pdf/md2pdf/graph/badge.svg?flag=@m2p/md2pdf" />
-  </a> 
+  </a>
   <a href="https://npmjs.com/package/@m2p/md2pdf" rel="noopener noreferrer">
     <img alt="npm version" src="https://img.shields.io/npm/v/@m2p/md2pdf" />
   </a>
@@ -19,35 +19,116 @@
   <img alt="license" src="https://img.shields.io/npm/l/@m2p/md2pdf" />
 </p>
 
-> @m2p/md2pdf: 
+> **The simplest way to convert Markdown → PDF.**
+> Batteries-included wrapper around `@m2p/remark-pdf`, `@m2p/remark-section`, and Unified — just **one import, one call**.
 
 ---
 
-## ✨ Why @m2p/md2pdf?
+## ✨ Features
 
-- 
-- 
+- ✅ Supports **GFM**, **tables**, **math (LaTeX)**, **code blocks**, **lists**, **emoji**, **frontmatter**, and **multi-section layouts (`~~~section`)**.
+- ✅ Browser-ready client plugins for **HTML**, **images**, and **Mermaid diagrams** (auto-skips browser-only plugins on Node.js with a helpful `warnOnce` diagnostic).
+- ✅ Built on top of `@m2p/core` and WebAssembly-compiled **Typst** → produces publication-ready `.pdf` files with zero native binary dependencies.
+
+> **Node.js / Server-Side Note:** For native HTML, image, and Mermaid rendering in Node.js, use `@m2p/cli` or `@m2p/remark-pdf-node`.
 
 ---
 
 ## 📦 Installation
 
 ```bash
-$ pnpm add @m2p/md2pdf
+# with pnpm
+pnpm add @m2p/md2pdf
 ```
-
-**_or_**
 
 ```bash
-$ npm install @m2p/md2pdf
+# or npm
+npm install @m2p/md2pdf
 ```
-
-**_or_**
 
 ```bash
-$ yarn add @m2p/md2pdf
+# or yarn
+yarn add @m2p/md2pdf
 ```
 
+---
+
+## 🚀 Quick Start
+
+```ts
+import { md2pdf } from "@m2p/md2pdf";
+import { writeFileSync } from "node:fs";
+
+const markdown = `
+# Hello World 👋
+
+- Supports **Markdown**
+- Tables, math ($E = mc^2$), code blocks, and multi-section layouts
+
+~~~section
+orientation: landscape
+columns: 2
+~~~
+
+## Landscape Section
+
+Side-by-side content in a second section.
+`;
+
+const pdfBlob = await md2pdf(markdown); // default outputType = "blob"
+
+// In Node.js: save to file
+writeFileSync("output.pdf", Buffer.from(await pdfBlob.arrayBuffer()));
+```
+
+---
+
+## 📖 API
+
+```ts
+md2pdf<T extends OutputType = "blob">(
+  md: string,
+  pdfProps?: IPdfProps,
+  sectionProps?: RemarkSectionProps,
+  outputType?: T, // "blob" | "buffer" | "uint8array"
+  pluginProps?: Mdast2PdfPluginProps,
+): Promise<OutputTypeMap[T]>;
+```
+
+| Param          | Description                                                                                                                     |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `md`           | Markdown string input.                                                                                                          |
+| `pdfProps`     | Passed directly to `@m2p/core` (`toPdf`) — metadata (`title`, `author`, `subject`, `keywords`), `font`, `wasmUrl`, etc.         |
+| `sectionProps` | Default section properties — `paper`, `margin`, `orientation`, `columns`, `headerMarkdown`, `footerMarkdown`, `headerAst`, etc. |
+| `outputType`   | `"blob"` (default) — or `"buffer"`, `"uint8array"`.                                                                             |
+| `pluginProps`  | Optional configuration for built-in `@m2p/*` plugins (or `false` to disable), plus custom `plugins`.                            |
+
+### Re-exported Types
+
+For convenience, `@m2p/md2pdf` re-exports key types from `@m2p/core` and `@m2p/remark-pdf`:
+
+- From `@m2p/core`: `IPdfProps`, `ISectionProps`, `OutputType`, `OutputTypeMap`
+- From `@m2p/remark-pdf`: `Mdast2PdfPluginProps`, `RemarkSectionProps`, `HeaderMarkdown`, `FooterMarkdown`
+
+---
+
+## 🧠 What’s Included Under the Hood
+
+| Feature                   | Plugin                                             |
+| ------------------------- | -------------------------------------------------- |
+| Markdown parsing          | `remark-parse`, `remark-gfm`, `remark-frontmatter` |
+| Multi-section layouts     | `@m2p/remark-section`                              |
+| Math (inline & block)     | `remark-math`, `@m2p/math`                         |
+| Code blocks               | `@m2p/code`                                        |
+| Tables                    | `@m2p/table`                                       |
+| Lists + task lists        | `@m2p/list`                                        |
+| Emoji support             | `@m2p/emoji`                                       |
+| Frontmatter metadata      | `@m2p/frontmatter`                                 |
+| HTML inside Markdown      | `@m2p/html` _(browser-only)_                       |
+| Images (URL, base64, SVG) | `@m2p/image` _(browser-only)_                      |
+| Mermaid diagrams          | `@m2p/mermaid` _(browser-only)_                    |
+
+---
 
 ## License
 

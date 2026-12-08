@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "The simplest way to convert Markdown to PDF. Batteries-included wrapper around @m2p/remark-pdf, @m2p/remark-section, and Unified. One import, one call — full Markdown → Typst → PDF conversion with math, tables, code blocks, sections, and more.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -41,15 +41,32 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2p/core": "workspace:*",
+    "@m2p/remark-pdf": "workspace:*",
+    "@m2p/remark-section": "workspace:*",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5"
+  },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "vitest": "^5.1.2"
   },
   "forge": {
-    "aliases": [],
+    "aliases": [
+      "@md2pdf/md2pdf",
+      "mdast2pdf",
+      "@mdast2pdf/md2pdf"
+    ],
     "icon": "LibraryBig",
-    "description": ""
+    "description": "The simplest way to convert Markdown to PDF. Batteries-included wrapper around @m2p/remark-pdf and Unified."
   },
   "funding": [
     {
@@ -63,6 +80,32 @@
   ],
   "keywords": [
     "@m2p/md2pdf",
-    "turboforge"
+    "md2pdf",
+    "mdast2pdf",
+    "markdown to pdf",
+    "markdown pdf converter",
+    "convert markdown to pdf",
+    "md to pdf",
+    "pdf generator",
+    "document generator",
+    "pdf export",
+    "markdown export",
+    "mdast to pdf",
+    "markdown",
+    "mdast",
+    "typst",
+    "pdf",
+    "wasm",
+    "webassembly",
+    "unified",
+    "remark",
+    "plugin",
+    "converter",
+    "math to pdf",
+    "table to pdf",
+    "mermaid to pdf",
+    "typescript",
+    "open-source",
+    "mayank1513"
   ]
 }

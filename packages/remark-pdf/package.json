@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Unified/Remark compiler plugin to convert Markdown (MDAST) to publication-ready PDF via WebAssembly-compiled Typst.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -41,15 +41,39 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2p/code": "workspace:*",
+    "@m2p/core": "workspace:*",
+    "@m2p/emoji": "workspace:*",
+    "@m2p/frontmatter": "workspace:*",
+    "@m2p/html": "workspace:*",
+    "@m2p/image": "workspace:*",
+    "@m2p/list": "workspace:*",
+    "@m2p/math": "workspace:*",
+    "@m2p/mermaid": "workspace:*",
+    "@m2p/table": "workspace:*"
+  },
   "devDependencies": {
+    "@m2p/remark-section": "workspace:*",
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "unified": "^11.0.5",
+    "vitest": "^5.1.2"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/remark-pdf",
+      "@mdast2pdf/remark-pdf"
+    ],
+    "icon": "FileCheck",
+    "description": "Remark PDF Compiler Plugin"
   },
   "funding": [
     {
@@ -63,6 +87,25 @@
   ],
   "keywords": [
     "@m2p/remark-pdf",
-    "turboforge"
+    "remark-pdf",
+    "remark-plugin",
+    "markdown-to-pdf",
+    "mdast-to-pdf",
+    "typst",
+    "pdf",
+    "pdf-generation",
+    "mdast",
+    "unist",
+    "remark",
+    "unified",
+    "wasm",
+    "webassembly",
+    "document-generator",
+    "typescript",
+    "open-source",
+    "md2pdf",
+    "mdast2pdf",
+    "m2p",
+    "mayank1513"
   ]
 }

@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Node.js/SSR HTML to PDF (Typst) plugin for @m2p/core using linkedom. Converts embedded block and inline HTML elements in Markdown into clean Typst markup without browser globals.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -41,15 +41,26 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2p/core": "workspace:*",
+    "@m2p/html": "workspace:*",
+    "linkedom": "^0.18.15"
+  },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "vitest": "^5.1.2"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/html-node",
+      "@mdast2pdf/html-node"
+    ],
+    "icon": "Code",
+    "description": "Server-Side HTML to Typst / PDF Plugin"
   },
   "funding": [
     {
@@ -63,6 +74,18 @@
   ],
   "keywords": [
     "@m2p/html-node",
+    "@md2pdf/html-node",
+    "@mdast2pdf/html-node",
+    "html",
+    "html-in-markdown",
+    "typst",
+    "pdf",
+    "mdast",
+    "markdown",
+    "linkedom",
+    "server-side",
+    "md2pdf",
+    "mdast2pdf",
     "turboforge"
   ]
 }

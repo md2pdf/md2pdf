@@ -70,10 +70,63 @@ const wrapTypstAlign = (
 
 const UNSUPPORTED_TYPST_IMAGE_URI = /^(?:https?:|data:|blob:)/i;
 
-const renderImageElement = (el: Element): string => {
+const NAMED_COLORS: Record<string, string> = {
+  black: "#000000",
+  white: "#ffffff",
+  red: "#dc2626",
+  green: "#16a34a",
+  blue: "#2563eb",
+  yellow: "#eab308",
+  orange: "#ea580c",
+  purple: "#9333ea",
+  gray: "#64748b",
+  grey: "#64748b",
+  teal: "#0d9488",
+  cyan: "#0891b2",
+};
+
+const formatCssColor = (raw: string | undefined): string | undefined => {
+  if (!raw) return undefined;
+  const trimmed = raw.trim().toLowerCase();
+  if (!trimmed) return undefined;
+  if (/^#(?:[0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i.test(trimmed)) {
+    return `rgb("${trimmed}")`;
+  }
+  if (/^rgb\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*\)$/i.test(trimmed)) {
+    return trimmed;
+  }
+  if (NAMED_COLORS[trimmed]) {
+    return `rgb("${NAMED_COLORS[trimmed]}")`;
+  }
+  return undefined;
+};
+
+const applyInlineStyles = (el: Element, content: string): string => {
+  if (!content) return "";
+  const styles = parseInlineStyle(el.getAttribute("style"));
+  let out = content;
+  const color = formatCssColor(styles["color"]);
+  if (color) {
+    out = `#text(fill: ${color})[${out}]`;
+  }
+  const bg = formatCssColor(styles["background-color"] || styles["background"]);
+  if (bg) {
+    out = `#highlight(fill: ${bg})[${out}]`;
+  }
+  return out;
+};
+
+const renderImageElement = (
+  el: Element,
+  imageMap?: Map<string, string>,
+): string => {
   const src = el.getAttribute("src")?.trim() || "";
   const alt = el.getAttribute("alt")?.trim() || "";
-  if (!src || UNSUPPORTED_TYPST_IMAGE_URI.test(src)) {
+  const resolvedSrc = imageMap?.get(src) || src;
+  if (
+    !resolvedSrc ||
+    (!imageMap?.has(src) && UNSUPPORTED_TYPST_IMAGE_URI.test(resolvedSrc))
+  ) {
     return alt ? escapeTypstText(alt) : "";
   }
 
@@ -81,7 +134,7 @@ const renderImageElement = (el: Element): string => {
   const width = normalizeLength(el.getAttribute("width") || styles["width"]);
   const height = normalizeLength(el.getAttribute("height") || styles["height"]);
 
-  const args: string[] = [escapeTypstString(src)];
+  const args: string[] = [escapeTypstString(resolvedSrc)];
   if (alt) args.push(`alt: ${escapeTypstString(alt)}`);
   if (width) args.push(`width: ${width}`);
   if (height) args.push(`height: ${height}`);
@@ -91,9 +144,12 @@ const renderImageElement = (el: Element): string => {
   return wrapTypstAlign(align, markup);
 };
 
-const renderAnchorElement = (el: Element): string => {
+const renderAnchorElement = (
+  el: Element,
+  imageMap?: Map<string, string>,
+): string => {
   const href = el.getAttribute("href")?.trim() || "";
-  const inner = renderInlineChildren(el).trim();
+  const inner = renderInlineChildren(el, imageMap).trim();
   if (!href) return inner;
   const label = inner || escapeTypstText(href);
   return `#link(${escapeTypstString(href)})[${label}]`;
@@ -217,11 +273,16 @@ const collectTableRows = (tableEl: Element): CollectedRow[] => {
   return rows;
 };
 
-const renderTableElement = (tableEl: Element): string => {
+const renderTableElement = (
+  tableEl: Element,
+  imageMap?: Map<string, string>,
+): string => {
   const captionEl = Array.from(tableEl.children).find(
     (c) => c.tagName.toUpperCase() === "CAPTION",
   );
-  const captionText = captionEl ? renderInlineChildren(captionEl).trim() : "";
+  const captionText = captionEl
+    ? renderInlineChildren(captionEl, imageMap).trim()
+    : "";
 
   const collected = collectTableRows(tableEl);
   if (collected.length === 0) return "";
@@ -246,7 +307,9 @@ const renderTableElement = (tableEl: Element): string => {
 
   const columnsSpec = Array(colCount).fill("1fr").join(", ");
   let out = captionText ? `*${captionText}*\n\n` : "";
-  out += `#table(\n  columns: (${columnsSpec}),\n`;
+
+  const headerCells: string[] = [];
+  const bodyCells: string[] = [];
 
   for (const { row, inThead } of collected) {
     const cells = Array.from(row.children).filter((c) => {
@@ -260,7 +323,7 @@ const renderTableElement = (tableEl: Element): string => {
 
     for (const cell of cells) {
       const tag = cell.tagName.toUpperCase();
-      const rawContent = renderInlineChildren(cell).trim();
+      const rawContent = renderInlineChildren(cell, imageMap).trim();
       const cellBody =
         tag === "TH" && rawContent ? `*${rawContent}*` : rawContent;
 
@@ -284,23 +347,40 @@ const renderTableElement = (tableEl: Element): string => {
           ? `table.cell(${cellProps.join(", ")})[${cellBody}]`
           : `[${cellBody}]`;
 
-      out += isHeaderRow
-        ? `  table.header(${contentExpr}),\n`
-        : `  ${contentExpr},\n`;
+      if (isHeaderRow) {
+        headerCells.push(contentExpr);
+      } else {
+        bodyCells.push(contentExpr);
+      }
     }
+  }
+
+  out += `#table(\n  columns: (${columnsSpec}),\n  stroke: 0.5pt + rgb("#cbd5e1"),\n  inset: 6pt,\n`;
+  if (headerCells.length > 0) {
+    out += `  fill: (x, y) => if y == 0 { rgb("#f1f5f9") } else { none },\n`;
+    out += `  table.header(\n    ${headerCells.join(",\n    ")},\n  ),\n`;
+  }
+  for (const cellExpr of bodyCells) {
+    out += `  ${cellExpr},\n`;
   }
 
   out += `)\n\n`;
   return out;
 };
 
-const renderDetailsElement = (el: Element, depth = 0): string => {
+const renderDetailsElement = (
+  el: Element,
+  depth = 0,
+  imageMap?: Map<string, string>,
+): string => {
   const summaryEl = Array.from(el.children).find(
     (c) => c.tagName.toUpperCase() === "SUMMARY",
   );
-  const summaryText = summaryEl ? renderInlineChildren(summaryEl).trim() : "";
+  const summaryText = summaryEl
+    ? renderInlineChildren(summaryEl, imageMap).trim()
+    : "";
   const bodyNodes = Array.from(el.childNodes).filter((n) => n !== summaryEl);
-  const bodyText = renderBlockNodeList(bodyNodes, depth).trim();
+  const bodyText = renderBlockNodeList(bodyNodes, depth, imageMap).trim();
 
   if (!summaryText && !bodyText) return "";
 
@@ -314,7 +394,10 @@ const renderDetailsElement = (el: Element, depth = 0): string => {
 /**
  * Renders a single inline DOM node (element, text, or comment) to Typst markup.
  */
-export const renderInlineNode = (node: Node): string => {
+export const renderInlineNode = (
+  node: Node,
+  imageMap?: Map<string, string>,
+): string => {
   if (!node) return "";
 
   if (node.nodeType === COMMENT_NODE) {
@@ -327,7 +410,9 @@ export const renderInlineNode = (node: Node): string => {
   }
 
   if (node.nodeType === DOCUMENT_FRAGMENT_NODE) {
-    return Array.from(node.childNodes).map(renderInlineNode).join("");
+    return Array.from(node.childNodes)
+      .map((child) => renderInlineNode(child, imageMap))
+      .join("");
   }
 
   if (node.nodeType !== ELEMENT_NODE) {
@@ -341,46 +426,93 @@ export const renderInlineNode = (node: Node): string => {
   switch (tag) {
     case "B":
     case "STRONG":
-      return wrapInlineWrapper("*", "*", renderInlineChildren(el));
+      return applyInlineStyles(
+        el,
+        wrapInlineWrapper("*", "*", renderInlineChildren(el, imageMap)),
+      );
     case "I":
     case "EM":
-      return wrapInlineWrapper("_", "_", renderInlineChildren(el));
+      return applyInlineStyles(
+        el,
+        wrapInlineWrapper("_", "_", renderInlineChildren(el, imageMap)),
+      );
     case "U":
-      return wrapInlineWrapper("#underline[", "]", renderInlineChildren(el));
+      return applyInlineStyles(
+        el,
+        wrapInlineWrapper(
+          "#underline[",
+          "]",
+          renderInlineChildren(el, imageMap),
+        ),
+      );
     case "S":
     case "DEL":
-      return wrapInlineWrapper("#strike[", "]", renderInlineChildren(el));
+      return applyInlineStyles(
+        el,
+        wrapInlineWrapper("#strike[", "]", renderInlineChildren(el, imageMap)),
+      );
     case "SUB":
-      return wrapInlineWrapper("#sub[", "]", renderInlineChildren(el));
+      return wrapInlineWrapper(
+        "#sub[",
+        "]",
+        renderInlineChildren(el, imageMap),
+      );
     case "SUP":
-      return wrapInlineWrapper("#super[", "]", renderInlineChildren(el));
+      return wrapInlineWrapper(
+        "#super[",
+        "]",
+        renderInlineChildren(el, imageMap),
+      );
+    case "KBD": {
+      const inner = renderInlineChildren(el, imageMap);
+      return inner
+        ? `#box(fill: rgb("#f1f5f9"), stroke: 0.5pt + rgb("#cbd5e1"), radius: 2pt, inset: (x: 3pt, y: 1pt), baseline: 1pt)[${inner}]`
+        : "";
+    }
+    case "MARK": {
+      const styles = parseInlineStyle(el.getAttribute("style"));
+      const bg =
+        formatCssColor(styles["background-color"] || styles["background"]) ||
+        'rgb("#fef08a")';
+      const inner = renderInlineChildren(el, imageMap);
+      return inner ? `#highlight(fill: ${bg})[${inner}]` : "";
+    }
     case "CODE":
       return escapeTypstCode(el.textContent || "");
     case "BR":
       return " \\\n";
     case "A":
-      return renderAnchorElement(el);
+      return renderAnchorElement(el, imageMap);
     case "IMG":
-      return renderImageElement(el);
+      return renderImageElement(el, imageMap);
     case "HR":
       return `#line(length: 100%, stroke: 0.5pt + rgb("#e2e8f0"))`;
     default:
-      return renderInlineChildren(el);
+      return applyInlineStyles(el, renderInlineChildren(el, imageMap));
   }
 };
 
 /**
  * Renders all child nodes of an element as inline Typst markup.
  */
-export const renderInlineChildren = (parent: Node): string => {
+export const renderInlineChildren = (
+  parent: Node,
+  imageMap?: Map<string, string>,
+): string => {
   if (!parent.childNodes) return "";
-  return Array.from(parent.childNodes).map(renderInlineNode).join("");
+  return Array.from(parent.childNodes)
+    .map((child) => renderInlineNode(child, imageMap))
+    .join("");
 };
 
 /**
  * Renders a single block-level DOM Element to Typst markup.
  */
-export const renderBlockElement = (el: Element, depth = 0): string => {
+export const renderBlockElement = (
+  el: Element,
+  depth = 0,
+  imageMap?: Map<string, string>,
+): string => {
   const tag = el.tagName.toUpperCase();
   if (IGNORED_TAGS.has(tag)) return "";
 
@@ -393,7 +525,7 @@ export const renderBlockElement = (el: Element, depth = 0): string => {
     case "H6": {
       const level = Number(tag[1]);
       const prefix = "=".repeat(level);
-      const content = renderInlineChildren(el).trim();
+      const content = renderInlineChildren(el, imageMap).trim();
       if (!content) return "";
       const align = extractAlignment(el);
       const heading = `${prefix} ${content}`;
@@ -401,7 +533,7 @@ export const renderBlockElement = (el: Element, depth = 0): string => {
     }
 
     case "P": {
-      const content = renderInlineChildren(el).trim();
+      const content = renderInlineChildren(el, imageMap).trim();
       if (!content) return "";
       const align = extractAlignment(el);
       return `${wrapTypstAlign(align, content, true)}\n\n`;
@@ -418,6 +550,7 @@ export const renderBlockElement = (el: Element, depth = 0): string => {
       const content = renderBlockNodeList(
         Array.from(el.childNodes),
         depth,
+        imageMap,
       ).trim();
       if (!content) return "";
       const align = extractAlignment(el);
@@ -428,6 +561,7 @@ export const renderBlockElement = (el: Element, depth = 0): string => {
       const inner = renderBlockNodeList(
         Array.from(el.childNodes),
         depth,
+        imageMap,
       ).trim();
       if (!inner) return "";
       return `#block(stroke: (left: 2.5pt + rgb("#2563eb")), inset: (left: 12pt, y: 6pt), fill: rgb("#f8fafc"))[\n${inner}\n]\n\n`;
@@ -446,18 +580,18 @@ export const renderBlockElement = (el: Element, depth = 0): string => {
       return renderListElement(el, true, depth);
 
     case "TABLE":
-      return renderTableElement(el);
+      return renderTableElement(el, imageMap);
 
     case "DETAILS":
-      return renderDetailsElement(el, depth);
+      return renderDetailsElement(el, depth, imageMap);
 
     case "SUMMARY": {
-      const content = renderInlineChildren(el).trim();
+      const content = renderInlineChildren(el, imageMap).trim();
       return content ? `*${content}*\n\n` : "";
     }
 
     default: {
-      const inline = renderInlineNode(el).trim();
+      const inline = renderInlineNode(el, imageMap).trim();
       return inline ? `${inline}\n\n` : "";
     }
   }
@@ -469,6 +603,7 @@ export const renderBlockElement = (el: Element, depth = 0): string => {
 export const renderBlockNodeList = (
   nodes: ArrayLike<Node>,
   depth = 0,
+  imageMap?: Map<string, string>,
 ): string => {
   let out = "";
   let inlineBuffer = "";
@@ -502,9 +637,9 @@ export const renderBlockNodeList = (
 
       if (BLOCK_TAGS.has(tag)) {
         flushInline();
-        out += renderBlockElement(el, depth);
+        out += renderBlockElement(el, depth, imageMap);
       } else {
-        inlineBuffer += renderInlineNode(el);
+        inlineBuffer += renderInlineNode(el, imageMap);
       }
     }
   }

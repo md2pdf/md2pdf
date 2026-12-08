@@ -29,6 +29,7 @@ export const htmlToTypst = (
   html: string,
   parseHtml: HtmlParser,
   isBlock = true,
+  imageMap?: Map<string, string>,
 ): string => {
   if (!html?.trim()) return "";
 
@@ -36,12 +37,12 @@ export const htmlToTypst = (
   const rootNodes = getRootNodes(parsed);
 
   if (isBlock) {
-    return renderBlockNodeList(rootNodes);
+    return renderBlockNodeList(rootNodes, 0, imageMap);
   }
 
   let out = "";
   for (let i = 0; i < rootNodes.length; i++) {
-    out += renderInlineNode(rootNodes[i]);
+    out += renderInlineNode(rootNodes[i], imageMap);
   }
   return out;
 };
@@ -80,18 +81,24 @@ export const htmlPlugin = (options?: IHtmlPluginOptions): IPlugin => {
       preprocessHtmlAst(astInputs);
     },
 
-    block: (node: RootContent): string | undefined => {
+    block: (node: RootContent, context): string | undefined => {
       if (node.type !== "html") return undefined;
       const parser = getParser();
       if (!parser) return undefined;
-      return htmlToTypst((node as Html).value || "", parser, true);
+      const imageMap = (
+        context?.pdfProps as { __m2pImageMap?: Map<string, string> } | undefined
+      )?.__m2pImageMap;
+      return htmlToTypst((node as Html).value || "", parser, true, imageMap);
     },
 
-    inline: (node: Node): string | undefined => {
+    inline: (node: Node, context): string | undefined => {
       if (node.type !== "html") return undefined;
       const parser = getParser();
       if (!parser) return undefined;
-      return htmlToTypst((node as Html).value || "", parser, false);
+      const imageMap = (
+        context?.pdfProps as { __m2pImageMap?: Map<string, string> } | undefined
+      )?.__m2pImageMap;
+      return htmlToTypst((node as Html).value || "", parser, false, imageMap);
     },
   };
 };

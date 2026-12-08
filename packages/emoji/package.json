@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "A plugin for @m2p/core that parses emoji shortcodes like :smile: and replaces them with their corresponding Unicode emoji characters for PDF (Typst) output.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -41,15 +41,23 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "dependencies": {
+    "@m2p/core": "workspace:*"
+  },
   "devDependencies": {
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "@types/unist": "^3.0.3",
     "tsup": "latest",
     "typescript": "latest"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/emoji",
+      "@mdast2pdf/emoji"
+    ],
+    "icon": "Sparkles",
+    "description": "Emoji Shortcode Plugin"
   },
   "funding": [
     {
@@ -63,6 +71,32 @@
   ],
   "keywords": [
     "@m2p/emoji",
+    "emoji",
+    "emoji-plugin",
+    "emoji-support",
+    "shortcode",
+    "unicode",
+    "text-processing",
+    "markdown-to-pdf",
+    "mdast-to-pdf",
+    "mdast",
+    "markdown",
+    "md2pdf",
+    "mdast2pdf",
+    "typst",
+    "pdf",
+    "plugin",
+    "converter",
+    "document-generator",
+    "document-generation",
+    "remark",
+    "unified",
+    "typescript",
+    "open-source",
+    "customizable",
+    "rich-text",
+    "m2p",
+    "mayank1513",
     "turboforge"
   ]
 }

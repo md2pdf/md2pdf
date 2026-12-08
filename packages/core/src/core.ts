@@ -13,7 +13,9 @@ import type {
   ISectionProps,
   OutputType,
   OutputTypeMap,
+  Root,
   RootContent,
+  SectionNode,
 } from "./types";
 
 export { DEFAULT_SECTION_PROPS, toSection };
@@ -57,6 +59,54 @@ const buildDocumentPrelude = (pdfProps: IPdfProps): string => {
 };
 
 /**
+ * Normalizes an MDAST `Root` (single-section or containing `SectionNode` children)
+ * into a uniform array of `{ ast, props }`.
+ */
+const normalizeSections = (
+  astInput: Root,
+  defaultPageProps: ISectionProps,
+): { ast: Root; props?: ISectionProps }[] => {
+  const children = (astInput.children || []) as (RootContent | SectionNode)[];
+  const hasSectionNodes = children.some(
+    (child) => (child as { type?: string }).type === "section",
+  );
+  if (!hasSectionNodes) {
+    return [{ ast: astInput, props: defaultPageProps }];
+  }
+
+  const result: { ast: Root; props?: ISectionProps }[] = [];
+  let looseChildren: RootContent[] = [];
+
+  const flushLoose = () => {
+    if (looseChildren.length > 0) {
+      result.push({
+        ast: { type: "root", children: looseChildren },
+        props: defaultPageProps,
+      });
+      looseChildren = [];
+    }
+  };
+
+  for (const child of children) {
+    if ((child as { type?: string }).type === "section") {
+      flushLoose();
+      const sec = child as SectionNode;
+      result.push({
+        ast: { type: "root", children: sec.children || [] },
+        props: sec.data as ISectionProps | undefined,
+      });
+    } else {
+      looseChildren.push(child as RootContent);
+    }
+  }
+
+  flushLoose();
+  return result.length > 0
+    ? result
+    : [{ ast: astInput, props: defaultPageProps }];
+};
+
+/**
  * Converts an MDAST tree (or multi-section array) into a pure Typst document string.
  */
 export const toTypst = async (
@@ -64,9 +114,7 @@ export const toTypst = async (
   pdfProps: IPdfProps = {},
   defaultPageProps: ISectionProps = DEFAULT_SECTION_PROPS,
 ): Promise<string> => {
-  const sections = Array.isArray(astInputs)
-    ? astInputs
-    : [{ ast: astInputs, props: defaultPageProps }];
+  const sections = normalizeSections(astInputs, defaultPageProps);
 
   const rootPlugins: IPlugin[] = [...(defaultPageProps.plugins || [])];
   for (let i = 0; i < sections.length; i++) {
@@ -130,7 +178,13 @@ export const toTypst = async (
     const secProps = { ...defaultPageProps, ...(sec.props || {}) };
 
     if (i > 0) {
-      typstOutput += `#pagebreak()\n\n`;
+      if (secProps.pageBreak === "odd") {
+        typstOutput += `#pagebreak(to: "odd")\n\n`;
+      } else if (secProps.pageBreak === "even") {
+        typstOutput += `#pagebreak(to: "even")\n\n`;
+      } else if (secProps.pageBreak !== "none") {
+        typstOutput += `#pagebreak()\n\n`;
+      }
     }
 
     const sectionMarkup = await toSection(

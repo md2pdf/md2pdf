@@ -310,16 +310,22 @@ export const createBlockProcessor = (
           const isHeader = rowIndex === 0;
           const cells = rowNode.children || [];
 
-          for (let c = 0; c < colCount; c++) {
-            const cellNode = cells[c];
-            const cellText = cellNode
-              ? processInlineChildren(cellNode).trim()
-              : "";
-            if (isHeader) {
-              out += cellText
-                ? `  table.header([*${cellText}*]),\n`
-                : `  table.header([]),\n`;
-            } else {
+          if (isHeader) {
+            const headerCells: string[] = [];
+            for (let c = 0; c < colCount; c++) {
+              const cellNode = cells[c];
+              const cellText = cellNode
+                ? processInlineChildren(cellNode).trim()
+                : "";
+              headerCells.push(cellText ? `[*${cellText}*]` : `[]`);
+            }
+            out += `  table.header(${headerCells.join(", ")}),\n`;
+          } else {
+            for (let c = 0; c < colCount; c++) {
+              const cellNode = cells[c];
+              const cellText = cellNode
+                ? processInlineChildren(cellNode).trim()
+                : "";
               out += cellText ? `  [${cellText}],\n` : `  [],\n`;
             }
           }

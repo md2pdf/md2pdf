@@ -142,7 +142,7 @@ describe("@m2p/core", () => {
     expect(typst).toContain("#block(stroke:");
     expect(typst).toContain("```typescript\nconst engine = 'md2pdf';\n```");
     expect(typst).toContain("#table(");
-    expect(typst).toContain("table.header([*Header 1*])");
+    expect(typst).toContain("table.header([*Header 1*], [*Header 2*])");
     expect(typst).toContain("#show raw: set text(font:");
     expect(typst).toContain("#set raw(tab-size: 2)");
   });
@@ -401,9 +401,7 @@ describe("@m2p/core", () => {
     const typst = await toTypst(tableAst);
     expect(typst).toContain("columns: (1fr, 1fr, 1fr)");
     expect(typst).toContain("align: (left, center, right)");
-    expect(typst).toContain("table.header([*Col 1*])");
-    expect(typst).toContain("table.header([*Col 2*])");
-    expect(typst).toContain("table.header([*Col 3*])");
+    expect(typst).toContain("table.header([*Col 1*], [*Col 2*], [*Col 3*])");
     expect(typst).toContain("  [A],\n  [],\n  [],\n");
   });
 
@@ -514,21 +512,28 @@ describe("@m2p/core", () => {
       ],
     };
 
-    const multiSectionTypst = await toTypst([
-      {
-        ast: coverAst,
-        props: { paper: "a4", margin: "0cm" },
-      },
-      {
-        ast: appendixAst,
-        props: {
-          paper: "a4",
-          orientation: "landscape",
-          margin: "1.5cm",
-          columns: 3,
+    const multiSectionAst = {
+      type: "root",
+      children: [
+        {
+          type: "section",
+          data: { paper: "a4", margin: "0cm" },
+          children: coverAst.children,
         },
-      },
-    ]);
+        {
+          type: "section",
+          data: {
+            paper: "a4",
+            orientation: "landscape",
+            margin: "1.5cm",
+            columns: 3,
+          },
+          children: appendixAst.children,
+        },
+      ],
+    } as unknown as Root;
+
+    const multiSectionTypst = await toTypst(multiSectionAst);
 
     expect(multiSectionTypst).toContain("margin: 0cm");
     expect(multiSectionTypst).toContain("= Cover Page");
@@ -880,20 +885,24 @@ describe("@m2p/core", () => {
       ],
     };
 
+    const combinedAst = {
+      type: "root",
+      children: [
+        { type: "section", children: section1Ast.children },
+        { type: "section", children: section2Ast.children },
+      ],
+    } as unknown as Root;
+
     // 1. Default (shared)
-    const sharedTypst = await toTypst([
-      { ast: section1Ast },
-      { ast: section2Ast },
-    ]);
+    const sharedTypst = await toTypst(combinedAst);
 
     expect(sharedTypst).toContain('#link("https://acme.org")[Acme Link]');
     expect(sharedTypst).toContain("#footnote[Shared footnote in section 2]");
 
     // 2. Explicit definitionsScope: "section" (isolated)
-    const isolatedTypst = await toTypst(
-      [{ ast: section1Ast }, { ast: section2Ast }],
-      { definitionsScope: "section" },
-    );
+    const isolatedTypst = await toTypst(combinedAst, {
+      definitionsScope: "section",
+    });
 
     // Section 1 should NOT resolve to the target in section 2
     expect(isolatedTypst).not.toContain('#link("https://acme.org")[Acme Link]');
@@ -949,9 +958,18 @@ describe("@m2p/core", () => {
       ],
     };
 
-    const typst = await toTypst([{ ast: section1Ast }, { ast: section2Ast }], {
-      definitionsScope: "shared",
-    });
+    const typst = await toTypst(
+      {
+        type: "root",
+        children: [
+          { type: "section", children: section1Ast.children },
+          { type: "section", children: section2Ast.children },
+        ],
+      } as unknown as Root,
+      {
+        definitionsScope: "shared",
+      },
+    );
 
     // Each section's local definition takes precedence in its own section
     expect(typst).toContain(
@@ -1106,9 +1124,19 @@ describe("@m2p/core", () => {
       ],
     };
 
-    const typst = await toTypst([{ ast: s1 }, { ast: s2 }, { ast: s3 }], {
-      definitionsScope: "shared",
-    });
+    const typst = await toTypst(
+      {
+        type: "root",
+        children: [
+          { type: "section", children: s1.children },
+          { type: "section", children: s2.children },
+          { type: "section", children: s3.children },
+        ],
+      } as unknown as Root,
+      {
+        definitionsScope: "shared",
+      },
+    );
 
     // Section 3 consumes first declared definition from section 1
     expect(typst).toContain(
@@ -1232,5 +1260,57 @@ describe("@m2p/core", () => {
     expect(customGetModuleCalled).toBe(true);
     expect(pdfBytes).toBeDefined();
     expect(pdfBytes.length).toBeGreaterThan(50);
+  });
+
+  test("supports SectionNode children, custom page width/height, fill, numbering, pageBreak, and header/footer suppression", async () => {
+    const ast = {
+      type: "root",
+      children: [
+        {
+          type: "section",
+          data: {
+            width: "1200pt",
+            height: 800,
+            orientation: "landscape",
+            fill: "#f8fafc",
+            numbering: "1 / 1",
+            headerAst: false,
+            footerTypst: false,
+          },
+          children: [
+            {
+              type: "heading",
+              depth: 1,
+              children: [{ type: "text", value: "Custom Slide" }],
+            },
+          ],
+        },
+        {
+          type: "section",
+          data: {
+            paper: "us-letter",
+            pageBreak: "odd",
+            numbering: null,
+          },
+          children: [
+            {
+              type: "paragraph",
+              children: [{ type: "text", value: "Letter Section" }],
+            },
+          ],
+        },
+      ],
+    } as unknown as Root;
+
+    const typst = await toTypst(ast);
+    expect(typst).toContain(
+      'width: 1200pt, height: 800pt, flipped: true, margin: 2.5cm, fill: rgb("#f8fafc"), numbering: "1 / 1", header: none, footer: none',
+    );
+    expect(typst).toContain('#pagebreak(to: "odd")');
+    expect(typst).toContain('paper: "us-letter"');
+    expect(typst).toContain("numbering: none");
+
+    const pdfBytes = await toPdf(ast);
+    expect(Buffer.from(pdfBytes.subarray(0, 4)).toString()).toBe("%PDF");
   });
 });

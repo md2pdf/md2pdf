@@ -136,6 +136,17 @@ export const compileHeaderTypst = (
   return formatConditionals(defaultTarget, firstTarget, evenTarget);
 };
 
+const formatTypstLength = (val: string | number): string =>
+  typeof val === "number" ? `${val}pt` : val;
+
+const formatTypstColor = (val: string): string => {
+  const trimmed = val.trim();
+  if (trimmed.startsWith("#")) {
+    return `rgb("${trimmed}")`;
+  }
+  return trimmed;
+};
+
 /**
  * Builds localized Typst `#set page(...)` directives for a section.
  */
@@ -143,7 +154,6 @@ export const buildSectionPageDirectives = (
   props: ISectionProps = DEFAULT_SECTION_PROPS,
   visitor?: ReturnType<typeof createTypstVisitor>,
 ): string => {
-  const paper = props.paper || "a4";
   const flipped = props.orientation === "landscape" ? "true" : "false";
   let marginStr = "2.5cm";
 
@@ -159,9 +169,42 @@ export const buildSectionPageDirectives = (
     marginStr = `(top: ${top}, right: ${right}, bottom: ${bottom}, left: ${left})`;
   }
 
-  let pageDirectives = `paper: "${paper}", flipped: ${flipped}, margin: ${marginStr}`;
+  const sizeParts: string[] = [];
+  if (props.width !== undefined) {
+    sizeParts.push(`width: ${formatTypstLength(props.width)}`);
+  }
+  if (props.height !== undefined) {
+    sizeParts.push(`height: ${formatTypstLength(props.height)}`);
+  }
+  if (props.width === undefined && props.height === undefined) {
+    const paper = props.paper || "a4";
+    sizeParts.push(`paper: "${paper}"`);
+  }
 
-  if (props.headerTypst !== undefined) {
+  let pageDirectives = `${sizeParts.join(", ")}, flipped: ${flipped}, margin: ${marginStr}`;
+
+  if (props.fill !== undefined) {
+    pageDirectives += `, fill: ${formatTypstColor(props.fill)}`;
+  }
+
+  if (props.numbering !== undefined) {
+    pageDirectives +=
+      props.numbering === null
+        ? `, numbering: none`
+        : `, numbering: "${props.numbering}"`;
+  }
+
+  if (props.headerAscent !== undefined) {
+    pageDirectives += `, header-ascent: ${formatTypstLength(props.headerAscent)}`;
+  }
+
+  if (props.footerDescent !== undefined) {
+    pageDirectives += `, footer-descent: ${formatTypstLength(props.footerDescent)}`;
+  }
+
+  if (props.headerTypst === false || props.headerAst === false) {
+    pageDirectives += `, header: none`;
+  } else if (props.headerTypst !== undefined) {
     const headerStr = compileHeaderTypst(props.headerTypst);
     if (headerStr) pageDirectives += `, header: ${headerStr}`;
   } else if (props.headerAst !== undefined) {
@@ -169,7 +212,9 @@ export const buildSectionPageDirectives = (
     if (headerStr) pageDirectives += `, header: ${headerStr}`;
   }
 
-  if (props.footerTypst !== undefined) {
+  if (props.footerTypst === false || props.footerAst === false) {
+    pageDirectives += `, footer: none`;
+  } else if (props.footerTypst !== undefined) {
     const footerStr = compileHeaderTypst(props.footerTypst);
     if (footerStr) pageDirectives += `, footer: ${footerStr}`;
   } else if (props.footerAst !== undefined) {

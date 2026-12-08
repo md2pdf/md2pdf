@@ -1,3 +1,4 @@
+import type { Checkbox, EmptyNode, Fragment, SVG } from "@m2d/mdast";
 import type {
   Delete,
   Emphasis,
@@ -24,10 +25,13 @@ import type {
 import type { Node, Parent } from "unist";
 
 export type {
+  Checkbox,
   Delete,
   Emphasis,
+  EmptyNode,
   FootnoteDefinition,
   FootnoteReference,
+  Fragment,
   Heading,
   Image,
   ImageReference,
@@ -42,6 +46,7 @@ export type {
   Root,
   RootContent,
   Strong,
+  SVG,
   Table,
   TableCell,
   TableRow,
@@ -49,6 +54,13 @@ export type {
   ThematicBreak,
 };
 export type LengthUnit = "pt" | "in" | "mm" | "cm";
+export type TypstLength = `${number}${LengthUnit}` | "auto" | (string & {});
+
+export interface SectionNode extends Parent {
+  type: "section";
+  children: RootContent[];
+  data?: ISectionProps;
+}
 
 export interface HeaderFooterAstOptions {
   readonly default?: Root;
@@ -71,6 +83,10 @@ export type FooterTypst = string | HeaderFooterTypstOptions;
 export interface ISectionProps {
   /** Paper size: "a4", "us-letter", "a5", etc. Default: "a4" */
   paper?: "a4" | "a5" | "a6" | "us-letter" | "us-legal" | string;
+  /** Custom page width (e.g. "210mm", "8.5in", 600). Overrides paper width when set. */
+  width?: TypstLength | number;
+  /** Custom page height (e.g. "297mm", "11in", 800). Overrides paper height when set. */
+  height?: TypstLength | number;
   /** Page orientation. Default: "portrait" */
   orientation?: "portrait" | "landscape";
   /** Margin specification in points, cm, or mm. E.g. "2.5cm" or { top: "2cm", ... } */
@@ -82,16 +98,28 @@ export interface ISectionProps {
         bottom?: string;
         left?: string;
       };
-  /** Pre-parsed MDAST Root for section headers (matches md2docx) */
-  headerAst?: HeaderAst;
-  /** Pre-parsed MDAST Root for section footers (matches md2docx) */
-  footerAst?: FooterAst;
-  /** Explicit raw Typst header expression or { default, first, even } targets */
-  headerTypst?: HeaderTypst;
-  /** Explicit raw Typst footer expression or { default, first, even } targets */
-  footerTypst?: FooterTypst;
+  /** Page background fill color (e.g. "#ffffff", "rgb(\"#f8fafc\")", or "none") */
+  fill?: string;
+  /** Page numbering format (e.g. "1 / 1", "i"), or null to suppress numbering */
+  numbering?: string | null;
+  /** Section page-break behavior before this section. Default: "next" */
+  pageBreak?: "next" | "odd" | "even" | "none";
+  /** Space between header and main body (e.g. "12pt") */
+  headerAscent?: TypstLength | number;
+  /** Space between footer and main body (e.g. "12pt") */
+  footerDescent?: TypstLength | number;
+  /** Pre-parsed MDAST Root for section headers (matches md2docx), or false to suppress */
+  headerAst?: HeaderAst | false;
+  /** Pre-parsed MDAST Root for section footers (matches md2docx), or false to suppress */
+  footerAst?: FooterAst | false;
+  /** Explicit raw Typst header expression or { default, first, even } targets, or false to suppress */
+  headerTypst?: HeaderTypst | false;
+  /** Explicit raw Typst footer expression or { default, first, even } targets, or false to suppress */
+  footerTypst?: FooterTypst | false;
   /** Number of layout columns (default: 1) */
   columns?: number;
+  /** Whether to promote the first H1 heading as document title if title is unset */
+  useTitle?: boolean;
   /** Page or section level plugins */
   plugins?: IPlugin[];
 }
@@ -120,6 +148,10 @@ export type WasmModuleRef =
 export interface IPdfProps {
   /** Document title metadata */
   title?: string;
+  /** Document description or subject */
+  description?: string;
+  /** Document subject */
+  subject?: string;
   /** Document author(s) */
   author?: string | string[];
   /** Document description or keywords */
@@ -193,9 +225,10 @@ export interface IPlugin {
 }
 
 /**
- * Represents the input Markdown AST tree(s) for conversion.
+ * Represents the input Markdown AST tree for conversion.
+ * Multi-section documents use `SectionNode` children inside `Root` (e.g. via `@m2p/remark-section`).
  */
-export type IInputMDAST = Root | { ast: Root; props?: ISectionProps }[];
+export type IInputMDAST = Root;
 export type OutputTypeMap = {
   uint8array: Uint8Array;
   buffer: Buffer;

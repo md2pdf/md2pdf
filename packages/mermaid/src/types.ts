@@ -29,6 +29,27 @@ export interface IMermaidPluginOptions {
   maxHeight?: string;
 
   /**
+   * Automatically rotate wide landscape diagrams (`width >= 750` and `height / width <= 0.6`)
+   * to a landscape page (`#page(flipped: true)`) when the current section is portrait.
+   * @default true
+   */
+  autoRotate?: boolean;
+
+  /**
+   * Output format embedded into Typst:
+   * - `"svg"`: Vector SVG (best for Node/resvg or small diagram counts).
+   * - `"png"`: High-DPI raster PNG via browser Canvas (avoids Typst WASM `usvg` overhead, ~10x faster).
+   * Defaults to `"png"` in browser DOM environments and `"svg"` otherwise.
+   */
+  format?: "svg" | "png";
+
+  /**
+   * Pixel scale factor when `format === "png"`.
+   * @default 2
+   */
+  scale?: number;
+
+  /**
    * Strategy when diagram rendering fails:
    * - "code": Fall back to a standard monospace code block preserving the diagram source.
    * - "warn": Emit a styled warning message.

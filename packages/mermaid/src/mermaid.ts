@@ -77,9 +77,101 @@ export const mermaidPlugin = (
   let cleanupDone = false;
 
   const diagramMap = new WeakMap<Code, string>();
+  const diagramAspectMap = new WeakMap<Code, number>();
+  const diagramWidthMap = new WeakMap<Code, number>();
+  const pngCache = new Map<string, Uint8Array>();
   const failedNodes = new WeakSet<Code>();
 
   let counter = 0;
+
+  const normalizeMermaidSvg = (
+    rawSvg: string,
+  ): {
+    svg: string;
+    aspectRatio?: number;
+    vbWidth?: number;
+    vbHeight?: number;
+  } => {
+    const viewBoxMatch = rawSvg.match(
+      /viewBox=["']\s*[-+]?(?:\d+(?:\.\d+)?|\.\d+)\s+[-+]?(?:\d+(?:\.\d+)?|\.\d+)\s+(\d+(?:\.\d+)?|\.\d+)\s+(\d+(?:\.\d+)?|\.\d+)\s*["']/i,
+    );
+    if (!viewBoxMatch) {
+      return { svg: rawSvg };
+    }
+    const vbWidth = Number.parseFloat(viewBoxMatch[1]);
+    const vbHeight = Number.parseFloat(viewBoxMatch[2]);
+    if (
+      !Number.isFinite(vbWidth) ||
+      !Number.isFinite(vbHeight) ||
+      vbWidth <= 0 ||
+      vbHeight <= 0
+    ) {
+      return { svg: rawSvg };
+    }
+    const aspectRatio = vbHeight / vbWidth;
+    const normalizedSvg = rawSvg.replace(/<svg\b([^>]*)>/i, (_full, attrs) => {
+      let updated = attrs.replace(/\bwidth\s*=\s*["']100%["']/i, "");
+      if (!/\bwidth\s*=/i.test(updated)) {
+        updated += ` width="${vbWidth}"`;
+      }
+      if (!/\bheight\s*=/i.test(updated)) {
+        updated += ` height="${vbHeight}"`;
+      }
+      return `<svg${updated}>`;
+    });
+    return { svg: normalizedSvg, aspectRatio, vbWidth, vbHeight };
+  };
+
+  const svgToPngBytes = async (
+    svg: string,
+    vbWidth?: number,
+    vbHeight?: number,
+    scale = 2,
+  ): Promise<Uint8Array | null> => {
+    if (
+      typeof document === "undefined" ||
+      typeof Image === "undefined" ||
+      !vbWidth ||
+      !vbHeight
+    ) {
+      return null;
+    }
+
+    try {
+      const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+      const img = new Image();
+      const loaded = await new Promise<boolean>((resolve) => {
+        const timer = setTimeout(() => resolve(false), 1500);
+        img.onload = () => {
+          clearTimeout(timer);
+          resolve(true);
+        };
+        img.onerror = () => {
+          clearTimeout(timer);
+          resolve(false);
+        };
+        img.src = dataUrl;
+      });
+      if (!loaded) return null;
+
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(vbWidth * scale));
+      canvas.height = Math.max(1, Math.round(vbHeight * scale));
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return null;
+
+      ctx.scale(scale, scale);
+      ctx.drawImage(img, 0, 0, vbWidth, vbHeight);
+
+      const blob = await new Promise<Blob | null>((resolve) =>
+        canvas.toBlob((b) => resolve(b), "image/png"),
+      );
+      if (!blob) return null;
+      return new Uint8Array(await blob.arrayBuffer());
+    } catch {
+      return null;
+    }
+  };
 
   const rawRenderSvg = async (code: string): Promise<string | undefined> => {
     if (options.cache instanceof Map && options.cache.has(code)) {
@@ -200,9 +292,49 @@ export const mermaidPlugin = (
         try {
           const svg = await renderSvg(value);
           if (svg?.trim()) {
+            const normalized = normalizeMermaidSvg(svg);
+            const targetFormat =
+              options.format ??
+              (typeof document !== "undefined" && !options.renderer
+                ? "png"
+                : "svg");
+
+            if (targetFormat === "png") {
+              const pngScale = options.scale ?? 2;
+              const pngKey = `${pngScale}:${normalized.svg}`;
+              const cachedPng = pngCache.get(pngKey);
+              const pngBytes =
+                cachedPng ??
+                (await svgToPngBytes(
+                  normalized.svg,
+                  normalized.vbWidth,
+                  normalized.vbHeight,
+                  pngScale,
+                ));
+              if (pngBytes) {
+                if (!cachedPng) pngCache.set(pngKey, pngBytes);
+                const virtualPath = `/mermaid/diagram_${counter++}.png`;
+                shadowFiles[virtualPath] = pngBytes;
+                diagramMap.set(node, virtualPath);
+                if (normalized.aspectRatio !== undefined) {
+                  diagramAspectMap.set(node, normalized.aspectRatio);
+                }
+                if (normalized.vbWidth !== undefined) {
+                  diagramWidthMap.set(node, normalized.vbWidth);
+                }
+                return;
+              }
+            }
+
             const virtualPath = `/mermaid/diagram_${counter++}.svg`;
-            shadowFiles[virtualPath] = new TextEncoder().encode(svg);
+            shadowFiles[virtualPath] = new TextEncoder().encode(normalized.svg);
             diagramMap.set(node, virtualPath);
+            if (normalized.aspectRatio !== undefined) {
+              diagramAspectMap.set(node, normalized.aspectRatio);
+            }
+            if (normalized.vbWidth !== undefined) {
+              diagramWidthMap.set(node, normalized.vbWidth);
+            }
             return;
           }
           failedNodes.add(node);
@@ -213,7 +345,10 @@ export const mermaidPlugin = (
     );
   };
 
-  const block = (node: RootContent): string | undefined => {
+  const block = (
+    node: RootContent,
+    context?: IPluginContext,
+  ): string | undefined => {
     if (
       node.type !== "code" ||
       !/(mermaid|mmd|mindmap)/i.test((node as Code).lang ?? "")
@@ -226,16 +361,34 @@ export const mermaidPlugin = (
 
     if (virtualPath) {
       const args: string[] = [escapeTypstString(virtualPath)];
+      const aspectRatio = diagramAspectMap.get(codeNode);
+      const vbWidth = diagramWidthMap.get(codeNode);
+      const isWideDiagram = aspectRatio !== undefined && aspectRatio <= 0.85;
+      const shouldRotate =
+        options.autoRotate !== false &&
+        context?.pageProps?.orientation !== "landscape" &&
+        vbWidth !== undefined &&
+        vbWidth >= 750 &&
+        aspectRatio !== undefined &&
+        aspectRatio <= 0.6;
+      const useMaxHeight = Boolean(options.maxHeight) && !isWideDiagram;
+
       if (options.maxWidth) {
         args.push(`width: ${options.maxWidth}`);
       }
-      if (options.maxHeight) {
+      if (useMaxHeight && options.maxHeight) {
         args.push(`height: ${options.maxHeight}`);
+        if (options.maxWidth) {
+          args.push('fit: "contain"');
+        }
       }
 
       let markup = `#image(${args.join(", ")})`;
       if (options.align && options.align !== "left") {
         markup = `#align(${options.align})[${markup}]`;
+      }
+      if (shouldRotate) {
+        markup = `#page(flipped: true, margin: 1.5cm)[\n${markup}\n]`;
       }
       return `${markup}\n\n`;
     }

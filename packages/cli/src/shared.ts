@@ -44,13 +44,20 @@ export const md2pdf = async <T extends OutputType = "buffer">(
   outputType: T = "buffer" as T,
   pluginProps?: Mdast2PdfNodePluginProps,
 ): Promise<OutputTypeMap[T]> => {
+  const resolvedPdfProps: IPdfProps = {
+    ...pdfProps,
+    font: {
+      assets: ["text", "emoji"],
+      ...pdfProps.font,
+    },
+  };
   const processor = unified().use([
     remarkParse,
     remarkGfm,
     remarkMath,
     [remarkFrontmatter, ["yaml", "toml"]],
     remarkSection,
-    [remarkPdf, outputType, pdfProps, sectionProps, pluginProps],
+    [remarkPdf, outputType, resolvedPdfProps, sectionProps, pluginProps],
   ]);
   const res = await processor.process(md);
   return (await res.result) as OutputTypeMap[T];
@@ -204,7 +211,13 @@ export const toPdfFile = async (options: ToPdfFileOptions): Promise<void> => {
     );
   }
 
-  const pdfProps: IPdfProps = { ...config.pdfProps };
+  const pdfProps: IPdfProps = {
+    ...config.pdfProps,
+    font: {
+      assets: ["text", "emoji"],
+      ...config.pdfProps?.font,
+    },
+  };
   if (config.title) pdfProps.title = config.title;
   if (config.author) pdfProps.author = config.author;
   if (config.description) pdfProps.description = config.description;

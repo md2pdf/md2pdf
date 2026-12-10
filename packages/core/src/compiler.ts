@@ -150,24 +150,39 @@ const getOrCreateCompiler = async (
   options: ICompileTypstOptions,
 ): Promise<CachedCompilerEntry> => {
   const createFresh = async (): Promise<CachedCompilerEntry> => {
-    const compiler = createTypstCompiler();
     const fontList = options.fonts || [];
     const assets = options.fontAssets ?? (isBrowserLike ? ["text"] : false);
-    const initOpts: {
-      beforeBuild: unknown[];
-      getModule?: () => unknown;
-    } = {
-      beforeBuild: [loadFonts(fontList, { assets })],
+
+    const initWithAssets = async (
+      targetAssets: ("text" | "cjk" | "emoji")[] | false,
+    ): Promise<CachedCompilerEntry> => {
+      const compiler = createTypstCompiler();
+      const initOpts: {
+        beforeBuild: unknown[];
+        getModule?: () => unknown;
+      } = {
+        beforeBuild: [loadFonts(fontList, { assets: targetAssets })],
+      };
+
+      if (options.getModule) {
+        initOpts.getModule = options.getModule;
+      } else if (options.wasmUrl || isBrowserLike) {
+        initOpts.getModule = () => getCachedBrowserModule(options.wasmUrl);
+      }
+
+      await compiler.init(initOpts as never);
+      return { compiler, prevShadows: new Set<string>() };
     };
 
-    if (options.getModule) {
-      initOpts.getModule = options.getModule;
-    } else if (options.wasmUrl || isBrowserLike) {
-      initOpts.getModule = () => getCachedBrowserModule(options.wasmUrl);
+    try {
+      return await initWithAssets(assets);
+    } catch (err) {
+      if (assets !== false) {
+        // Offline / CDN unreachable fallback: retry without remote font bundles
+        return await initWithAssets(false);
+      }
+      throw err;
     }
-
-    await compiler.init(initOpts as never);
-    return { compiler, prevShadows: new Set<string>() };
   };
 
   if (options.getModule) {

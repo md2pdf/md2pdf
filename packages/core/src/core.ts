@@ -5,7 +5,10 @@ import { DEFAULT_SECTION_PROPS, toSection } from "./section";
 
 import type {
   Definitions,
+  FooterAst,
   FootnoteDefinitions,
+  HeaderAst,
+  HeaderFooterAstOptions,
   HeadingLevelKey,
   IHeadingStyle,
   IInputMDAST,
@@ -207,17 +210,51 @@ export const toTypst = async (
     shadowFiles: { ...(pdfProps.shadowFiles || {}) },
   };
 
+  const collectHeaderFooterRoots = (
+    input: HeaderAst | FooterAst | false | undefined,
+    out: Root[],
+  ) => {
+    if (!input) return;
+    if ("type" in input && input.type === "root") {
+      out.push(input);
+    } else {
+      const opts = input as HeaderFooterAstOptions;
+      if (opts.default) out.push(opts.default);
+      if (opts.first) out.push(opts.first);
+      if (opts.even) out.push(opts.even);
+    }
+  };
+
+  const headerFooterRoots: Root[] = [];
+  collectHeaderFooterRoots(defaultPageProps.headerAst, headerFooterRoots);
+  collectHeaderFooterRoots(defaultPageProps.footerAst, headerFooterRoots);
+  for (const sec of sections) {
+    collectHeaderFooterRoots(sec.props?.headerAst, headerFooterRoots);
+    collectHeaderFooterRoots(sec.props?.footerAst, headerFooterRoots);
+  }
+
   const htmlPreprocessPlugin = rootPlugins.find(
     (p) => p.name === "@m2p/html" && p.preprocess,
   );
-  if (htmlPreprocessPlugin?.preprocess) {
-    await htmlPreprocessPlugin.preprocess(astInputs, context);
+  const runPreprocess = async (target: IInputMDAST) => {
+    if (htmlPreprocessPlugin?.preprocess) {
+      await htmlPreprocessPlugin.preprocess(target, context);
+    }
+    await Promise.all(
+      rootPlugins
+        .filter((p) => p !== htmlPreprocessPlugin && p.preprocess)
+        .map((p) => p.preprocess?.(target, context)),
+    );
+  };
+
+  await runPreprocess(astInputs);
+  for (const hfRoot of headerFooterRoots) {
+    (hfRoot as { data?: Record<string, unknown> }).data = {
+      ...(hfRoot as { data?: Record<string, unknown> }).data,
+      isHeaderFooter: true,
+    };
+    await runPreprocess(hfRoot);
   }
-  await Promise.all(
-    rootPlugins
-      .filter((p) => p !== htmlPreprocessPlugin && p.preprocess)
-      .map((p) => p.preprocess?.(astInputs, context)),
-  );
 
   if (context.shadowFiles) {
     if (pdfProps.shadowFiles) {

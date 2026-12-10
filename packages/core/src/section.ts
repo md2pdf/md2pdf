@@ -27,12 +27,16 @@ export const DEFAULT_SECTION_PROPS: ISectionProps = {
  * Expands %page% and %pages% convenience placeholders.
  */
 const expandPagePlaceholders = (markup: string): string => {
-  if (markup.includes("%page%") || markup.includes("%pages%")) {
-    return markup
+  let out = markup;
+  if (out.includes("%page%") || out.includes("%pages%")) {
+    out = out
       .replace(/%page%/g, "#context counter(page).display()")
       .replace(/%pages%/g, "#context counter(page).final().first()");
   }
-  return markup;
+  if (out.includes("\t")) {
+    out = out.replace(/\t/g, " #h(1fr) ");
+  }
+  return out;
 };
 
 /**

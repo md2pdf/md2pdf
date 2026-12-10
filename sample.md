@@ -195,6 +195,35 @@ export async function convertMarkdown(md: string): Promise<Blob> {
 }
 ```
 
+### TypeScript (With Line Numbers & Long-Line Wrapping, start line number at 10)
+
+```typescript showLineNumbers start=10
+import { toDocx } from "@m2d/core";
+import { codePlugin } from "@m2d/code";
+
+export async function compileEnterpriseDocumentWithLongConfigurationPipeline(markdownInput: string, customDocumentTitle: string): Promise<Blob> {
+  const configurationSummary = { engine: "mdast2docx-universal-compiler", theme: "github-light", lineNumbers: true, preserveWhitespace: true, autoLayout: { enabled: true, autoScaleFont: { minScale: 0.7 } } };
+  console.log("Compiling document with extended configuration pipeline:", customDocumentTitle, configurationSummary.engine, configurationSummary.theme);
+  return await toDocx(markdownInput, { plugins: [codePlugin({ lineNumbers: true, theme: "github-light" })], outputType: "blob" });
+}
+```
+
+### TypeScript (Auto-Rotate Wide Code Block)
+
+```typescript showLineNumbers autoRotate
+export const createDistributedEnterpriseDocumentPipelineConfig = (workspaceId: string, environment: "production" | "staging", concurrencyLimit = 4) => ({ workspaceId, environment, concurrencyLimit, telemetryEndpoint: "https://telemetry.md2docx.example.com/v2/ingest/events", retryPolicy: { maxAttempts: 5, backoffMs: 250 } });
+```
+
+### Git Diff (With Line Numbers & Row Shading)
+
+```diff showLineNumbers
+--- a/src/compiler.ts
++++ b/src/compiler.ts
+@@ -12,4 +12,4 @@
+-export const compile = (md: string) => toParagraph(md);
++export const compile = (md: string) => toDocx(md, { autoLayout: { enabled: true } });
+```
+
 ### Python
 
 ```python

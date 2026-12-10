@@ -371,4 +371,37 @@ describe("remarkSection / remarkLayout", () => {
     expect(pdfBytes.length).toBeGreaterThan(100);
     expect(Buffer.from(pdfBytes.slice(0, 5)).toString("ascii")).toBe("%PDF-");
   });
+
+  test("supports end and reset section syntax", async () => {
+    const processor = unified().use(remarkParse).use(remarkSection);
+    const md = [
+      "~~~layout",
+      "orientation: landscape",
+      'header: "Appendix"',
+      "~~~",
+      "",
+      "Landscape",
+      "",
+      "~~~layout end",
+      "~~~",
+      "",
+      "Default",
+      "",
+      "~~~layout reset",
+      "~~~",
+      "",
+      "Reset",
+    ].join("\n");
+
+    const tree = (await processor.run(processor.parse(md))) as Root;
+    const sections = tree.children as unknown as SectionNode[];
+    expect(sections).toHaveLength(3);
+    expect(sections[1].data).toBeUndefined();
+    expect(sections[2].data).toEqual({
+      headerAst: false,
+      footerAst: false,
+      headerTypst: false,
+      footerTypst: false,
+    });
+  });
 });

@@ -77,9 +77,8 @@ export async function POST(req: NextRequest) {
           title,
           author: "md2pdf Engine",
           font: {
-            family: "Arial",
-            monoFamily: "Consolas",
             data: fontData,
+            assets: ["text", "emoji"],
           },
         },
         {
@@ -95,8 +94,10 @@ export async function POST(req: NextRequest) {
         },
       );
 
+    const renderStart = performance.now();
     const file = await processor.process(markdown);
-    const pdfBytes = file.result as Uint8Array;
+    const pdfBytes = await (file.result as Promise<Uint8Array> | Uint8Array);
+    const renderMs = Math.round(performance.now() - renderStart);
 
     return new Response(Buffer.from(pdfBytes), {
       status: 200,
@@ -104,6 +105,7 @@ export async function POST(req: NextRequest) {
         "Content-Type": "application/pdf",
         "Content-Disposition": `inline; filename="${encodeURIComponent(title)}.pdf"`,
         "Cache-Control": "no-store, max-age=0",
+        "X-Render-Time": String(renderMs),
       },
     });
   } catch (error: unknown) {

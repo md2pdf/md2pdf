@@ -172,6 +172,21 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
     );
     context.definitions = astDefinitions;
 
+    const isHeaderFooter =
+      !Array.isArray(astInputs) &&
+      Boolean(
+        (astInputs as { data?: { isHeaderFooter?: boolean } })?.data
+          ?.isHeaderFooter,
+      );
+    if (isHeaderFooter) {
+      for (const item of urls) {
+        (item.node as { data?: Record<string, unknown> }).data = {
+          ...(item.node.data as Record<string, unknown> | undefined),
+          isHeaderFooter: true,
+        };
+      }
+    }
+
     // Resolve unique URLs concurrently
     const uniqueItems = new Map<string, Image | ImageReference>();
     for (const item of urls) {
@@ -318,12 +333,15 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
         args.push(`alt: ${escapeTypstString(cleanAlt)}`);
       }
 
-      const w = width || effectiveMaxWidth;
+      const isHeaderFooter = Boolean(nodeData?.["isHeaderFooter"]);
+      const w = width || (isHeaderFooter ? undefined : effectiveMaxWidth);
       if (w) {
         args.push(`width: ${w}`);
       }
 
-      const h = height || (w ? options.maxHeight : undefined);
+      const h =
+        height ||
+        (isHeaderFooter && !w ? "18pt" : w ? options.maxHeight : undefined);
       if (h) {
         args.push(`height: ${h}`);
       }

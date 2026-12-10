@@ -1,5 +1,21 @@
 # @m2p/remark-pdf-node
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [[`758bb86`](https://github.com/md2pdf/md2pdf/commit/758bb8635a8d5f5ddabc948b5ee66e0201b1754d)]:
+  - @m2p/core@0.2.0
+  - @m2p/mermaid-node@0.2.0
+  - @m2p/code@0.2.0
+  - @m2p/emoji@0.1.1
+  - @m2p/frontmatter@0.1.1
+  - @m2p/html-node@0.1.1
+  - @m2p/image-node@0.1.1
+  - @m2p/list@0.1.1
+  - @m2p/math@0.1.1
+  - @m2p/table@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes

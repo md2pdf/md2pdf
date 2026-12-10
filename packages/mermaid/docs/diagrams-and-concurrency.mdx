@@ -1,0 +1,27 @@
+---
+title: Diagrams & Concurrency
+description: Render Mermaid diagrams in browser PDFs with PNG/SVG output, auto-rotation, caching, and bounded concurrency.
+---
+
+# Diagrams & Concurrency
+
+`@m2p/mermaid` renders ` ```mermaid ` code blocks into high-DPI PNG or vector SVG assets for Typst compilation.
+
+## Options
+
+```typescript
+import { mermaidPlugin } from "@m2p/mermaid";
+
+const plugin = mermaidPlugin({
+  format: "png",
+  autoRotate: true,
+  concurrency: 4,
+  maxWidth: "100%",
+  maxHeight: "80%",
+});
+```
+
+- **`format`**: `"png"` (2x Canvas rasterization, fastest & most compatible) or `"svg"` (vector).
+- **`autoRotate`**: Automatically rotates wide landscape diagrams or sections for optimal page fit (can also be overridden per-block).
+- **`concurrency`**: Bounds simultaneous diagram rendering (default `4`) to prevent UI thread saturation on diagram-heavy documents.
+- **`cacheConfig`**: Supports `"both"` (memory + IndexedDB) or `"memory"` caching across recompilations.

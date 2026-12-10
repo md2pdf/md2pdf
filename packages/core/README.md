@@ -21,14 +21,16 @@
   <img alt="license" src="https://img.shields.io/npm/l/@m2p/core" />
 </p>
 
-> @m2p/core: 
+> `@m2p/core`: The core MDAST-to-Typst AST compiler, WebAssembly runtime singleton, typography engine, and plugin orchestrator for `md2pdf`.
 
 ---
 
 ## ✨ Why @m2p/core?
 
--
--
+- **Zero Headless Browser Overhead**: Compiles Markdown ASTs directly to Typst markup and vector PDF bytes via `@myriaddreamin/typst.ts` WebAssembly.
+- **Universal Runtime Parity**: Runs identically in browsers, Web Workers, Node.js, and edge runtimes with built-in `WebAssembly.Module` caching and singleton compiler reuse.
+- **DOCX-Symmetrical Typography & Headings**: Fine-grained `typography` (`fontSize`, `lineHeight`, `paragraphSpacing`, `headingAbove`, `headingBelow`, `listSpacing`) and per-level `headings` (`title`, `h1`–`h6` with `size`, `fill`, `weight`, etc.) configuration.
+- **Extensible Plugin & Concurrency Pipeline**: Deterministic `preprocess` / `toTypst` / `renderBlock` / `renderInline` hooks plus `createConcurrencyLimiter` for bounded async rendering.
 
 ---
 
@@ -75,6 +77,15 @@ function toPdf(
     - `"section"`: Strictly isolates link definitions and footnotes within the section where they are declared.
 - **`defaultPageProps`** _(optional)_: Layout options applied to sections (`paper`, `orientation`, `margin`, `headerAst`, `footerAst`, `headerTypst`, `footerTypst`, `columns`, `plugins`).
 - **`outputType`** _(optional, default: `'uint8array'`)_: Target output format (`"uint8array"`, `"buffer"`, or `"blob"`).
+
+### `toTypst(astInputs, pdfProps?, defaultPageProps?)`
+
+Generates the intermediate Typst markup string without invoking the WASM compiler — ideal when offloading WASM compilation to a Web Worker or inspecting generated Typst source.
+
+### `warmUpTypstCompiler(options?)` & `createConcurrencyLimiter(concurrency)`
+
+- **`warmUpTypstCompiler`**: Pre-fetches, caches (`CacheStorage` / memory), and initializes the `TypstCompiler` singleton in the background so the first PDF export is near-instant.
+- **`createConcurrencyLimiter`**: Bounds concurrent async operations (used by `@m2p/mermaid` and `@m2p/mermaid-node` to avoid main-thread or Chromium saturation).
 
 ---
 

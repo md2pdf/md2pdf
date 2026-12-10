@@ -1,0 +1,37 @@
+---
+title: Themes & Line Numbers
+description: Configure styled code blocks, built-in themes, line numbers, and per-block fence metadata in @m2p/code.
+---
+
+# Themes & Line Numbers
+
+`@m2p/code` renders Markdown fenced code blocks into styled Typst containers with optional language badges, preset or custom themes, and line-number gutters.
+
+## Plugin Configuration
+
+```typescript
+import { codePlugin } from "@m2p/code";
+
+const plugin = codePlugin({
+  theme: "github-dark",
+  showLineNumbers: true,
+});
+```
+
+## Per-Block Fence Meta Overrides
+
+Control line numbers on individual code fences using meta flags:
+
+```markdown
+```ts showLineNumbers start=10
+const x = 42;
+```
+
+```ts noLineNumbers
+const plain = true;
+```
+
+```ts showLineNumbers=false
+const alsoPlain = true;
+```
+```

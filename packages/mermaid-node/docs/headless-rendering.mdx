@@ -1,0 +1,22 @@
+---
+title: Headless Rendering
+description: Server-side Mermaid SVG/PNG rendering in Node.js with bounded concurrency using @m2p/mermaid-node.
+---
+
+# Headless Rendering
+
+`@m2p/mermaid-node` renders Mermaid diagrams in Node.js without a browser DOM using `beautiful-mermaid` and optional `sharp` rasterization.
+
+## Usage
+
+```typescript
+import { mermaidNodePlugin } from "@m2p/mermaid-node";
+
+const plugin = mermaidNodePlugin({
+  concurrency: 4,
+  autoRotate: true,
+});
+```
+
+- **`concurrency`**: Bounds parallel diagram rendering (default `4`) to avoid CPU/memory spikes on large documents.
+- **Zero Puppeteer Overhead**: Renders diagrams directly in Node.js for API routes, CI pipelines, and CLI builds.

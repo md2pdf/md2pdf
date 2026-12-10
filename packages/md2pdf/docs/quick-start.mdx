@@ -1,0 +1,56 @@
+---
+title: Quick Start
+description: Zero-config Markdown-to-PDF compilation in browsers and Web Workers using @m2p/md2pdf.
+---
+
+# Quick Start
+
+`@m2p/md2pdf` is the batteries-included browser orchestrator combining Unified/Remark parsing, GFM, math, frontmatter, multi-section layouts, and Typst WebAssembly compilation.
+
+## Basic Usage
+
+```typescript
+import { md2pdf } from "@m2p/md2pdf";
+
+const blob = await md2pdf("# Hello World\n\nCompiled to vector PDF.", {
+  title: "My Document",
+  paper: "a4",
+  margin: "2.5cm",
+});
+```
+
+## Typography & Heading Customization
+
+Configure global typography and per-level heading styles (`title`, `h1`–`h6`):
+
+```typescript
+const pdfBytes = await md2pdf(markdown, {
+  typography: {
+    fontSize: "10.5pt",
+    lineHeight: "0.8em",
+    paragraphSpacing: "1.2em",
+    headingAbove: "1.35em",
+    headingBelow: "0.65em",
+    listSpacing: "0.65em",
+  },
+  headings: {
+    h1: { size: "22pt", fill: "#0f172a" },
+    h2: { size: "16pt", fill: "#1e293b" },
+  },
+  outputType: "uint8array",
+});
+```
+
+## Disabling or Configuring Plugins
+
+Pass `plugins` to toggle or customize individual `@m2p/*` plugins:
+
+```typescript
+const blob = await md2pdf(markdown, {
+  plugins: {
+    emoji: false,
+    mermaid: { format: "png", autoRotate: true, concurrency: 4 },
+    table: { autoLayout: true },
+  },
+});
+```

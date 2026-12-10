@@ -1,0 +1,38 @@
+---
+title: Unified Pipeline Integration
+description: Composable Unified/Remark PDF compiler plugin for browser environments using @m2p/remark-pdf.
+---
+
+# Unified Pipeline Integration
+
+`@m2p/remark-pdf` plugs directly into `unified().use(...)` chains for browser-side Markdown-to-PDF compilation.
+
+## Usage
+
+```typescript
+import { unified } from "unified";
+import remarkParse from "remark-parse";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import remarkFrontmatter from "remark-frontmatter";
+import { remarkSection } from "@m2p/remark-section";
+import { remarkPdf } from "@m2p/remark-pdf";
+
+const file = await unified()
+  .use(remarkParse)
+  .use(remarkGfm)
+  .use(remarkMath)
+  .use(remarkFrontmatter, ["yaml", "toml"])
+  .use(remarkSection)
+  .use(remarkPdf, {
+    paper: "a4",
+    margin: "2.5cm",
+    pluginProps: {
+      emoji: false,
+      table: { autoLayout: true },
+    },
+  })
+  .process(markdown);
+
+const pdfBytes = file.result;
+```

@@ -1,0 +1,33 @@
+---
+title: Tiptap Editor Integration
+description: Export Tiptap 3 WYSIWYG documents directly to PDF with frontmatter preservation using @m2p/tiptap.
+---
+
+# Tiptap Editor Integration
+
+`@m2p/tiptap` bridges Tiptap 3 rich-text editors (`Editor` or `JSONContent`) directly to `@m2p/core` Typst PDF compilation while preserving YAML/TOML frontmatter outside the ProseMirror canvas.
+
+## Setup with `@tiptap/markdown`
+
+```typescript
+import { useEditor } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import { Markdown } from "@tiptap/markdown";
+import { PdfExtension, getPdfMarkdown, setPdfContent } from "@m2p/tiptap";
+
+const editor = useEditor({
+  extensions: [
+    PdfExtension.configure({ filename: "document.pdf" }),
+    StarterKit,
+    Markdown.configure({ markedOptions: { gfm: true } }),
+  ],
+  content: markdown,
+  contentType: "markdown",
+});
+```
+
+## Exporting & Syncing Content
+
+- **`setPdfContent(editor, markdown, { emitUpdate: false })`**: Extracts and stores frontmatter in extension storage while loading the Markdown body into Tiptap.
+- **`getPdfMarkdown(editor)`**: Recombines preserved frontmatter with the current editor Markdown.
+- **`tiptapToPdf(editor, options)` / `exportToPdf` / `downloadPdf`**: Compiles Tiptap content directly to `Uint8Array`, `Blob`, or triggers a browser download.

@@ -74,6 +74,20 @@ export const htmlPlugin = (options?: IHtmlPluginOptions): IPlugin => {
     return parser;
   };
 
+  const convertHtmlNode = (
+    node: Node,
+    context: { pdfProps?: unknown } | undefined,
+    isBlock: boolean,
+  ): string | undefined => {
+    if (node.type !== "html") return undefined;
+    const parser = getParser();
+    if (!parser) return undefined;
+    const imageMap = (
+      context?.pdfProps as { __m2pImageMap?: Map<string, string> } | undefined
+    )?.__m2pImageMap;
+    return htmlToTypst((node as Html).value || "", parser, isBlock, imageMap);
+  };
+
   return {
     name: "@m2p/html",
 
@@ -81,24 +95,10 @@ export const htmlPlugin = (options?: IHtmlPluginOptions): IPlugin => {
       preprocessHtmlAst(astInputs);
     },
 
-    block: (node: RootContent, context): string | undefined => {
-      if (node.type !== "html") return undefined;
-      const parser = getParser();
-      if (!parser) return undefined;
-      const imageMap = (
-        context?.pdfProps as { __m2pImageMap?: Map<string, string> } | undefined
-      )?.__m2pImageMap;
-      return htmlToTypst((node as Html).value || "", parser, true, imageMap);
-    },
+    block: (node: RootContent, context): string | undefined =>
+      convertHtmlNode(node, context, true),
 
-    inline: (node: Node, context): string | undefined => {
-      if (node.type !== "html") return undefined;
-      const parser = getParser();
-      if (!parser) return undefined;
-      const imageMap = (
-        context?.pdfProps as { __m2pImageMap?: Map<string, string> } | undefined
-      )?.__m2pImageMap;
-      return htmlToTypst((node as Html).value || "", parser, false, imageMap);
-    },
+    inline: (node: Node, context): string | undefined =>
+      convertHtmlNode(node, context, false),
   };
 };

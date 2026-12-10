@@ -76,6 +76,13 @@ const applyMarks = (
 /**
  * Converts an array of Tiptap inline JSONContent nodes into MDAST PhrasingContent nodes.
  */
+const convertImageNode = (node: JSONContent): Image => ({
+  type: "image",
+  url: String(node.attrs?.["src"] ?? ""),
+  alt: typeof node.attrs?.["alt"] === "string" ? node.attrs["alt"] : null,
+  title: typeof node.attrs?.["title"] === "string" ? node.attrs["title"] : null,
+});
+
 const convertInlineNodes = (
   nodes: JSONContent[] | undefined,
 ): PhrasingContent[] => {
@@ -88,15 +95,7 @@ const convertInlineNodes = (
     } else if (node.type === "hardBreak") {
       result.push({ type: "break" });
     } else if (node.type === "image") {
-      result.push({
-        type: "image",
-        url: String(node.attrs?.["src"] ?? ""),
-        alt: typeof node.attrs?.["alt"] === "string" ? node.attrs["alt"] : null,
-        title:
-          typeof node.attrs?.["title"] === "string"
-            ? node.attrs["title"]
-            : null,
-      });
+      result.push(convertImageNode(node));
     } else if (Array.isArray(node.content)) {
       result.push(...convertInlineNodes(node.content));
     } else if (typeof node.text === "string") {
@@ -213,18 +212,8 @@ const convertBlockNode = (node: JSONContent): RootContent[] => {
     case "horizontalRule":
       return [{ type: "thematicBreak" }];
 
-    case "image": {
-      const image: Image = {
-        type: "image",
-        url: String(node.attrs?.["src"] ?? ""),
-        alt: typeof node.attrs?.["alt"] === "string" ? node.attrs["alt"] : null,
-        title:
-          typeof node.attrs?.["title"] === "string"
-            ? node.attrs["title"]
-            : null,
-      };
-      return [{ type: "paragraph", children: [image] }];
-    }
+    case "image":
+      return [{ type: "paragraph", children: [convertImageNode(node)] }];
 
     case "table": {
       const rows = (node.content ?? []).map(convertTableRow);

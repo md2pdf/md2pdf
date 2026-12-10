@@ -273,6 +273,23 @@ export const mermaidPlugin = (
       scan(sec.ast);
     }
 
+    const registerDiagram = (
+      node: Code,
+      ext: "png" | "svg",
+      bytes: Uint8Array,
+      normalized: { aspectRatio?: number; vbWidth?: number },
+    ) => {
+      const virtualPath = `/mermaid/diagram_${counter++}.${ext}`;
+      shadowFiles[virtualPath] = bytes;
+      diagramMap.set(node, virtualPath);
+      if (normalized.aspectRatio !== undefined) {
+        diagramAspectMap.set(node, normalized.aspectRatio);
+      }
+      if (normalized.vbWidth !== undefined) {
+        diagramWidthMap.set(node, normalized.vbWidth);
+      }
+    };
+
     const limit = createConcurrencyLimiter(options.concurrency ?? 4);
     await Promise.all(
       codeNodes.map((node) =>
@@ -316,30 +333,17 @@ export const mermaidPlugin = (
                   ));
                 if (pngBytes) {
                   if (!cachedPng) pngCache.set(pngKey, pngBytes);
-                  const virtualPath = `/mermaid/diagram_${counter++}.png`;
-                  shadowFiles[virtualPath] = pngBytes;
-                  diagramMap.set(node, virtualPath);
-                  if (normalized.aspectRatio !== undefined) {
-                    diagramAspectMap.set(node, normalized.aspectRatio);
-                  }
-                  if (normalized.vbWidth !== undefined) {
-                    diagramWidthMap.set(node, normalized.vbWidth);
-                  }
+                  registerDiagram(node, "png", pngBytes, normalized);
                   return;
                 }
               }
 
-              const virtualPath = `/mermaid/diagram_${counter++}.svg`;
-              shadowFiles[virtualPath] = new TextEncoder().encode(
-                normalized.svg,
+              registerDiagram(
+                node,
+                "svg",
+                new TextEncoder().encode(normalized.svg),
+                normalized,
               );
-              diagramMap.set(node, virtualPath);
-              if (normalized.aspectRatio !== undefined) {
-                diagramAspectMap.set(node, normalized.aspectRatio);
-              }
-              if (normalized.vbWidth !== undefined) {
-                diagramWidthMap.set(node, normalized.vbWidth);
-              }
               return;
             }
             failedNodes.add(node);

@@ -6,7 +6,7 @@ export interface PresetTemplate {
   markdown: string;
 }
 
-export type TargetId = "md2pdf" | "remark-pdf" | "core" | "remark-pdf-node";
+export type TargetId = "md2pdf" | "remark-pdf" | "core";
 
 export interface TargetConfig {
   id: TargetId;
@@ -19,30 +19,23 @@ export const TARGETS: TargetConfig[] = [
   {
     id: "md2pdf",
     name: "@m2p/md2pdf",
-    badge: "All-in-One WASM",
+    badge: "All-in-One",
     description:
-      "Zero-config browser orchestrator with GFM, math, frontmatter, sections, and all default plugins.",
+      "Zero-config orchestrator with GFM, math, frontmatter, sections, and all default plugins.",
   },
   {
     id: "remark-pdf",
     name: "@m2p/remark-pdf",
     badge: "Unified Pipeline",
     description:
-      "Composable Unified/Remark compiler plugin with fine-grained pluginProps control.",
+      "Composable Unified/Remark compiler plugin (@m2p/remark-pdf for browser, @m2p/remark-pdf-node for Node.js).",
   },
   {
     id: "core",
     name: "@m2p/core",
     badge: "Headless AST",
     description:
-      "Minimal Typst WASM compiler operating directly on MDAST Root + SectionNodes.",
-  },
-  {
-    id: "remark-pdf-node",
-    name: "@m2p/remark-pdf-node",
-    badge: "Server Node.js API",
-    description:
-      "Server-side Node.js pipeline with native sharp, linkedom, and beautiful-mermaid.",
+      "Minimal Typst compiler operating directly on MDAST Root + SectionNodes.",
   },
 ];
 

@@ -145,25 +145,7 @@ export function PdfPlayground() {
 
         let bytes: Uint8Array;
 
-        if (selectedTarget === "remark-pdf-node") {
-          const res = await fetch("/api/convert", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              markdown: source,
-              title: "md2pdf Workbench",
-              paper,
-              margin,
-              orientation,
-              columns,
-            }),
-          });
-          if (!res.ok) {
-            const data = await res.json().catch(() => ({}));
-            throw new Error(data.error || `Server error (${res.status})`);
-          }
-          bytes = new Uint8Array(await res.arrayBuffer());
-        } else if (selectedTarget === "core") {
+        if (selectedTarget === "core") {
           const ast = unified()
             .use(remarkParse)
             .use(remarkGfm)
@@ -310,14 +292,6 @@ export function PdfPlayground() {
   const generatedCode = useMemo(() => {
     const mathPkg =
       mathEngine === "mitex-wasm" ? "@m2p/math-wasm" : "@m2p/math";
-    if (selectedTarget === "remark-pdf-node") {
-      return `import { md2pdf, toPdfFile } from "@m2p/cli";
-
-await toPdfFile(markdown, "output.pdf", {
-  pdfProps: { title: "Document" },
-  sectionProps: { paper: "${paper}", orientation: "${orientation}", margin: "${margin}", columns: ${columns} },
-});`;
-    }
     if (selectedTarget === "core") {
       return `import { toPdf } from "@m2p/core";
 import { mathPlugin } from "${mathPkg}";

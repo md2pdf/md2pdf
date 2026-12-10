@@ -92,7 +92,10 @@ export const codePlugin: CodePluginFactory = (
   const hasStroke = Boolean(borderColor) && !isZeroLength(options.strokeWidth);
   const strokeExpr = hasStroke ? `${strokeWidth} + ${borderColor}` : "none";
 
-  const block = (node: RootContent): string | undefined => {
+  const block = (
+    node: RootContent,
+    context?: { pageProps?: { orientation?: string } },
+  ): string | undefined => {
     if (node.type !== "code") return undefined;
 
     const codeNode = node as Code;
@@ -100,6 +103,33 @@ export const codePlugin: CodePluginFactory = (
     if (rawLang && excludedSet.has(rawLang.toLowerCase())) {
       return undefined;
     }
+
+    const meta = codeNode.meta ?? "";
+    const disableLineNumbers =
+      /\b(?:noLineNumbers|(?:showLineNumbers|lineNumbers|lines)=false)\b/i.test(
+        meta,
+      );
+    const enableLineNumbers =
+      /\b(?:showLineNumbers|lineNumbers|lines)(?:=true)?\b/i.test(meta);
+    const showLineNumbers = disableLineNumbers
+      ? false
+      : enableLineNumbers
+        ? true
+        : options.showLineNumbers;
+
+    const startMatch = meta.match(/\b(?:gutterStart|start)=(\d+)\b/i);
+    const gutterStart = startMatch
+      ? Number.parseInt(startMatch[1], 10)
+      : options.gutterStart;
+
+    const disableAutoRotate = /\b(?:noAutoRotate|autoRotate=false)\b/i.test(
+      meta,
+    );
+    const enableAutoRotate =
+      !disableAutoRotate &&
+      /\b(?:autoRotate|rotate|landscape)(?:=true)?\b/i.test(meta);
+    const shouldRotate =
+      enableAutoRotate && context?.pageProps?.orientation !== "landscape";
 
     const normalizedCode = normalizeCodeContent(
       codeNode.value ?? "",
@@ -114,9 +144,9 @@ export const codePlugin: CodePluginFactory = (
     }
     bodyDirectives.push(`#set text(${textProps.join(", ")})`);
 
-    if (options.showLineNumbers) {
+    if (showLineNumbers) {
       const lineCount = normalizedCode.split("\n").length;
-      const start = Math.max(0, Math.floor(options.gutterStart));
+      const start = Math.max(0, Math.floor(gutterStart));
       const maxLineNum = start + lineCount - 1;
       const digits = String(Math.max(1, maxLineNum)).length;
       const gutterWidth = `${Math.max(1.5, digits * 0.65 + 0.4).toFixed(2)}em`;
@@ -131,6 +161,7 @@ export const codePlugin: CodePluginFactory = (
     const bodyContent = `${bodyDirectives.join("\n")}\n${fenced}`;
     const showBadge = options.showLanguageBadge && rawLang.length > 0;
 
+    let renderedBlock: string;
     if (showBadge) {
       const displayLabel =
         options.langAliases?.[rawLang] ??
@@ -141,10 +172,16 @@ export const codePlugin: CodePluginFactory = (
       const headerBlock = `#block(fill: ${headerBgColor}, inset: (x: ${inset}, y: 5pt), width: 100%${headerStroke})[#text(size: 7.5pt, weight: "bold", fill: ${headerTextColor})[${escapeTypstText(displayLabel)}]]`;
       const innerBlock = `#block(inset: ${inset}, width: 100%)[\n${bodyContent}\n]`;
 
-      return `#block(fill: ${bgColor}, stroke: ${strokeExpr}, radius: ${radius}, width: 100%, clip: true, breakable: ${options.breakable})[\n${headerBlock}\n${innerBlock}\n]\n\n`;
+      renderedBlock = `#block(fill: ${bgColor}, stroke: ${strokeExpr}, radius: ${radius}, width: 100%, clip: true, breakable: ${options.breakable})[\n${headerBlock}\n${innerBlock}\n]`;
+    } else {
+      renderedBlock = `#block(fill: ${bgColor}, stroke: ${strokeExpr}, radius: ${radius}, inset: ${inset}, width: 100%, clip: true, breakable: ${options.breakable})[\n${bodyContent}\n]`;
     }
 
-    return `#block(fill: ${bgColor}, stroke: ${strokeExpr}, radius: ${radius}, inset: ${inset}, width: 100%, clip: true, breakable: ${options.breakable})[\n${bodyContent}\n]\n\n`;
+    if (shouldRotate) {
+      return `#page(flipped: true, margin: 1.5cm)[\n${renderedBlock}\n]\n\n`;
+    }
+
+    return `${renderedBlock}\n\n`;
   };
 
   const inline = (node: Node): string | undefined => {

@@ -242,5 +242,72 @@ describe("@m2p/code", () => {
       expect(typst).toContain("#show raw.line: it => grid(");
       expect(typst).toContain("```ts\nconst x = 42;\nconsole.log(x);\n```");
     });
+
+    test("supports per-block meta overrides (noLineNumbers, =false, start=N)", () => {
+      const ctx = {} as Parameters<
+        NonNullable<ReturnType<typeof codePlugin>["block"]>
+      >[1];
+      const plugin = codePlugin({ showLineNumbers: true });
+      const disabledTypst = plugin.block?.(
+        {
+          type: "code",
+          lang: "ts",
+          meta: "noLineNumbers",
+          value: "const a = 1;",
+        } as Code,
+        ctx,
+      );
+      expect(disabledTypst).not.toContain("#show raw.line:");
+
+      const falseTypst = plugin.block?.(
+        {
+          type: "code",
+          lang: "ts",
+          meta: "showLineNumbers=false",
+          value: "const b = 2;",
+        } as Code,
+        ctx,
+      );
+      expect(falseTypst).not.toContain("#show raw.line:");
+
+      const defaultOffPlugin = codePlugin({ showLineNumbers: false });
+      const startTypst = defaultOffPlugin.block?.(
+        {
+          type: "code",
+          lang: "ts",
+          meta: "showLineNumbers start=15",
+          value: "const c = 3;",
+        } as Code,
+        ctx,
+      );
+      expect(startTypst).toContain("#show raw.line: it => grid(");
+      expect(startTypst).toContain("it.number + 14");
+    });
+
+    test("auto-rotates wide code blocks when autoRotate meta flag is set", () => {
+      const plugin = codePlugin();
+      const rotated = plugin.block?.(
+        {
+          type: "code",
+          lang: "typescript",
+          meta: "showLineNumbers autoRotate",
+          value: "export const longConfig = { a: 1 };",
+        } as Code,
+        { pdfProps: {}, pageProps: { orientation: "portrait" } },
+      );
+      expect(rotated).toContain("#page(flipped: true, margin: 1.5cm)[");
+      expect(rotated).toContain("#show raw.line: it => grid(");
+
+      const alreadyLandscape = plugin.block?.(
+        {
+          type: "code",
+          lang: "typescript",
+          meta: "autoRotate",
+          value: "export const longConfig = { a: 1 };",
+        } as Code,
+        { pdfProps: {}, pageProps: { orientation: "landscape" } },
+      );
+      expect(alreadyLandscape).not.toContain("#page(flipped: true");
+    });
   });
 });

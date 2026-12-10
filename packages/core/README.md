@@ -69,7 +69,8 @@ function toPdf(
 
 - **`astInputs`**: An MDAST `Root` node, or an array of section descriptors `{ ast: Root, props?: ISectionProps }[]` for multi-section documents.
 - **`pdfProps`** _(optional)_: Global document properties passed to Typst compiler:
-  - `title`, `author`, `description`, `keywords`, `date`, `font`, etc.
+  - `title`, `author`, `description`, `keywords`, `date`, `typography`, `headings`.
+  - `font` _(optional)_: `{ family?, monoFamily?, size?, data?: Uint8Array[], assets?: ("text" | "cjk" | "emoji")[] | false }`. `data` preloads `.ttf`/`.otf`/`.ttc`/`.otc` buffers into Typst; `assets` enables Typst font bundles (defaults to `["text"]` in browsers and `false` in Node, with automatic fallback to `assets: false` if remote bundles are unreachable offline).
   - `wasmUrl` _(optional)_: Explicit URL to the Typst WebAssembly module (`typst_ts_web_compiler_bg.wasm`). In browser and edge environments, if omitted it defaults to fetching from the official jsDelivr CDN (`https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm`), with automatic fallback to the GitHub raw backup CDN (`https://raw.githubusercontent.com/md2pdf/md2pdf/main/typst_ts_web_compiler_bg.wasm`).
   - `getModule` _(optional)_: Advanced resolver callback returning `WasmModuleRef` (`string | Request | Response | BufferSource | WebAssembly.Module`) or a Promise. Takes precedence over `wasmUrl`.
   - `definitionsScope` _(`"shared" | "section"`, default: `"shared"`)_: Controls the visibility and resolution scope of Markdown reference link definitions (`[ref]: url`) and footnotes across multiple sections:

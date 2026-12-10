@@ -20,6 +20,14 @@ pnpx @m2p/cli README.md -o output.pdf
 - `--margin <value>`: Page margin (e.g. `2.5cm`, `1in`).
 - `--orientation <mode>`: `portrait` or `landscape`.
 - `--columns <count>`: Number of layout columns.
+- `--font-dir <dir>`: Directory of `.ttf`/`.otf`/`.ttc`/`.otc` fonts to preload into Typst.
+
+## Font Loading & Offline Support
+
+By default, `@m2p/cli` sets `pdfProps.font.assets` to `["text", "emoji"]` so standard prose, LaTeX math, monospace code blocks, and emojis work immediately without `--font-dir`.
+
+- To use custom brand fonts, pass `--font-dir ./fonts` (or `fontDir` in `md2pdf.config.ts`) and set `pdfProps.font.family` / `monoFamily`.
+- In offline environments, if remote Typst font bundles cannot be fetched, `@m2p/core` automatically falls back to `assets: false` and uses any local fonts loaded via `--font-dir` or `pdfProps.font.data`.
 
 ## Programmatic Node.js API
 

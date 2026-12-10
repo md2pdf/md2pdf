@@ -41,6 +41,21 @@ const pdfBytes = await md2pdf(markdown, {
 });
 ```
 
+## Custom Fonts & Assets
+
+In browsers, preload `.ttf`/`.otf` buffers as `Uint8Array[]` and optionally enable `"text"` / `"emoji"` Typst font asset bundles:
+
+```typescript
+const pdfBytes = await md2pdf(markdown, {
+  font: {
+    family: "Lato",
+    monoFamily: "JetBrains Mono",
+    data: [latoRegularBytes, latoBoldBytes, monoBytes],
+    assets: ["text", "emoji"],
+  },
+});
+```
+
 ## Disabling or Configuring Plugins
 
 Pass `plugins` to toggle or customize individual `@m2p/*` plugins:

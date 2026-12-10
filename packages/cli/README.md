@@ -123,6 +123,15 @@ export default defineConfig({
 
 ---
 
+## 🔤 Font Loading & Offline Behavior
+
+By default, `md2pdf` and `toPdfFile` enable Typst's `["text", "emoji"]` font asset bundles (`pdfProps.font.assets`) so body text, math, monospace code blocks, and emojis render out-of-the-box without configuration.
+
+- **Custom local fonts (`--font-dir` / `fontDir`):** Pass `--font-dir ./fonts` (or `fontDir: "./fonts"` in config) to preload all `.ttf`, `.otf`, `.ttc`, and `.otc` files from a directory alongside `pdfProps.font.family` / `monoFamily`.
+- **Offline / Air-gapped environments:** If CDN font asset bundles are unreachable, `@m2p/core` automatically falls back to `assets: false` using any locally supplied `fontDir` / `pdfProps.font.data` buffers. You can also opt out explicitly via `pdfProps: { font: { assets: false } }`.
+
+---
+
 ## License
 
 This library is licensed under the MIT open-source license.

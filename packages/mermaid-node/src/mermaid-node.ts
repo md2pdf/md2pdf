@@ -4,6 +4,7 @@ import {
   simpleCleanup,
 } from "@m2d/cache";
 import {
+  createConcurrencyLimiter,
   escapeTypstString,
   type IInputMDAST,
   type IPlugin,
@@ -203,37 +204,40 @@ export const mermaidPlugin = (
       scan(sec.ast);
     }
 
+    const limit = createConcurrencyLimiter(options.concurrency ?? 4);
     await Promise.all(
-      codeNodes.map(async (node) => {
-        let value = node.value || "";
+      codeNodes.map((node) =>
+        limit(async () => {
+          let value = node.value || "";
 
-        if (
-          node.lang?.toLowerCase() === "mindmap" &&
-          !/^\s*mindmap\b/i.test(value)
-        ) {
-          value = `mindmap\n${value}`;
-        }
-
-        if (!/^mindmap|gantt|gitGraph|timeline/i.test(value.trimStart())) {
-          value = value
-            .split("\n")
-            .map((line) => line.trim())
-            .join("\n");
-        }
-
-        try {
-          const svg = await renderSvg(value);
-          if (svg?.trim()) {
-            const virtualPath = `/mermaid/diagram_${counter++}.svg`;
-            shadowFiles[virtualPath] = new TextEncoder().encode(svg);
-            diagramMap.set(node, virtualPath);
-            return;
+          if (
+            node.lang?.toLowerCase() === "mindmap" &&
+            !/^\s*mindmap\b/i.test(value)
+          ) {
+            value = `mindmap\n${value}`;
           }
-          failedNodes.add(node);
-        } catch {
-          failedNodes.add(node);
-        }
-      }),
+
+          if (!/^mindmap|gantt|gitGraph|timeline/i.test(value.trimStart())) {
+            value = value
+              .split("\n")
+              .map((line) => line.trim())
+              .join("\n");
+          }
+
+          try {
+            const svg = await renderSvg(value);
+            if (svg?.trim()) {
+              const virtualPath = `/mermaid/diagram_${counter++}.svg`;
+              shadowFiles[virtualPath] = new TextEncoder().encode(svg);
+              diagramMap.set(node, virtualPath);
+              return;
+            }
+            failedNodes.add(node);
+          } catch {
+            failedNodes.add(node);
+          }
+        }),
+      ),
     );
   };
 

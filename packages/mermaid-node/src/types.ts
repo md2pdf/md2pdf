@@ -97,4 +97,10 @@ export interface IMermaidNodePluginOptions {
    * @default 43200 (30 days)
    */
   maxAgeMinutes?: number;
+
+  /**
+   * Maximum number of concurrent Mermaid renders.
+   * @default 4
+   */
+  concurrency?: number;
 }

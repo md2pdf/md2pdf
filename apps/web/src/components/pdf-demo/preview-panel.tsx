@@ -14,7 +14,13 @@ import { highlight } from "sugar-high";
 import { TARGETS } from "./constants";
 import { MetadataInspector } from "./metadata-inspector";
 import { TiptapRichEditor } from "./tiptap-rich-editor";
-import type { FontPreset, PresetId, TargetId, ViewMode } from "./types";
+import type {
+  FontPreset,
+  HeaderFooterMode,
+  PresetId,
+  TargetId,
+  ViewMode,
+} from "./types";
 
 interface PreviewPanelProps {
   viewMode: ViewMode;
@@ -37,6 +43,7 @@ interface PreviewPanelProps {
   listSpacing: string;
   autoLayoutTables: boolean;
   autoOrientMermaid: boolean;
+  headerFooterMode: HeaderFooterMode;
   typstSource: string;
   generatedCode: string;
   pdfUrl: string | null;
@@ -58,6 +65,7 @@ interface PreviewPanelProps {
   onChangeListSpacing: (v: string) => void;
   onToggleAutoLayoutTables: (v: boolean) => void;
   onToggleAutoOrientMermaid: (v: boolean) => void;
+  onChangeHeaderFooterMode: (v: HeaderFooterMode) => void;
   onCompilePdf: () => void;
 }
 
@@ -82,6 +90,7 @@ export const PreviewPanel = ({
   listSpacing,
   autoLayoutTables,
   autoOrientMermaid,
+  headerFooterMode,
   typstSource,
   generatedCode,
   pdfUrl,
@@ -103,6 +112,7 @@ export const PreviewPanel = ({
   onChangeListSpacing,
   onToggleAutoLayoutTables,
   onToggleAutoOrientMermaid,
+  onChangeHeaderFooterMode,
   onCompilePdf,
 }: PreviewPanelProps) => {
   const [copiedCode, setCopiedCode] = useState(false);
@@ -225,6 +235,7 @@ export const PreviewPanel = ({
           listSpacing={listSpacing}
           autoLayoutTables={autoLayoutTables}
           autoOrientMermaid={autoOrientMermaid}
+          headerFooterMode={headerFooterMode}
           onToggleCoverPage={onToggleCoverPage}
           onToggleInfoBox={onToggleInfoBox}
           onChangePaper={onChangePaper}
@@ -240,6 +251,7 @@ export const PreviewPanel = ({
           onChangeListSpacing={onChangeListSpacing}
           onToggleAutoLayoutTables={onToggleAutoLayoutTables}
           onToggleAutoOrientMermaid={onToggleAutoOrientMermaid}
+          onChangeHeaderFooterMode={onChangeHeaderFooterMode}
           onInsertFrontmatter={() => {
             const sampleHeader = `---
 title: "Project Architectural Overview"

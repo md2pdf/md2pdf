@@ -4,6 +4,8 @@ title: "Markdown to PDF Syntax Showcase"
 description: "A comprehensive reference document demonstrating all Markdown, Math, Mermaid diagrams, images, and extended MDAST syntax compiled to publication-grade PDF via md2pdf and Typst WebAssembly."
 author: "Mayank Kumar Chaudhari"
 date: "2026-12-08"
+header: "**md2pdf** — Publication-Grade Markdown to PDF"
+footer: "with 💖 by [Mayank Kumar Chaudhari](https://mayankchaudhari.com) • Page %page% of %pages%"
 categories: [Markdown, PDF, Typst, Syntax, Reference]
 tags: [md2pdf, mdast, typst, wasm, unified, remark]
 ---

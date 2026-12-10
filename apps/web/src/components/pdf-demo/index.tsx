@@ -57,6 +57,8 @@ export function PdfDemo() {
     setAutoLayoutTables,
     autoOrientMermaid,
     setAutoOrientMermaid,
+    headerFooterMode,
+    setHeaderFooterMode,
     enableIdbCache,
     setEnableIdbCache,
     cacheVersion,
@@ -157,6 +159,7 @@ export function PdfDemo() {
           listSpacing={listSpacing}
           autoLayoutTables={autoLayoutTables}
           autoOrientMermaid={autoOrientMermaid}
+          headerFooterMode={headerFooterMode}
           typstSource={typstSource}
           generatedCode={generatedCode}
           pdfUrl={pdfUrl}
@@ -178,6 +181,7 @@ export function PdfDemo() {
           onChangeListSpacing={setListSpacing}
           onToggleAutoLayoutTables={setAutoLayoutTables}
           onToggleAutoOrientMermaid={setAutoOrientMermaid}
+          onChangeHeaderFooterMode={setHeaderFooterMode}
           onCompilePdf={handleCompilePdf}
         />
 

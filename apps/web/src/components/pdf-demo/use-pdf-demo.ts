@@ -23,6 +23,7 @@ import {
 import type {
   ExecutionMode,
   FontPreset,
+  HeaderFooterMode,
   MathEngine,
   MermaidFormat,
   PluginId,
@@ -41,6 +42,25 @@ const LATO_URLS = [
 
 const FONT_CACHE_NAME = "m2p-typst-fonts-v1";
 const cachedFontMap = new Map<FontPreset, Uint8Array[]>();
+let cachedLogoBytes: Uint8Array | null = null;
+const PDF_LOGO_URL =
+  "https://raw.githubusercontent.com/md2pdf/md2pdf/main/apps/web/public/logo.png";
+
+const loadLogoBytes = async (): Promise<Uint8Array | null> => {
+  if (cachedLogoBytes) return cachedLogoBytes;
+  for (const url of ["/logo.png", PDF_LOGO_URL]) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) {
+        cachedLogoBytes = new Uint8Array(await res.arrayBuffer());
+        return cachedLogoBytes;
+      }
+    } catch {
+      // try next source
+    }
+  }
+  return null;
+};
 
 const fetchCachedFontBytes = async (
   url: string,
@@ -156,7 +176,7 @@ function generateSnippet(opts: {
       .map((p) => `    ${p.id}: false,`)
       .join("\n");
 
-    return `import { md2pdf } from "md2pdf";
+    return `import { md2pdf } from "@m2p/md2pdf";
 
 const pdfBytes = await md2pdf(markdown, {
   paper: "${paper}",
@@ -206,24 +226,44 @@ const file = await unified()
 const pdfBytes = file.result;`;
   }
 
-  // target === "core"
-  const imports = activePlugins
-    .map((p) => {
-      if (p.id === "math" && mathEngine === "math-wasm") {
-        return `import { mathWasmPlugin } from "@m2p/math-wasm";`;
-      }
-      if (p.id === "html" && isNode) {
-        return `import { htmlNodePlugin as htmlPlugin } from "@m2p/html-node";`;
-      }
-      if (p.id === "image" && isNode) {
-        return `import { imageNodePlugin as imagePlugin } from "@m2p/image-node";`;
-      }
-      if (p.id === "mermaid" && isNode) {
-        return `import { mermaidNodePlugin as mermaidPlugin } from "@m2p/mermaid-node";`;
-      }
-      return `import { ${p.fnName} } from "${p.name}";`;
-    })
-    .join("\n");
+  // target === "mdast2pdf"
+  const browserPlugins: string[] = [];
+  const nodePlugins: string[] = [];
+  let useWasmMath = false;
+
+  for (const p of activePlugins) {
+    if (p.id === "math" && mathEngine === "math-wasm") {
+      useWasmMath = true;
+    } else if (
+      isNode &&
+      (p.id === "html" || p.id === "image" || p.id === "mermaid")
+    ) {
+      nodePlugins.push(p.fnName);
+    } else {
+      browserPlugins.push(p.fnName);
+    }
+  }
+
+  const importLines = [
+    `import { toPdf } from "mdast2pdf";`,
+    `import { unified } from "unified";`,
+    `import remarkParse from "remark-parse";`,
+    `import remarkGfm from "remark-gfm";`,
+    `import { remarkSection } from "@m2p/remark-section";`,
+  ];
+  if (browserPlugins.length > 0) {
+    importLines.push(
+      `import { ${browserPlugins.join(", ")} } from "mdast2pdf/plugins";`,
+    );
+  }
+  if (nodePlugins.length > 0) {
+    importLines.push(
+      `import { ${nodePlugins.join(", ")} } from "mdast2pdf/plugins/node";`,
+    );
+  }
+  if (useWasmMath) {
+    importLines.push(`import { mathWasmPlugin } from "mdast2pdf/math-wasm";`);
+  }
 
   const pluginCalls = activePlugins
     .map((p) => {
@@ -237,12 +277,7 @@ const pdfBytes = file.result;`;
     })
     .join("\n");
 
-  return `import { toPdf } from "@m2p/core";
-import { unified } from "unified";
-import remarkParse from "remark-parse";
-import remarkGfm from "remark-gfm";
-import { remarkSection } from "@m2p/remark-section";
-${imports}
+  return `${importLines.join("\n")}
 
 const processor = unified()
   .use(remarkParse)
@@ -301,6 +336,8 @@ export const usePdfDemo = () => {
   const [listSpacing, setListSpacing] = useState("0.65em");
   const [autoLayoutTables, setAutoLayoutTables] = useState(true);
   const [autoOrientMermaid, setAutoOrientMermaid] = useState(true);
+  const [headerFooterMode, setHeaderFooterMode] =
+    useState<HeaderFooterMode>("typst");
 
   // Cache state
   const [enableIdbCache, setEnableIdbCache] = useState(true);
@@ -423,6 +460,7 @@ export const usePdfDemo = () => {
     setListSpacing("0.65em");
     setAutoLayoutTables(true);
     setAutoOrientMermaid(true);
+    setHeaderFooterMode("typst");
     setErrorMsg(null);
     setTiming(null);
     setTypstSource("");
@@ -461,7 +499,10 @@ export const usePdfDemo = () => {
       let networkTimeMs = 0;
 
       if (executionMode === "client") {
-        const fontData = await loadBrowserFonts(fontPreset);
+        const [fontData, logoBytes] = await Promise.all([
+          loadBrowserFonts(fontPreset),
+          loadLogoBytes(),
+        ]);
         const renderStart = performance.now();
 
         const processor = unified().use([
@@ -479,6 +520,11 @@ export const usePdfDemo = () => {
             : fontPreset === "libertinus"
               ? "Libertinus Serif"
               : "Arial";
+
+        const shadowFiles: Record<string, Uint8Array> = {};
+        if (logoBytes) {
+          shadowFiles["/logo.png"] = logoBytes;
+        }
 
         const pdfProps = {
           title: "md2pdf Document Showcase",
@@ -502,7 +548,7 @@ export const usePdfDemo = () => {
             h1: { fill: headingFill },
             h2: { fill: headingFill },
           },
-          shadowFiles: {} as Record<string, Uint8Array>,
+          shadowFiles,
         } as IPdfProps;
 
         const useWasmMath = enabledPlugins.math && mathEngine === "math-wasm";
@@ -542,12 +588,34 @@ export const usePdfDemo = () => {
           plugins.unshift(mathWasmPlugin());
         }
 
+        const headerFooterSectionProps: Record<string, unknown> = {};
+        if (headerFooterMode === "typst") {
+          headerFooterSectionProps.headerTypst = logoBytes
+            ? 'grid(columns: (auto, 1fr), gutter: 8pt, align: horizon, image("/logo.png", height: 14pt), align(right, text(size: 8.5pt, fill: rgb("#64748b"))[*md2pdf* — Publication-Grade Markdown to PDF]))'
+            : 'align(right, text(size: 8.5pt, fill: rgb("#64748b"))[*md2pdf* — Publication-Grade Markdown to PDF])';
+          headerFooterSectionProps.footerTypst =
+            'grid(columns: (1fr, auto), align: horizon, text(size: 8.5pt, fill: rgb("#64748b"))[with 💖 by #link("https://mayankchaudhari.com")[Mayank Kumar Chaudhari]], text(size: 8.5pt, fill: rgb("#64748b"))[Page #context counter(page).display() of #context counter(page).final().first()])';
+        } else if (
+          headerFooterMode === "ast" ||
+          headerFooterMode === "markdown"
+        ) {
+          headerFooterSectionProps.headerAst = processor.parse(
+            `![md2pdf](${PDF_LOGO_URL})\t**md2pdf** — Publication-Grade Markdown to PDF`,
+          ) as Root;
+          headerFooterSectionProps.footerAst = processor.parse(
+            "with 💖 by [Mayank Kumar Chaudhari](https://mayankchaudhari.com)\tPage %page% of %pages%",
+          ) as Root;
+        } else if (headerFooterMode === "none") {
+          headerFooterSectionProps.headerTypst = false;
+          headerFooterSectionProps.footerTypst = false;
+        }
+
         const generatedTypst = await toTypst(tree, pdfProps, {
           paper,
           margin,
           orientation,
           columns,
-          footerTypst: "context align(center, counter(page).display())",
+          ...headerFooterSectionProps,
           plugins,
         });
         setTypstSource(generatedTypst);
@@ -650,6 +718,7 @@ export const usePdfDemo = () => {
     listSpacing,
     autoLayoutTables,
     autoOrientMermaid,
+    headerFooterMode,
     columns,
     enableIdbCache,
     enabledPlugins,
@@ -749,6 +818,8 @@ export const usePdfDemo = () => {
     setAutoLayoutTables,
     autoOrientMermaid,
     setAutoOrientMermaid,
+    headerFooterMode,
+    setHeaderFooterMode,
     enableIdbCache,
     setEnableIdbCache,
     cacheVersion,

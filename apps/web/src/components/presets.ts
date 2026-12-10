@@ -6,7 +6,7 @@ export interface PresetTemplate {
   markdown: string;
 }
 
-export type TargetId = "md2pdf" | "remark-pdf" | "core";
+export type TargetId = "md2pdf" | "remark-pdf" | "mdast2pdf";
 
 export interface TargetConfig {
   id: TargetId;
@@ -31,11 +31,11 @@ export const TARGETS: TargetConfig[] = [
       "Composable Unified/Remark compiler plugin (@m2p/remark-pdf for browser, @m2p/remark-pdf-node for Node.js).",
   },
   {
-    id: "core",
-    name: "@m2p/core",
-    badge: "Headless AST",
+    id: "mdast2pdf",
+    name: "mdast2pdf",
+    badge: "Core AST",
     description:
-      "Minimal Typst compiler operating directly on MDAST Root + SectionNodes.",
+      "Umbrella Typst compiler + plugins operating directly on MDAST Root + SectionNodes.",
   },
 ];
 

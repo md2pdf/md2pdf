@@ -12,7 +12,7 @@ import {
   User,
 } from "lucide-react";
 import { useMemo } from "react";
-import type { FontPreset } from "./types";
+import type { FontPreset, HeaderFooterMode } from "./types";
 
 interface MetadataInspectorProps {
   markdown: string;
@@ -31,6 +31,7 @@ interface MetadataInspectorProps {
   listSpacing: string;
   autoLayoutTables: boolean;
   autoOrientMermaid: boolean;
+  headerFooterMode: HeaderFooterMode;
   onToggleCoverPage: () => void;
   onToggleInfoBox: () => void;
   onChangePaper: (v: string) => void;
@@ -46,6 +47,7 @@ interface MetadataInspectorProps {
   onChangeListSpacing: (v: string) => void;
   onToggleAutoLayoutTables: (v: boolean) => void;
   onToggleAutoOrientMermaid: (v: boolean) => void;
+  onChangeHeaderFooterMode: (v: HeaderFooterMode) => void;
   onInsertFrontmatter: () => void;
 }
 
@@ -66,6 +68,7 @@ export const MetadataInspector = ({
   listSpacing,
   autoLayoutTables,
   autoOrientMermaid,
+  headerFooterMode,
   onToggleCoverPage,
   onToggleInfoBox,
   onChangePaper,
@@ -81,6 +84,7 @@ export const MetadataInspector = ({
   onChangeListSpacing,
   onToggleAutoLayoutTables,
   onToggleAutoOrientMermaid,
+  onChangeHeaderFooterMode,
   onInsertFrontmatter,
 }: MetadataInspectorProps) => {
   const metadata = useMemo(() => {
@@ -182,6 +186,28 @@ export const MetadataInspector = ({
             <option value={1}>Columns: 1</option>
             <option value={2}>Columns: 2</option>
             <option value={3}>Columns: 3</option>
+          </select>
+
+          <select
+            value={headerFooterMode}
+            onChange={(e) =>
+              onChangeHeaderFooterMode(e.target.value as HeaderFooterMode)
+            }
+            className="bg-background border border-border rounded-md px-2 py-1.5"
+            title="Choose how headers, footers, logo, and page numbers are added"
+          >
+            <option value="typst">
+              Header/Footer: Raw Typst (Logo + Link + Pages)
+            </option>
+            <option value="ast">
+              Header/Footer: MDAST (headerAst / footerAst)
+            </option>
+            <option value="markdown">
+              Header/Footer: Remark (headerMarkdown / footerMarkdown)
+            </option>
+            <option value="frontmatter">Header/Footer: YAML Frontmatter</option>
+            <option value="section">Header/Footer: ~~~section Fences</option>
+            <option value="none">Header/Footer: Suppressed (false)</option>
           </select>
 
           <select

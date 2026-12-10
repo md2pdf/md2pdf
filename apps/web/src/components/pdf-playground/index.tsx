@@ -145,7 +145,7 @@ export function PdfPlayground() {
 
         let bytes: Uint8Array;
 
-        if (selectedTarget === "core") {
+        if (selectedTarget === "mdast2pdf") {
           const ast = unified()
             .use(remarkParse)
             .use(remarkGfm)
@@ -290,11 +290,9 @@ export function PdfPlayground() {
   };
 
   const generatedCode = useMemo(() => {
-    const mathPkg =
-      mathEngine === "mitex-wasm" ? "@m2p/math-wasm" : "@m2p/math";
-    if (selectedTarget === "core") {
-      return `import { toPdf } from "@m2p/core";
-import { mathPlugin } from "${mathPkg}";
+    if (selectedTarget === "mdast2pdf") {
+      return `import { toPdf } from "mdast2pdf";
+import { mathPlugin } from "${mathEngine === "mitex-wasm" ? "mdast2pdf/math-wasm" : "mdast2pdf/plugins"}";
 import { unified } from "unified";
 import remarkParse from "remark-parse";
 

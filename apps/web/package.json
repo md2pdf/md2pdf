@@ -37,6 +37,7 @@
     "fumadocs-ui": "16.19.11",
     "katex": "^0.19.1",
     "lucide-react": "^1.88.0",
+    "mdast2pdf": "workspace:*",
     "next": "16.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

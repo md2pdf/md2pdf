@@ -86,7 +86,6 @@ export async function POST(req: NextRequest) {
           margin,
           orientation,
           columns,
-          footerTypst: "context align(center, counter(page).display())",
         },
         {
           image: { maxWidth: "100%", align: "center", errorMode: "warn" },

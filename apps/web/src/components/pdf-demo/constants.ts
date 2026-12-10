@@ -66,6 +66,19 @@ Important note: <mark style="background-color: #fef08a;">Highlighted text render
 
 > [!TIP]
 > Switch between **Browser (WASM)** and **Node.js API** below — the runtime automatically selects browser or Node plugin implementations.
+
+## 6. Headers, Footers & Page Numbers
+Headers and footers can be configured via \`sectionProps\` (\`headerTypst\` / \`footerTypst\`, \`headerAst\` / \`footerAst\`, or \`headerMarkdown\` / \`footerMarkdown\`), YAML frontmatter (\`header:\` / \`footer:\`), or per-section \`~~~section\` overrides:
+
+~~~section
+header: "**md2pdf** — Custom Section Header"
+footer: "with 💖 by [Mayank Kumar Chaudhari](https://mayankchaudhari.com) • Page %page% of %pages%"
+~~~
+
+This section overrides the document header and footer inline, and you can suppress either with \`header: false\` or \`footer: false\`, or revert with \`~~~section reset\`.
+
+~~~section reset
+~~~
 `;
 
 export const PRESETS = [
@@ -109,10 +122,10 @@ export const TARGETS: TargetOption[] = [
     desc: "Batteries-included Markdown to PDF converter for browser & client applications",
   },
   {
-    id: "core",
-    name: "@m2p/core",
+    id: "mdast2pdf",
+    name: "mdast2pdf",
     badge: "Core AST",
-    desc: "Low-level AST compiler (toPdf / toTypst) for custom Unified/Remark pipelines",
+    desc: "Umbrella AST compiler (toPdf / toTypst) + plugins for custom Unified/Remark pipelines",
   },
   {
     id: "remark-pdf",

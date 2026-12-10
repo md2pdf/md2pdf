@@ -2,13 +2,21 @@ import type { PRESETS } from "./constants";
 
 export type PresetId = (typeof PRESETS)[number]["id"];
 
-export type TargetId = "md2pdf" | "core" | "remark-pdf";
+export type TargetId = "md2pdf" | "mdast2pdf" | "remark-pdf";
 
 export type MathEngine = "math" | "math-wasm";
 
 export type MermaidFormat = "png" | "svg";
 
 export type FontPreset = "lato" | "libertinus" | "arial";
+
+export type HeaderFooterMode =
+  | "typst"
+  | "ast"
+  | "markdown"
+  | "frontmatter"
+  | "section"
+  | "none";
 
 export type PluginId =
   | "code"

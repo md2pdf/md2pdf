@@ -15,6 +15,9 @@
   <a href="https://npmjs.com/package/mdast2pdf" rel="noopener noreferrer">
     <img alt="npm downloads" src="https://img.shields.io/npm/d18m/mdast2pdf" />
   </a>
+  <a href="https://npmjs.com/package/mdast2pdf" rel="noopener noreferrer">
+    <img alt="npm bundle size" src="https://img.shields.io/bundlephobia/minzip/mdast2pdf" />
+  </a>
   <img alt="license" src="https://img.shields.io/npm/l/mdast2pdf" />
 </p>
 

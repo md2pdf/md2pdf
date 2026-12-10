@@ -327,6 +327,9 @@ importers:
       lucide-react:
         specifier: ^1.88.0
         version: 1.88.0(@types/react@19.3.3)(react@19.3.1)
+      mdast2pdf:
+        specifier: workspace:*
+        version: link:../../packages/mdast2pdf
       next:
         specifier: 16.5.0
         version: 16.5.0(@types/node@26.6.11)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -778,7 +781,53 @@ importers:
         version: 5.1.2(@types/node@26.6.11)(@vitest/coverage-v8@5.1.2)(happy-dom@21.0.4)(vite@8.4.1(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)(yaml@2.9.1))
 
   packages/mdast2pdf:
+    dependencies:
+      '@m2p/code':
+        specifier: workspace:*
+        version: link:../code
+      '@m2p/core':
+        specifier: workspace:*
+        version: link:../core
+      '@m2p/emoji':
+        specifier: workspace:*
+        version: link:../emoji
+      '@m2p/frontmatter':
+        specifier: workspace:*
+        version: link:../frontmatter
+      '@m2p/html':
+        specifier: workspace:*
+        version: link:../html
+      '@m2p/image':
+        specifier: workspace:*
+        version: link:../image
+      '@m2p/list':
+        specifier: workspace:*
+        version: link:../list
+      '@m2p/math':
+        specifier: workspace:*
+        version: link:../math
+      '@m2p/mermaid':
+        specifier: workspace:*
+        version: link:../mermaid
+      '@m2p/table':
+        specifier: workspace:*
+        version: link:../table
     devDependencies:
+      '@m2p/html-node':
+        specifier: workspace:*
+        version: link:../html-node
+      '@m2p/image-node':
+        specifier: workspace:*
+        version: link:../image-node
+      '@m2p/math-wasm':
+        specifier: workspace:*
+        version: link:../math-wasm
+      '@m2p/mermaid-node':
+        specifier: workspace:*
+        version: link:../mermaid-node
+      '@types/mdast':
+        specifier: ^4.0.4
+        version: 4.0.4
       '@types/node':
         specifier: latest
         version: 26.6.11

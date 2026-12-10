@@ -1,5 +1,5 @@
 {
-  "title": "Version 0.1.0",
+  "title": "Version 0.1.1",
   "description": "Node.js image resolution and sharp format-normalization plugin for @m2p/core. Resolves local filesystem paths, remote URLs, and data URLs, converting WebP/AVIF/TIFF to PNG for Typst WASM.",
   "pages": [
     "overview",

@@ -1,0 +1,39 @@
+---
+title: CLI & Node.js Usage
+description: Convert Markdown files to PDF from the terminal or Node.js scripts with @m2p/cli.
+---
+
+# CLI & Node.js Usage
+
+`@m2p/cli` provides both a command-line interface (`md2pdf`) and programmatic Node.js helpers (`toPdfFile`, `md2pdf`) backed by `@m2p/remark-pdf-node`.
+
+## Command-Line Interface
+
+```bash
+pnpx @m2p/cli README.md -o output.pdf
+```
+
+### Common Flags
+
+- `-o, --output <path>`: Output `.pdf` file path.
+- `--paper <size>`: Paper preset (`a4`, `letter`, `legal`, etc.).
+- `--margin <value>`: Page margin (e.g. `2.5cm`, `1in`).
+- `--orientation <mode>`: `portrait` or `landscape`.
+- `--columns <count>`: Number of layout columns.
+
+## Programmatic Node.js API
+
+```typescript
+import { toPdfFile } from "@m2p/cli";
+
+await toPdfFile(markdown, "report.pdf", {
+  pdfProps: {
+    title: "Architecture Spec",
+    author: "Engineering",
+  },
+  sectionProps: {
+    paper: "a4",
+    margin: "2.5cm",
+  },
+});
+```

@@ -1,0 +1,25 @@
+[**@m2p/core**](../index.mdx)
+
+***
+
+[@m2p/core](../index.mdx) / createConcurrencyLimiter
+
+# Function: createConcurrencyLimiter()
+
+> **createConcurrencyLimiter**(`concurrency`): \<`T`\>(`fn`) => `Promise`\<`T`\>
+
+Defined in: [packages/core/src/concurrency.ts:6](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/concurrency.ts#L6)
+
+Creates a bounded-concurrency async task limiter preserving FIFO queue order.
+
+## Parameters
+
+### concurrency
+
+`number`
+
+Maximum number of tasks allowed to execute simultaneously (minimum 1).
+
+## Returns
+
+\<`T`\>(`fn`) => `Promise`\<`T`\>

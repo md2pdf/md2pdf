@@ -1,5 +1,5 @@
 {
-  "title": "Version 0.1.0",
+  "title": "Version 0.1.1",
   "description": "Markdown table (MDAST) formatting plugin for @m2p/core. Renders styled Typst #table(...) elements with header fills, zebra striping, custom borders, cell padding, repeating headers, and column widths.",
   "pages": [
     "overview",

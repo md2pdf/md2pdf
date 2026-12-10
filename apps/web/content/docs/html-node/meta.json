@@ -2,8 +2,8 @@
   "title": "@m2p/html-node",
   "description": "Server-Side HTML to Typst / PDF Plugin",
   "tagLine": "Node.js/SSR HTML to PDF (Typst) plugin for @m2p/core using linkedom. Converts embedded block and inline HTML elements in Markdown into clean Typst markup without browser globals.",
-  "lastModified": "2026-12-08T19:50:40.021Z",
-  "version": "0.1.0",
+  "lastModified": "2026-12-10T07:43:11.747Z",
+  "version": "0.1.1",
   "root": true,
   "icon": "Code",
   "pages": [

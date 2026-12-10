@@ -2,8 +2,8 @@
   "title": "@m2p/code",
   "description": "Styled Code Blocks & Line Numbers Plugin",
   "tagLine": "Styled code block and inline code formatting plugin for @m2p/core with themes, language header badges, line numbers, and safe Typst backtick fencing.",
-  "lastModified": "2026-12-08T19:50:31.554Z",
-  "version": "0.1.0",
+  "lastModified": "2026-12-10T07:43:02.028Z",
+  "version": "0.2.0",
   "root": true,
   "icon": "CodeXml",
   "pages": [

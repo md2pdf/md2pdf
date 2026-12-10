@@ -75,5 +75,19 @@ processor.use(remarkSection, {
 | `headerTypst` / `footerTypst` | `string \| { default?, first?, even? } \| false` | Raw Typst expression(s) for headers/footers, or `false` to suppress. |
 | `headerAscent` / `footerDescent` | `TypstLength \| number` | Spacing between header/footer and main body. |
 | `useTitle` | `boolean` | Overrides `ISectionProps.useTitle` for this section. |
+| `reset` | `boolean` | Resets section layout properties back to document defaults (`~~~section reset` shorthand also supported). |
+| `end` | `boolean` | Ends the current custom section and reverts to defaults while suppressing inherited headers/footers (`~~~section end` shorthand also supported). |
+
+### Ending or Resetting Sections
+
+Use shorthand directives to terminate a multi-column or landscape section cleanly:
+
+```markdown
+~~~section reset
+~~~
+
+~~~section end
+~~~
+```
 
 > **Empty & Consecutive Sections:** Consecutive `~~~section` / `~~~layout` fences preserve empty `SectionNode`s so explicit section breaks and page layout boundaries are never silently dropped.

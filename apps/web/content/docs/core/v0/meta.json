@@ -1,5 +1,5 @@
 {
-  "title": "Version 0.1.0",
+  "title": "Version 0.2.0",
   "description": "Core engine to convert extended MDAST to PDF via WebAssembly-compiled Typst. Offline-first, fast, and customizable with custom layouts, math, tables, code blocks, and dynamic headers/footers.",
   "pages": [
     "overview",

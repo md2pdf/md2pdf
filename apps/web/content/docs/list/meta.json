@@ -2,8 +2,8 @@
   "title": "@m2p/list",
   "description": "Customizable ordered, unordered, nested, and GFM task lists for @m2p/core Typst PDF compilation.",
   "tagLine": "MDAST to PDF (Typst) plugin for ordered, unordered, nested, multi-paragraph, and GFM task lists with customizable markers, numbering, and spacing.",
-  "lastModified": "2026-12-08T19:50:45.496Z",
-  "version": "0.1.0",
+  "lastModified": "2026-12-10T07:43:17.588Z",
+  "version": "0.1.1",
   "root": true,
   "icon": "ListTodo",
   "pages": [

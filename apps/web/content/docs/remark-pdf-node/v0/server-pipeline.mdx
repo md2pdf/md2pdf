@@ -1,0 +1,35 @@
+---
+title: Server Pipeline (Node.js)
+description: Server-side Unified/Remark PDF compiler plugin using native sharp, linkedom, and beautiful-mermaid.
+---
+
+# Server Pipeline (Node.js)
+
+`@m2p/remark-pdf-node` is the Node.js counterpart to `@m2p/remark-pdf`, automatically wiring native server plugins (`@m2p/image-node`, `@m2p/html-node`, and `@m2p/mermaid-node`).
+
+## Usage
+
+```typescript
+import { unified } from "unified";
+import remarkParse from "remark-parse";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import remarkFrontmatter from "remark-frontmatter";
+import { remarkSection } from "@m2p/remark-section";
+import { remarkPdfNode } from "@m2p/remark-pdf-node";
+
+const file = await unified()
+  .use(remarkParse)
+  .use(remarkGfm)
+  .use(remarkMath)
+  .use(remarkFrontmatter, ["yaml", "toml"])
+  .use(remarkSection)
+  .use(remarkPdfNode, {
+    paper: "a4",
+    margin: "2.5cm",
+    outputType: "buffer",
+  })
+  .process(markdown);
+
+const pdfBuffer = file.result;
+```

@@ -1,6 +1,7 @@
 import * as fs from "node:fs";
 import type { Root, Table, Text } from "mdast";
 import { describe, expect, test, vi } from "vitest";
+import { createConcurrencyLimiter } from "./concurrency";
 import { toPdf, toTypst } from "./core";
 import { escapeTypstCode } from "./escape";
 import { toSection } from "./section";
@@ -1312,5 +1313,26 @@ describe("@m2p/core", () => {
 
     const pdfBytes = await toPdf(ast);
     expect(Buffer.from(pdfBytes.subarray(0, 4)).toString()).toBe("%PDF");
+  });
+
+  test("createConcurrencyLimiter bounds concurrent execution", async () => {
+    const limit = createConcurrencyLimiter(2);
+    let active = 0;
+    let maxActive = 0;
+
+    const results = await Promise.all(
+      [1, 2, 3, 4, 5].map((n) =>
+        limit(async () => {
+          active++;
+          if (active > maxActive) maxActive = active;
+          await new Promise((r) => setTimeout(r, 10));
+          active--;
+          return n * 2;
+        }),
+      ),
+    );
+
+    expect(maxActive).toBeLessThanOrEqual(2);
+    expect(results).toEqual([2, 4, 6, 8, 10]);
   });
 });

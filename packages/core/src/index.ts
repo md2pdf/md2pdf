@@ -6,6 +6,8 @@ export {
   OFFICIAL_TYPST_WASM_CDN,
   warmUpTypstCompiler,
 } from "./compiler";
+// Type Contracts
+export { createConcurrencyLimiter } from "./concurrency";
 export {
   DEFAULT_PAGE_PROPS,
   DEFAULT_SECTION_PROPS,
@@ -24,7 +26,6 @@ export {
   compileHeaderAst,
   compileHeaderTypst,
 } from "./section";
-// Type Contracts
 export * from "./types";
 export { renderExtendedInlineText } from "./visitor";
 export { warnOnce } from "./warn";

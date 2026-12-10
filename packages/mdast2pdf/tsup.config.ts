@@ -7,7 +7,12 @@ export default defineConfig(
       target: "es2022",
       tsconfig: "../../tsconfig.build.json",
       dts: !process.env["VERCEL"] && !process.env["NO_DTS"],
-      entry: ["./src/index.ts"],
+      entry: [
+        "./src/index.ts",
+        "./src/plugins/index.ts",
+        "./src/plugins/node/index.ts",
+        "./src/math-wasm/index.ts",
+      ],
       sourcemap: false,
       clean: !options.watch,
       bundle: true,

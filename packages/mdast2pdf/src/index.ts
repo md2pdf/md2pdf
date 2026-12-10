@@ -1,1 +1,1 @@
-export * from "./mdast2pdf";
+export * from "@m2p/core";

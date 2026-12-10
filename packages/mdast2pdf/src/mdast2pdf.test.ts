@@ -1,9 +1,94 @@
-/** biome-ignore-all lint/suspicious/noExplicitAny: Use of any is ok for test files */
+import type { Root } from "mdast";
+import { describe, expect, it } from "vitest";
+import {
+  createConcurrencyLimiter,
+  DEFAULT_SECTION_PROPS,
+  toPdf,
+  toSection,
+  toTypst,
+} from "./index";
+import { mathWasmPlugin } from "./math-wasm";
+import {
+  codePlugin,
+  emojiPlugin,
+  frontmatterPlugin,
+  htmlPlugin,
+  imagePlugin,
+  listPlugin,
+  mathPlugin,
+  mermaidPlugin,
+  tablePlugin,
+} from "./plugins";
+import {
+  htmlPlugin as htmlNodePlugin,
+  imagePlugin as imageNodePlugin,
+  mermaidPlugin as mermaidNodePlugin,
+} from "./plugins/node";
 
-import { describe, test } from "vitest";
+describe("mdast2pdf umbrella package", () => {
+  it("re-exports core compiler APIs", () => {
+    expect(typeof toPdf).toBe("function");
+    expect(typeof toTypst).toBe("function");
+    expect(typeof toSection).toBe("function");
+    expect(typeof createConcurrencyLimiter).toBe("function");
+    expect(DEFAULT_SECTION_PROPS).toBeDefined();
+  });
 
-describe("mdast2pdf", () => {
-  test("should pass", ({ expect }) => {
-    expect(true).toBe(true);
+  it("re-exports browser/isomorphic plugins from mdast2pdf/plugins", () => {
+    expect(typeof codePlugin).toBe("function");
+    expect(typeof emojiPlugin).toBe("function");
+    expect(typeof frontmatterPlugin).toBe("function");
+    expect(typeof htmlPlugin).toBe("function");
+    expect(typeof imagePlugin).toBe("function");
+    expect(typeof listPlugin).toBe("function");
+    expect(typeof mathPlugin).toBe("function");
+    expect(typeof mermaidPlugin).toBe("function");
+    expect(typeof tablePlugin).toBe("function");
+  });
+
+  it("re-exports Node.js plugins from mdast2pdf/plugins/node and math-wasm", () => {
+    expect(typeof htmlNodePlugin).toBe("function");
+    expect(typeof imageNodePlugin).toBe("function");
+    expect(typeof mermaidNodePlugin).toBe("function");
+    expect(typeof mathWasmPlugin).toBe("function");
+  });
+
+  it("compiles an MDAST tree with umbrella plugins to valid PDF bytes", async () => {
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "heading",
+          depth: 1,
+          children: [{ type: "text", value: "Umbrella Package Test" }],
+        },
+        {
+          type: "paragraph",
+          children: [
+            { type: "text", value: "Compiled via mdast2pdf umbrella exports." },
+          ],
+        },
+        {
+          type: "code",
+          lang: "ts",
+          value: "const ok = true;",
+        },
+      ],
+    };
+
+    const bytes = await toPdf(
+      ast,
+      { title: "mdast2pdf test" },
+      {
+        paper: "a4",
+        plugins: [codePlugin(), listPlugin(), tablePlugin()],
+      },
+      "uint8array",
+    );
+
+    expect(bytes).toBeInstanceOf(Uint8Array);
+    expect(bytes.byteLength).toBeGreaterThan(100);
+    const header = new TextDecoder().decode(bytes.slice(0, 5));
+    expect(header).toBe("%PDF-");
   });
 });

@@ -26,6 +26,7 @@
         "@m2p/remark-section",
         "@m2p/table",
         "@m2p/tiptap",
+        "mdast2pdf",
         "@tool/scripts",
         "@tool/tsconfig",
         "mdast2pdf"

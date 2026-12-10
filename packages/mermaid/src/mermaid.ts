@@ -4,6 +4,7 @@ import {
   simpleCleanup,
 } from "@m2d/cache";
 import {
+  createConcurrencyLimiter,
   escapeTypstString,
   type IInputMDAST,
   type IPlugin,
@@ -272,76 +273,81 @@ export const mermaidPlugin = (
       scan(sec.ast);
     }
 
+    const limit = createConcurrencyLimiter(options.concurrency ?? 4);
     await Promise.all(
-      codeNodes.map(async (node) => {
-        let value = node.value || "";
+      codeNodes.map((node) =>
+        limit(async () => {
+          let value = node.value || "";
 
-        // Add missing mindmap prefix if needed
-        if (node.lang === "mindmap" && !value.startsWith("mindmap")) {
-          value = `mindmap\n${value}`;
-        }
-
-        // Normalize whitespace unless diagram type is whitespace-sensitive
-        if (!/^mindmap|gantt|gitGraph|timeline/i.test(value)) {
-          value = value
-            .split("\n")
-            .map((line) => line.trim())
-            .join("\n");
-        }
-
-        try {
-          const svg = await renderSvg(value);
-          if (svg?.trim()) {
-            const normalized = normalizeMermaidSvg(svg);
-            const targetFormat =
-              options.format ??
-              (typeof document !== "undefined" && !options.renderer
-                ? "png"
-                : "svg");
-
-            if (targetFormat === "png") {
-              const pngScale = options.scale ?? 2;
-              const pngKey = `${pngScale}:${normalized.svg}`;
-              const cachedPng = pngCache.get(pngKey);
-              const pngBytes =
-                cachedPng ??
-                (await svgToPngBytes(
-                  normalized.svg,
-                  normalized.vbWidth,
-                  normalized.vbHeight,
-                  pngScale,
-                ));
-              if (pngBytes) {
-                if (!cachedPng) pngCache.set(pngKey, pngBytes);
-                const virtualPath = `/mermaid/diagram_${counter++}.png`;
-                shadowFiles[virtualPath] = pngBytes;
-                diagramMap.set(node, virtualPath);
-                if (normalized.aspectRatio !== undefined) {
-                  diagramAspectMap.set(node, normalized.aspectRatio);
-                }
-                if (normalized.vbWidth !== undefined) {
-                  diagramWidthMap.set(node, normalized.vbWidth);
-                }
-                return;
-              }
-            }
-
-            const virtualPath = `/mermaid/diagram_${counter++}.svg`;
-            shadowFiles[virtualPath] = new TextEncoder().encode(normalized.svg);
-            diagramMap.set(node, virtualPath);
-            if (normalized.aspectRatio !== undefined) {
-              diagramAspectMap.set(node, normalized.aspectRatio);
-            }
-            if (normalized.vbWidth !== undefined) {
-              diagramWidthMap.set(node, normalized.vbWidth);
-            }
-            return;
+          // Add missing mindmap prefix if needed
+          if (node.lang === "mindmap" && !value.startsWith("mindmap")) {
+            value = `mindmap\n${value}`;
           }
-          failedNodes.add(node);
-        } catch {
-          failedNodes.add(node);
-        }
-      }),
+
+          // Normalize whitespace unless diagram type is whitespace-sensitive
+          if (!/^mindmap|gantt|gitGraph|timeline/i.test(value)) {
+            value = value
+              .split("\n")
+              .map((line) => line.trim())
+              .join("\n");
+          }
+
+          try {
+            const svg = await renderSvg(value);
+            if (svg?.trim()) {
+              const normalized = normalizeMermaidSvg(svg);
+              const targetFormat =
+                options.format ??
+                (typeof document !== "undefined" && !options.renderer
+                  ? "png"
+                  : "svg");
+
+              if (targetFormat === "png") {
+                const pngScale = options.scale ?? 2;
+                const pngKey = `${pngScale}:${normalized.svg}`;
+                const cachedPng = pngCache.get(pngKey);
+                const pngBytes =
+                  cachedPng ??
+                  (await svgToPngBytes(
+                    normalized.svg,
+                    normalized.vbWidth,
+                    normalized.vbHeight,
+                    pngScale,
+                  ));
+                if (pngBytes) {
+                  if (!cachedPng) pngCache.set(pngKey, pngBytes);
+                  const virtualPath = `/mermaid/diagram_${counter++}.png`;
+                  shadowFiles[virtualPath] = pngBytes;
+                  diagramMap.set(node, virtualPath);
+                  if (normalized.aspectRatio !== undefined) {
+                    diagramAspectMap.set(node, normalized.aspectRatio);
+                  }
+                  if (normalized.vbWidth !== undefined) {
+                    diagramWidthMap.set(node, normalized.vbWidth);
+                  }
+                  return;
+                }
+              }
+
+              const virtualPath = `/mermaid/diagram_${counter++}.svg`;
+              shadowFiles[virtualPath] = new TextEncoder().encode(
+                normalized.svg,
+              );
+              diagramMap.set(node, virtualPath);
+              if (normalized.aspectRatio !== undefined) {
+                diagramAspectMap.set(node, normalized.aspectRatio);
+              }
+              if (normalized.vbWidth !== undefined) {
+                diagramWidthMap.set(node, normalized.vbWidth);
+              }
+              return;
+            }
+            failedNodes.add(node);
+          } catch {
+            failedNodes.add(node);
+          }
+        }),
+      ),
     );
   };
 

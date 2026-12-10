@@ -51,8 +51,7 @@
   "forge": {
     "aliases": [
       "@md2pdf/core",
-      "@mdast2pdf/core",
-      "mdast2pdf"
+      "@mdast2pdf/core"
     ],
     "icon": "FileText",
     "description": "MDAST to PDF Compiler"

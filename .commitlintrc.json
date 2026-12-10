@@ -27,7 +27,8 @@
         "@m2p/table",
         "@m2p/tiptap",
         "@tool/scripts",
-        "@tool/tsconfig"
+        "@tool/tsconfig",
+        "mdast2pdf"
       ]
     ]
   }

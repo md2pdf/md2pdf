@@ -1,5 +1,12 @@
 # @m2p/remark-pdf-node
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [[`14ec396`](https://github.com/md2pdf/md2pdf/commit/14ec396c8119b0fc9e04999458e1b17625eb076e)]:
+  - @m2p/mermaid-node@0.3.1
+
 ## 0.1.2
 
 ### Patch Changes

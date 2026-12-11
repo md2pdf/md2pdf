@@ -1,5 +1,12 @@
 # @m2p/cli
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @m2p/remark-pdf-node@0.1.3
+
 ## 0.1.2
 
 ### Patch Changes

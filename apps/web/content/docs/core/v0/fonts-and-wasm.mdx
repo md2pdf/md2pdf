@@ -1,0 +1,53 @@
+---
+title: Fonts & WASM Runtime
+description: Configure custom fonts, Typst font asset bundles, offline fallbacks, and WASM caching in @m2p/core.
+---
+
+# Fonts & WASM Runtime
+
+`@m2p/core` compiles Markdown ASTs into PDF using Typst WebAssembly (`@myriaddreamin/typst.ts`) across browsers, Web Workers, and Node.js.
+
+## Font Configuration (`pdfProps.font`)
+
+Pass `font` inside `pdfProps` to control typography, monospace code fonts, embedded font bytes, and Typst's remote font asset bundles:
+
+```typescript
+import { toPdf } from "@m2p/core";
+
+const pdfBytes = await toPdf(ast, {
+  font: {
+    family: "Lato",
+    monoFamily: "JetBrains Mono",
+    size: "10.5pt",
+    data: [latoRegularBytes, latoBoldBytes, monoBytes],
+    assets: ["text", "emoji"],
+  },
+});
+```
+
+### Font Options
+
+| Property | Type | Description |
+| :--- | :--- | :--- |
+| `family` | `string` | Primary body font family name registered in Typst. |
+| `monoFamily` | `string` | Monospace font family used for inline code and fenced code blocks. |
+| `size` | `string` | Base document font size (e.g. `"10.5pt"`, `"11pt"`). |
+| `data` | `Uint8Array[]` | Raw `.ttf`, `.otf`, `.ttc`, or `.otc` font buffers to preload into Typst's virtual filesystem. |
+| `assets` | `("text" \| "cjk" \| "emoji")[] \| false` | Typst remote font asset bundles (`"text"` includes Libertinus, New Computer Modern Math, and DejaVu Sans Mono; `"emoji"` includes Noto Color Emoji). Defaults to `["text"]` in browsers and `false` in raw `@m2p/core` Node calls (`["text", "emoji"]` in `@m2p/cli`). |
+
+### Offline / Air-Gapped Fallback
+
+If `assets` includes remote bundles (e.g. `["text", "emoji"]`) in an offline environment or CI sandbox where CDN fetches fail, `@m2p/core`'s `getOrCreateCompiler` automatically catches the initialization error and falls back to `assets: false` using any locally supplied `font.data` buffers.
+
+## WASM Caching & Pre-Warming
+
+In browser and Web Worker runtimes, `@m2p/core` caches the compiled `WebAssembly.Module` in `CacheStorage` (`m2p-typst-wasm-v1`) and reuses initialized `TypstCompiler` singletons keyed by `(wasmUrl, fontAssets, fontByteLengths)`.
+
+```typescript
+import { warmUpTypstCompiler } from "@m2p/core";
+
+await warmUpTypstCompiler({
+  fonts: fontBytes,
+  fontAssets: ["text", "emoji"],
+});
+```

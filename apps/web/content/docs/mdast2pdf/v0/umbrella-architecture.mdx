@@ -1,0 +1,15 @@
+---
+title: Umbrella Architecture
+description: Single-install MDAST-to-PDF entry point with subpath exports for core, browser plugins, Node.js plugins, and math-wasm.
+---
+
+# Umbrella Architecture
+
+`mdast2pdf` mirrors `mdast2docx` by bundling `@m2p/core` and all official browser/isomorphic `@m2p/*` plugins behind clean tree-shakable subpath exports.
+
+## Subpath Exports
+
+- **`mdast2pdf`**: Re-exports `@m2p/core` (`toPdf`, `toTypst`, `toSection`, `warmUpTypstCompiler`, `createConcurrencyLimiter`).
+- **`mdast2pdf/plugins`**: Re-exports `@m2p/code`, `@m2p/emoji`, `@m2p/frontmatter`, `@m2p/html`, `@m2p/image`, `@m2p/list`, `@m2p/math`, `@m2p/mermaid`, and `@m2p/table`.
+- **`mdast2pdf/plugins/node`**: Re-exports optional Node.js peer plugins (`@m2p/html-node`, `@m2p/image-node`, `@m2p/mermaid-node`).
+- **`mdast2pdf/math-wasm`**: Re-exports optional `@m2p/math-wasm` (`mitex-wasm`) without pulling WASM into root bundles.

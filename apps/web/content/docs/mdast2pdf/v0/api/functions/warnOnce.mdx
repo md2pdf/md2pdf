@@ -1,0 +1,37 @@
+[**mdast2pdf**](../index.mdx)
+
+***
+
+[mdast2pdf](../index.mdx) / warnOnce
+
+# Function: warnOnce()
+
+> **warnOnce**(`key`, `message`, ...`args`): `void`
+
+Defined in: [packages/core/src/warn.ts:10](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/warn.ts#L10)
+
+Emits a warning to console.warn only once per unique key.
+
+## Parameters
+
+### key
+
+`string`
+
+Unique identifier for deduplication (e.g. `image`, `inline:${type}`)
+
+### message
+
+`string`
+
+The warning message
+
+### args
+
+...`unknown`[]
+
+Additional contextual arguments
+
+## Returns
+
+`void`

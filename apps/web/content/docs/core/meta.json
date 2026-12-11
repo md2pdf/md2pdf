@@ -2,8 +2,8 @@
   "title": "@m2p/core",
   "description": "MDAST to PDF Compiler",
   "tagLine": "Core engine to convert extended MDAST to PDF via WebAssembly-compiled Typst. Offline-first, fast, and customizable with custom layouts, math, tables, code blocks, and dynamic headers/footers.",
-  "lastModified": "2026-12-10T07:43:04.095Z",
-  "version": "0.2.0",
+  "lastModified": "2026-12-11T05:02:04.904Z",
+  "version": "0.3.0",
   "root": true,
   "icon": "FileText",
   "pages": [

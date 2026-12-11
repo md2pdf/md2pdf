@@ -1,0 +1,67 @@
+[**mdast2pdf**](../index.mdx)
+
+***
+
+[mdast2pdf](../index.mdx) / ICompileTypstOptions
+
+# Interface: ICompileTypstOptions
+
+Defined in: [packages/core/src/compiler.ts:23](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L23)
+
+## Properties
+
+### fontAssets?
+
+> `optional` **fontAssets?**: `false` \| (`"text"` \| `"cjk"` \| `"emoji"`)[]
+
+Defined in: [packages/core/src/compiler.ts:27](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L27)
+
+Remote Typst font asset bundles (`"text" | "cjk" | "emoji"`), or `false` to disable. Defaults to `["text"]` in browsers and `false` in Node.
+
+***
+
+### fonts?
+
+> `optional` **fonts?**: `Uint8Array`\<`ArrayBufferLike`\>[]
+
+Defined in: [packages/core/src/compiler.ts:25](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L25)
+
+Raw font file buffers to embed into the WASM compiler
+
+***
+
+### getModule?
+
+> `optional` **getModule?**: () => [`WasmModuleRef`](../type-aliases/WasmModuleRef.mdx) \| `Promise`\<[`WasmModuleRef`](../type-aliases/WasmModuleRef.mdx)\>
+
+Defined in: [packages/core/src/compiler.ts:41](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L41)
+
+Advanced callback to fetch or resolve the Typst WebAssembly module in browser/edge environments.
+Can return a URL string, Request, Response, BufferSource, or WebAssembly.Module.
+Takes precedence over `wasmUrl` if both are specified.
+
+#### Returns
+
+[`WasmModuleRef`](../type-aliases/WasmModuleRef.mdx) \| `Promise`\<[`WasmModuleRef`](../type-aliases/WasmModuleRef.mdx)\>
+
+***
+
+### shadowFiles?
+
+> `optional` **shadowFiles?**: `Record`\<`string`, `Uint8Array`\<`ArrayBufferLike`\>\>
+
+Defined in: [packages/core/src/compiler.ts:29](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L29)
+
+In-memory shadow files (e.g. decoded images) mapped into the WASM virtual filesystem
+
+***
+
+### wasmUrl?
+
+> `optional` **wasmUrl?**: `string`
+
+Defined in: [packages/core/src/compiler.ts:35](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L35)
+
+Explicit URL to the Typst WebAssembly module (`typst_ts_web_compiler_bg.wasm`).
+If omitted in browser environments, defaults to fetching from the official jsDelivr CDN,
+with automatic fallback to the GitHub raw backup CDN.

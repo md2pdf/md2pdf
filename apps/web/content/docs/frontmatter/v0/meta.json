@@ -1,5 +1,5 @@
 {
-  "title": "Version 0.1.1",
+  "title": "Version 0.1.2",
   "description": "Front-matter plugin for md2pdf to map Markdown YAML/TOML metadata and layout options onto PDF and Typst page properties.",
   "pages": [
     "overview",

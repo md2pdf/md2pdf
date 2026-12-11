@@ -1,11 +1,11 @@
 {
   "title": "@m2p/image",
-  "description": "MDAST to PDF (Typst) plugin for resolving and embedding images. Supports base64 data URLs, remote URLs, SVG, and custom resolvers.",
+  "description": "Browser Image & SVG Plugin",
   "tagLine": "MDAST to PDF (Typst) plugin for resolving and embedding images. Supports base64 data URLs, remote URLs, SVG, and custom resolvers.",
-  "lastModified": "2026-12-10T07:43:13.701Z",
-  "version": "0.0.2",
+  "lastModified": "2026-12-11T05:02:17.751Z",
+  "version": "0.1.0",
   "root": true,
-  "icon": "LibraryBig",
+  "icon": "Image",
   "pages": [
     "v0"
   ]

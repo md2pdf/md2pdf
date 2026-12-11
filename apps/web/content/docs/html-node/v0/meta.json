@@ -1,5 +1,5 @@
 {
-  "title": "Version 0.1.1",
+  "title": "Version 0.1.2",
   "description": "Node.js/SSR HTML to PDF (Typst) plugin for @m2p/core using linkedom. Converts embedded block and inline HTML elements in Markdown into clean Typst markup without browser globals.",
   "pages": [
     "overview",

@@ -1,0 +1,25 @@
+[**mdast2pdf**](../index.mdx)
+
+***
+
+[mdast2pdf](../index.mdx) / normalizeSvgDimensions
+
+# Function: normalizeSvgDimensions()
+
+> **normalizeSvgDimensions**(`rawSvg`): [`INormalizedSvgDimensions`](../interfaces/INormalizedSvgDimensions.mdx)
+
+Defined in: [packages/core/src/diagram-utils.ts:38](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L38)
+
+Extracts `viewBox` dimensions from an SVG string and normalizes explicit
+`width`/`height` attributes (stripping `width="100%"` so Typst respects the
+intrinsic aspect ratio).
+
+## Parameters
+
+### rawSvg
+
+`string`
+
+## Returns
+
+[`INormalizedSvgDimensions`](../interfaces/INormalizedSvgDimensions.mdx)

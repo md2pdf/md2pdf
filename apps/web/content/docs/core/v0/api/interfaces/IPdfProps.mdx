@@ -20,6 +20,28 @@ Document author(s)
 
 ***
 
+### blockquote?
+
+> `optional` **blockquote?**: `object`
+
+Defined in: [packages/core/src/types.ts:207](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L207)
+
+Blockquote & callout layout options
+
+#### breakable?
+
+> `optional` **breakable?**: `boolean`
+
+Whether blockquotes and callouts may split across page boundaries.
+
+##### Default
+
+```ts
+false
+```
+
+***
+
 ### date?
 
 > `optional` **date?**: `string`
@@ -34,7 +56,7 @@ Publication date
 
 > `optional` **definitionsScope?**: [`DefinitionsScope`](../type-aliases/DefinitionsScope.mdx)
 
-Defined in: [packages/core/src/types.ts:214](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L214)
+Defined in: [packages/core/src/types.ts:222](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L222)
 
 Scope of reference link definitions and footnotes across multiple sections.
 - "shared": Definitions declared in any section are available across all sections.
@@ -62,7 +84,7 @@ Document description or subject
 
 > `optional` **font?**: [`IFontOptions`](IFontOptions.mdx)
 
-Defined in: [packages/core/src/types.ts:207](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L207)
+Defined in: [packages/core/src/types.ts:215](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L215)
 
 Typography and font configurations
 
@@ -72,7 +94,7 @@ Typography and font configurations
 
 > `optional` **getModule?**: () => [`WasmModuleRef`](../type-aliases/WasmModuleRef.mdx) \| `Promise`\<[`WasmModuleRef`](../type-aliases/WasmModuleRef.mdx)\>
 
-Defined in: [packages/core/src/types.ts:229](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L229)
+Defined in: [packages/core/src/types.ts:237](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L237)
 
 Advanced callback to fetch or resolve the Typst WebAssembly module in browser/edge environments.
 Can return a URL string, Request, Response, BufferSource, or WebAssembly.Module.
@@ -108,7 +130,7 @@ Document description or keywords
 
 > `optional` **shadowFiles?**: `Record`\<`string`, `Uint8Array`\<`ArrayBufferLike`\>\>
 
-Defined in: [packages/core/src/types.ts:216](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L216)
+Defined in: [packages/core/src/types.ts:224](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L224)
 
 In-memory virtual shadow files for the Typst compiler (e.g. images, SVGs, fonts)
 
@@ -148,7 +170,7 @@ Typography & spacing defaults
 
 > `optional` **wasmUrl?**: `string`
 
-Defined in: [packages/core/src/types.ts:223](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L223)
+Defined in: [packages/core/src/types.ts:231](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L231)
 
 Explicit URL to the Typst WebAssembly module (`typst_ts_web_compiler_bg.wasm`).
 If not provided in browser or edge environments, the compiler defaults to fetching

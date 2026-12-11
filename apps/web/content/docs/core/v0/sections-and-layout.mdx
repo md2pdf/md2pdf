@@ -42,3 +42,18 @@ const pdf = await toPdf([
 ## Markdown `SectionNode` Support
 
 When using `@m2p/remark-section`, `~~~section` and `~~~layout` fenced blocks split a single MDAST `Root` into `SectionNode` (`type: "section"`) containers. `@m2p/core` automatically normalizes `SectionNode` children into independent Typst `#set page(...)` blocks.
+
+## Headers, Footers, Page Numbers & Alignment
+
+Choose whichever header/footer method fits your needs (`headerAst` / `footerAst`, `headerTypst` / `footerTypst`, `headerMarkdown` / `footerMarkdown` in `@m2p/remark-pdf`, or `header:` / `footer:` in YAML frontmatter and `~~~section` fences):
+
+- **Plugin Preprocessing:** Images, links, and formatting inside `headerAst` / `footerAst` are preprocessed automatically into `shadowFiles`.
+- **Dynamic Page Numbers (`%page%` / `%pages%`):** Automatically expanded into `#context counter(page).display()` and `#context counter(page).final().first()`.
+- **Flexible Alignment (`\t`):** Tab characters (`\t`) in header/footer strings expand to Typst `#h(1fr)` for clean left/right or left/center/right alignment:
+
+```ts
+await toPdf(mdast, pdfProps, {
+  headerAst: parseMarkdown("![Logo](https://example.com/logo.png)\t**Architecture Spec**"),
+  footerAst: parseMarkdown("with 💖 by [Mayank Kumar Chaudhari](https://mayankchaudhari.com)\tPage %page% of %pages%"),
+});
+```

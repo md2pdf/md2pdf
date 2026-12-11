@@ -1,5 +1,5 @@
 {
-  "title": "Version 0.1.1",
+  "title": "Version 0.1.2",
   "description": "The simplest way to convert Markdown to PDF. Batteries-included wrapper around @m2p/remark-pdf, @m2p/remark-section, and Unified. One import, one call — full Markdown → Typst → PDF conversion with math, tables, code blocks, sections, and more.",
   "pages": [
     "overview",

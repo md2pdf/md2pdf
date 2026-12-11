@@ -1,0 +1,46 @@
+[**mdast2pdf**](../index.mdx)
+
+***
+
+[mdast2pdf](../index.mdx) / compileHeaderAst
+
+# Function: compileHeaderAst()
+
+> **compileHeaderAst**(`input`, `visitor?`): `string` \| `undefined`
+
+Defined in: [packages/core/src/section.ts:108](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/section.ts#L108)
+
+Compiles an MDAST Root or \{ default?, first?, even? \} AST options into a Typst header/footer directive.
+Directly symmetrical to md2docx headerAst and footerAst.
+
+## Parameters
+
+### input
+
+[`HeaderFooterAstOptions`](../interfaces/HeaderFooterAstOptions.mdx) \| [`Root`](../interfaces/Root.mdx) \| `undefined`
+
+### visitor?
+
+#### processBlockChildren
+
+[`BlockChildrenProcessor`](../type-aliases/BlockChildrenProcessor.mdx) = `block.processBlockChildren`
+
+#### processBlockNode
+
+(`node`, `depth`) => `string` = `block.processBlockNode`
+
+#### processInlineChildren
+
+[`InlineChildrenProcessor`](../type-aliases/InlineChildrenProcessor.mdx) = `inline.processInlineChildren`
+
+#### processInlineNode
+
+(`node`) => `string` = `inline.processInlineNode`
+
+#### visit
+
+(`node`) => `string`
+
+## Returns
+
+`string` \| `undefined`

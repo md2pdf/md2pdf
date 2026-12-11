@@ -1,0 +1,60 @@
+[**mdast2pdf**](../index.mdx)
+
+***
+
+[mdast2pdf](../index.mdx) / IFontOptions
+
+# Interface: IFontOptions
+
+Defined in: [packages/core/src/types.ts:127](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L127)
+
+## Properties
+
+### assets?
+
+> `optional` **assets?**: `false` \| (`"text"` \| `"cjk"` \| `"emoji"`)[]
+
+Defined in: [packages/core/src/types.ts:140](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L140)
+
+Remote Typst font asset bundles to preload in browser environments (e.g. `["text"]` for math/serif/mono, `["text", "emoji"]`).
+Defaults to `["text"]` in browsers and `false` in Node.js (to avoid network requests).
+
+***
+
+### data?
+
+> `optional` **data?**: `Uint8Array`\<`ArrayBufferLike`\>[]
+
+Defined in: [packages/core/src/types.ts:135](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L135)
+
+Raw font bytes to preload into the WASM compiler (offline support)
+
+***
+
+### family?
+
+> `optional` **family?**: `string`
+
+Defined in: [packages/core/src/types.ts:129](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L129)
+
+Font family name, e.g. "Arial" or "Liberation Sans"
+
+***
+
+### monoFamily?
+
+> `optional` **monoFamily?**: `string`
+
+Defined in: [packages/core/src/types.ts:131](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L131)
+
+Monospace font family for code blocks, e.g. "Consolas"
+
+***
+
+### size?
+
+> `optional` **size?**: `string`
+
+Defined in: [packages/core/src/types.ts:133](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L133)
+
+Default font size, e.g. "10.5pt"

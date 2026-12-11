@@ -1,0 +1,43 @@
+[**@m2p/core**](../index.mdx)
+
+***
+
+[@m2p/core](../index.mdx) / formatTypstDiagramBlock
+
+# Function: formatTypstDiagramBlock()
+
+> **formatTypstDiagramBlock**(`virtualPath`, `options`, `dims?`, `orientation?`): `string`
+
+Defined in: [packages/core/src/diagram-utils.ts:114](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L114)
+
+Formats a rendered diagram virtual path into Typst `#image(...)` markup with
+aspect-ratio-aware height handling, `fit: "contain"`, alignment, and optional
+portrait-to-landscape auto-rotation.
+
+## Parameters
+
+### virtualPath
+
+`string`
+
+### options
+
+[`IDiagramBlockFormatOptions`](../interfaces/IDiagramBlockFormatOptions.mdx)
+
+### dims?
+
+#### aspectRatio?
+
+`number`
+
+#### vbWidth?
+
+`number`
+
+### orientation?
+
+`string`
+
+## Returns
+
+`string`

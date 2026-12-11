@@ -1,0 +1,9 @@
+{
+  "title": "Version 0.1.0",
+  "description": "Umbrella MDAST-to-PDF package bundling @m2p/core and official @m2p/* plugins for Typst WebAssembly PDF generation.",
+  "pages": [
+    "overview",
+    "umbrella-architecture",
+    "api"
+  ]
+}

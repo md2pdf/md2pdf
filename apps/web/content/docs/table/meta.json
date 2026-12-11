@@ -2,8 +2,8 @@
   "title": "@m2p/table",
   "description": "MDAST Table Formatting Plugin",
   "tagLine": "Markdown table (MDAST) formatting plugin for @m2p/core. Renders styled Typst #table(...) elements with header fills, zebra striping, custom borders, cell padding, repeating headers, and column widths.",
-  "lastModified": "2026-12-10T07:43:35.136Z",
-  "version": "0.1.1",
+  "lastModified": "2026-12-11T05:02:48.563Z",
+  "version": "0.1.2",
   "root": true,
   "icon": "Table",
   "pages": [

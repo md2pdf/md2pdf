@@ -1,0 +1,75 @@
+[**mdast2pdf**](../index.mdx)
+
+***
+
+[mdast2pdf](../index.mdx) / EmptyNode
+
+# Interface: EmptyNode
+
+Defined in: node\_modules/.pnpm/@m2d+mdast@0.2.5\_docx@9.16.2/node\_modules/@m2d/mdast/dist/index.d.mts:12
+
+This is used to avoid multiple times processing of a given node.
+Acts like event.stopPropagation.
+
+## Extends
+
+- `Node`
+
+## Indexable
+
+> \[`key`: `string`\]: `unknown`
+
+## Properties
+
+### \_type
+
+> **\_type**: `string`
+
+Defined in: node\_modules/.pnpm/@m2d+mdast@0.2.5\_docx@9.16.2/node\_modules/@m2d/mdast/dist/index.d.mts:15
+
+original type of the node
+
+***
+
+### data?
+
+> `optional` **data?**: `Data`
+
+Defined in: node\_modules/.pnpm/@types+mdast@4.0.4/node\_modules/@types/mdast/index.d.ts:492
+
+Info from the ecosystem.
+
+#### Inherited from
+
+`Node.data`
+
+***
+
+### position?
+
+> `optional` **position?**: `Position`
+
+Defined in: node\_modules/.pnpm/@types+unist@3.0.3/node\_modules/@types/unist/index.d.ts:103
+
+Position of a node in a source document.
+
+Nodes that are generated (not in the original source document) must not
+have a position.
+
+#### Inherited from
+
+`Node.position`
+
+***
+
+### type
+
+> **type**: `""`
+
+Defined in: node\_modules/.pnpm/@m2d+mdast@0.2.5\_docx@9.16.2/node\_modules/@m2d/mdast/dist/index.d.mts:13
+
+Node type.
+
+#### Overrides
+
+`Node.type`

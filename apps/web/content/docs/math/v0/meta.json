@@ -1,5 +1,5 @@
 {
-  "title": "Version 0.1.1",
+  "title": "Version 0.1.2",
   "description": "A non-WASM LaTeX-to-Typst math plugin for @m2p/core using tex2typst to render inline and display math MDAST nodes in PDF output.",
   "pages": [
     "overview",

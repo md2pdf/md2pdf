@@ -1,0 +1,45 @@
+[**mdast2pdf**](../index.mdx)
+
+***
+
+[mdast2pdf](../index.mdx) / IPluginContext
+
+# Interface: IPluginContext
+
+Defined in: [packages/core/src/types.ts:240](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L240)
+
+## Properties
+
+### definitions?
+
+> `optional` **definitions?**: [`Definitions`](../type-aliases/Definitions.mdx)
+
+Defined in: [packages/core/src/types.ts:246](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L246)
+
+Pre-parsed link and image reference definitions
+
+***
+
+### pageProps
+
+> **pageProps**: [`ISectionProps`](ISectionProps.mdx)
+
+Defined in: [packages/core/src/types.ts:242](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L242)
+
+***
+
+### pdfProps
+
+> **pdfProps**: [`IPdfProps`](IPdfProps.mdx)
+
+Defined in: [packages/core/src/types.ts:241](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L241)
+
+***
+
+### shadowFiles?
+
+> `optional` **shadowFiles?**: `Record`\<`string`, `Uint8Array`\<`ArrayBufferLike`\>\>
+
+Defined in: [packages/core/src/types.ts:244](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L244)
+
+In-memory virtual shadow files for the Typst compiler (e.g. images, SVGs, fonts)

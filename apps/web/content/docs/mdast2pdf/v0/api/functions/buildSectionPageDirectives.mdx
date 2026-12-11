@@ -1,0 +1,45 @@
+[**mdast2pdf**](../index.mdx)
+
+***
+
+[mdast2pdf](../index.mdx) / buildSectionPageDirectives
+
+# Function: buildSectionPageDirectives()
+
+> **buildSectionPageDirectives**(`props?`, `visitor?`): `string`
+
+Defined in: [packages/core/src/section.ts:161](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/section.ts#L161)
+
+Builds localized Typst `#set page(...)` directives for a section.
+
+## Parameters
+
+### props?
+
+[`ISectionProps`](../interfaces/ISectionProps.mdx) = `DEFAULT_SECTION_PROPS`
+
+### visitor?
+
+#### processBlockChildren
+
+[`BlockChildrenProcessor`](../type-aliases/BlockChildrenProcessor.mdx) = `block.processBlockChildren`
+
+#### processBlockNode
+
+(`node`, `depth`) => `string` = `block.processBlockNode`
+
+#### processInlineChildren
+
+[`InlineChildrenProcessor`](../type-aliases/InlineChildrenProcessor.mdx) = `inline.processInlineChildren`
+
+#### processInlineNode
+
+(`node`) => `string` = `inline.processInlineNode`
+
+#### visit
+
+(`node`) => `string`
+
+## Returns
+
+`string`

@@ -1,0 +1,61 @@
+[**mdast2pdf**](../index.mdx)
+
+***
+
+[mdast2pdf](../index.mdx) / toSection
+
+# Function: toSection()
+
+> **toSection**(`node`, `props?`, `pdfProps?`, `sharedPlugins?`, `externalDefinitions?`, `externalFootnoteDefinitions?`, `emittedFootnotes?`, `externalHeadingAnchors?`): `Promise`\<`string`\>
+
+Defined in: [packages/core/src/section.ts:250](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/section.ts#L250)
+
+Converts a single MDAST tree into a Typst document section.
+
+## Parameters
+
+### node
+
+[`Root`](../interfaces/Root.mdx)
+
+The root MDAST node of the section.
+
+### props?
+
+[`ISectionProps`](../interfaces/ISectionProps.mdx)
+
+Section-level page properties (margins, columns, orientation, headerAst, footerAst, headerTypst, footerTypst).
+
+### pdfProps?
+
+[`IPdfProps`](../interfaces/IPdfProps.mdx)
+
+Optional document-level metadata context.
+
+### sharedPlugins?
+
+[`IPlugin`](../interfaces/IPlugin.mdx)[] = `[]`
+
+Document-level plugins inherited by this section.
+
+### externalDefinitions?
+
+[`Definitions`](../type-aliases/Definitions.mdx)
+
+### externalFootnoteDefinitions?
+
+[`FootnoteDefinitions`](../type-aliases/FootnoteDefinitions.mdx)
+
+### emittedFootnotes?
+
+`Set`\<`string`\>
+
+### externalHeadingAnchors?
+
+`HeadingAnchors`
+
+## Returns
+
+`Promise`\<`string`\>
+
+The generated Typst markup string for this section.

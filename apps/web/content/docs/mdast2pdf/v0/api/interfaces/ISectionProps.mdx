@@ -1,0 +1,179 @@
+[**mdast2pdf**](../index.mdx)
+
+***
+
+[mdast2pdf](../index.mdx) / ISectionProps
+
+# Interface: ISectionProps
+
+Defined in: [packages/core/src/types.ts:83](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L83)
+
+## Properties
+
+### columns?
+
+> `optional` **columns?**: `number`
+
+Defined in: [packages/core/src/types.ts:120](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L120)
+
+Number of layout columns (default: 1)
+
+***
+
+### fill?
+
+> `optional` **fill?**: `string`
+
+Defined in: [packages/core/src/types.ts:102](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L102)
+
+Page background fill color (e.g. "#ffffff", "rgb(\"#f8fafc\")", or "none")
+
+***
+
+### footerAst?
+
+> `optional` **footerAst?**: `false` \| [`FooterAst`](../type-aliases/FooterAst.mdx)
+
+Defined in: [packages/core/src/types.ts:114](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L114)
+
+Pre-parsed MDAST Root for section footers (matches md2docx), or false to suppress
+
+***
+
+### footerDescent?
+
+> `optional` **footerDescent?**: `number` \| [`TypstLength`](../type-aliases/TypstLength.mdx)
+
+Defined in: [packages/core/src/types.ts:110](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L110)
+
+Space between footer and main body (e.g. "12pt")
+
+***
+
+### footerTypst?
+
+> `optional` **footerTypst?**: `false` \| [`FooterTypst`](../type-aliases/FooterTypst.mdx)
+
+Defined in: [packages/core/src/types.ts:118](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L118)
+
+Explicit raw Typst footer expression or \{ default, first, even \} targets, or false to suppress
+
+***
+
+### headerAscent?
+
+> `optional` **headerAscent?**: `number` \| [`TypstLength`](../type-aliases/TypstLength.mdx)
+
+Defined in: [packages/core/src/types.ts:108](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L108)
+
+Space between header and main body (e.g. "12pt")
+
+***
+
+### headerAst?
+
+> `optional` **headerAst?**: `false` \| [`HeaderAst`](../type-aliases/HeaderAst.mdx)
+
+Defined in: [packages/core/src/types.ts:112](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L112)
+
+Pre-parsed MDAST Root for section headers (matches md2docx), or false to suppress
+
+***
+
+### headerTypst?
+
+> `optional` **headerTypst?**: `false` \| [`HeaderTypst`](../type-aliases/HeaderTypst.mdx)
+
+Defined in: [packages/core/src/types.ts:116](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L116)
+
+Explicit raw Typst header expression or \{ default, first, even \} targets, or false to suppress
+
+***
+
+### height?
+
+> `optional` **height?**: `number` \| [`TypstLength`](../type-aliases/TypstLength.mdx)
+
+Defined in: [packages/core/src/types.ts:89](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L89)
+
+Custom page height (e.g. "297mm", "11in", 800). Overrides paper height when set.
+
+***
+
+### margin?
+
+> `optional` **margin?**: `string` \| \{ `bottom?`: `string`; `left?`: `string`; `right?`: `string`; `top?`: `string`; \}
+
+Defined in: [packages/core/src/types.ts:93](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L93)
+
+Margin specification in points, cm, or mm. E.g. "2.5cm" or \{ top: "2cm", ... \}
+
+***
+
+### numbering?
+
+> `optional` **numbering?**: `string` \| `null`
+
+Defined in: [packages/core/src/types.ts:104](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L104)
+
+Page numbering format (e.g. "1 / 1", "i"), or null to suppress numbering
+
+***
+
+### orientation?
+
+> `optional` **orientation?**: `"portrait"` \| `"landscape"`
+
+Defined in: [packages/core/src/types.ts:91](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L91)
+
+Page orientation. Default: "portrait"
+
+***
+
+### pageBreak?
+
+> `optional` **pageBreak?**: `"next"` \| `"odd"` \| `"even"` \| `"none"`
+
+Defined in: [packages/core/src/types.ts:106](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L106)
+
+Section page-break behavior before this section. Default: "next"
+
+***
+
+### paper?
+
+> `optional` **paper?**: `string`
+
+Defined in: [packages/core/src/types.ts:85](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L85)
+
+Paper size: "a4", "us-letter", "a5", etc. Default: "a4"
+
+***
+
+### plugins?
+
+> `optional` **plugins?**: [`IPlugin`](IPlugin.mdx)[]
+
+Defined in: [packages/core/src/types.ts:124](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L124)
+
+Page or section level plugins
+
+***
+
+### useTitle?
+
+> `optional` **useTitle?**: `boolean`
+
+Defined in: [packages/core/src/types.ts:122](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L122)
+
+Whether to promote the first H1 heading as document title if title is unset
+
+***
+
+### width?
+
+> `optional` **width?**: `number` \| [`TypstLength`](../type-aliases/TypstLength.mdx)
+
+Defined in: [packages/core/src/types.ts:87](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L87)
+
+Custom page width (e.g. "210mm", "8.5in", 600). Overrides paper width when set.

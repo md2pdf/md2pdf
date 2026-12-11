@@ -1,0 +1,41 @@
+[**mdast2pdf**](../index.mdx)
+
+***
+
+[mdast2pdf](../index.mdx) / toPdf
+
+# Function: toPdf()
+
+> **toPdf**\<`T`\>(`astInputs`, `pdfProps?`, `defaultPageProps?`, `outputType?`): `Promise`\<[`OutputTypeMap`](../type-aliases/OutputTypeMap.mdx)\[`T`\]\>
+
+Defined in: [packages/core/src/core.ts:376](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/core.ts#L376)
+
+Converts an MDAST tree (or multi-section array) into a publication-ready PDF via WebAssembly.
+
+## Type Parameters
+
+### T
+
+`T` *extends* keyof [`OutputTypeMap`](../type-aliases/OutputTypeMap.mdx) = `"uint8array"`
+
+## Parameters
+
+### astInputs
+
+[`Root`](../interfaces/Root.mdx)
+
+### pdfProps?
+
+[`IPdfProps`](../interfaces/IPdfProps.mdx) = `{}`
+
+### defaultPageProps?
+
+[`ISectionProps`](../interfaces/ISectionProps.mdx) = `DEFAULT_SECTION_PROPS`
+
+### outputType?
+
+`T` = `...`
+
+## Returns
+
+`Promise`\<[`OutputTypeMap`](../type-aliases/OutputTypeMap.mdx)\[`T`\]\>

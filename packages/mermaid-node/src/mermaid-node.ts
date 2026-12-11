@@ -4,11 +4,13 @@ import {
   simpleCleanup,
 } from "@m2d/cache";
 import {
+  collectCodeNodesByLang,
   createConcurrencyLimiter,
-  escapeTypstString,
+  formatTypstDiagramBlock,
   type IInputMDAST,
   type IPlugin,
   type IPluginContext,
+  normalizeSvgDimensions,
 } from "@m2p/core";
 import {
   type RenderOptions,
@@ -76,6 +78,7 @@ export const mermaidPlugin = (
     transparent: true,
     align: "center",
     maxWidth: "100%",
+    autoRotate: true,
     fallbackMode: "code",
     ...pluginOptions,
   };
@@ -110,15 +113,21 @@ export const mermaidPlugin = (
   let cleanupDone = false;
 
   const diagramMap = new WeakMap<Code, string>();
+  const diagramDimsMap = new WeakMap<
+    Code,
+    { aspectRatio?: number; vbWidth?: number }
+  >();
   const failedNodes = new WeakSet<Code>();
   let counter = 0;
 
+  /** Stores a rendered SVG in the caller's in-memory `Map` cache when provided. */
   const setMemoryCache = (code: string, svg: string): void => {
     if (options.cache instanceof Map) {
       options.cache.set(code, svg);
     }
   };
 
+  /** Renders Mermaid source to SVG via custom renderer or `beautiful-mermaid`. */
   const rawRenderSvg = async (code: string): Promise<string | undefined> => {
     if (options.cache instanceof Map && options.cache.has(code)) {
       return options.cache.get(code);
@@ -168,6 +177,7 @@ export const mermaidPlugin = (
     shouldCache: (res) => Boolean(res?.trim()?.length),
   });
 
+  /** Pre-renders all Mermaid blocks concurrently into virtual SVG shadow files. */
   const preprocess = async (
     astInputs: IInputMDAST,
     context: IPluginContext,
@@ -176,33 +186,7 @@ export const mermaidPlugin = (
       context.shadowFiles = {};
     }
     const shadowFiles = context.shadowFiles;
-
-    const codeNodes: Code[] = [];
-    const scan = (node: unknown): void => {
-      if (!node || typeof node !== "object") return;
-      const n = node as {
-        type?: string;
-        lang?: string;
-        children?: unknown[];
-      };
-
-      if (n.type === "code" && MERMAID_LANG_RE.test(n.lang ?? "")) {
-        codeNodes.push(n as Code);
-      }
-
-      if (Array.isArray(n.children)) {
-        for (const child of n.children) {
-          scan(child);
-        }
-      }
-    };
-
-    const sections = Array.isArray(astInputs)
-      ? astInputs
-      : [{ ast: astInputs }];
-    for (const sec of sections) {
-      scan(sec.ast);
-    }
+    const codeNodes = collectCodeNodesByLang(astInputs, MERMAID_LANG_RE);
 
     const limit = createConcurrencyLimiter(options.concurrency ?? 4);
     await Promise.all(
@@ -227,9 +211,17 @@ export const mermaidPlugin = (
           try {
             const svg = await renderSvg(value);
             if (svg?.trim()) {
+              const {
+                svg: normalizedSvg,
+                aspectRatio,
+                vbWidth,
+              } = normalizeSvgDimensions(svg);
               const virtualPath = `/mermaid/diagram_${counter++}.svg`;
-              shadowFiles[virtualPath] = new TextEncoder().encode(svg);
+              shadowFiles[virtualPath] = new TextEncoder().encode(
+                normalizedSvg,
+              );
               diagramMap.set(node, virtualPath);
+              diagramDimsMap.set(node, { aspectRatio, vbWidth });
               return;
             }
             failedNodes.add(node);
@@ -241,7 +233,11 @@ export const mermaidPlugin = (
     );
   };
 
-  const block = (node: RootContent): string | undefined => {
+  /** Emits Typst `#image(...)` or fallback markup for rendered Mermaid blocks. */
+  const block = (
+    node: RootContent,
+    context?: IPluginContext,
+  ): string | undefined => {
     if (
       node.type !== "code" ||
       !MERMAID_LANG_RE.test((node as Code).lang ?? "")
@@ -253,19 +249,12 @@ export const mermaidPlugin = (
     const virtualPath = diagramMap.get(codeNode);
 
     if (virtualPath) {
-      const args: string[] = [escapeTypstString(virtualPath)];
-      if (options.maxWidth) {
-        args.push(`width: ${options.maxWidth}`);
-      }
-      if (options.maxHeight) {
-        args.push(`height: ${options.maxHeight}`);
-      }
-
-      let markup = `#image(${args.join(", ")})`;
-      if (options.align && options.align !== "left") {
-        markup = `#align(${options.align})[${markup}]`;
-      }
-      return `${markup}\n\n`;
+      return formatTypstDiagramBlock(
+        virtualPath,
+        options,
+        diagramDimsMap.get(codeNode),
+        context?.pageProps?.orientation,
+      );
     }
 
     if (failedNodes.has(codeNode)) {

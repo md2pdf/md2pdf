@@ -1,7 +1,5 @@
 ﻿# @m2p/mermaid-node <img src="https://raw.githubusercontent.com/mayank1513/mayank1513/main/popper.png" style="height: 40px"/>
 
-> **Early Alpha:** `md2pdf` is in active early-stage development — APIs and rendering behavior may change before v1.0.
-
 <p className="flex gap-2">
   <a href="https://github.com/md2pdf/md2pdf/actions/workflows/ci.yml" rel="noopener noreferrer">
     <img alt="CI" src="https://github.com/md2pdf/md2pdf/actions/workflows/ci.yml/badge.svg" />
@@ -97,6 +95,9 @@ export interface IMermaidNodePluginOptions {
 
   /** Maximum height constraint for the rendered diagram (e.g. "500pt"). */
   maxHeight?: string;
+
+  /** Automatically rotate wide landscape diagrams onto a flipped landscape page in portrait documents. @default true */
+  autoRotate?: boolean;
 
   /** Strategy when diagram rendering fails. @default "code" */
   fallbackMode?: "code" | "empty" | "error";

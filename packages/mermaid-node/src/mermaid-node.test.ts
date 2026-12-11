@@ -131,7 +131,7 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const node: Code = {
       type: "code",
       lang: "mermaid",
-      value: "graph LR\n  A --> B",
+      value: "graph TD\n  A --> B\n  B --> C\n  C --> D",
     };
     const ast: Root = { type: "root", children: [node] };
 
@@ -337,6 +337,47 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     expect(Object.keys(pdfProps.shadowFiles).length).toBe(2);
     expect(typst).toContain('#align(center)[#image("/mermaid/diagram_0.svg"');
     expect(typst).toContain('#align(center)[#image("/mermaid/diagram_1.svg"');
+  });
+
+  it("auto-rotates wide diagrams and omits height for wide SVGs while using fit: contain for tall ones", async () => {
+    const wideNode: Code = {
+      type: "code",
+      lang: "mermaid",
+      value: "graph LR\n  A --> B",
+    };
+    const tallNode: Code = {
+      type: "code",
+      lang: "mermaid",
+      value: "graph TD\n  A --> B",
+    };
+    const ast: Root = { type: "root", children: [wideNode, tallNode] };
+
+    const plugin = mermaidPlugin({
+      maxWidth: "100%",
+      maxHeight: "80%",
+      renderer: async (code) =>
+        code.includes("LR")
+          ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="100%"></svg>'
+          : '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"></svg>',
+    });
+
+    const ctx: any = { pageProps: { orientation: "portrait" } };
+    await plugin.preprocess?.(ast, ctx);
+
+    const wideSvg = new TextDecoder().decode(
+      ctx.shadowFiles["/mermaid/diagram_0.svg"],
+    );
+    expect(wideSvg).toContain('width="1200"');
+    expect(wideSvg).toContain('height="400"');
+    expect(wideSvg).not.toContain('width="100%"');
+
+    const wideTypst = plugin.block?.(wideNode, ctx);
+    expect(wideTypst).toContain("#page(flipped: true, margin: 1.5cm)[");
+    expect(wideTypst).not.toContain("height:");
+
+    const tallTypst = plugin.block?.(tallNode, ctx);
+    expect(tallTypst).not.toContain("#page(flipped: true");
+    expect(tallTypst).toContain('width: 100%, height: 80%, fit: "contain"');
   });
 });
 

@@ -64,6 +64,13 @@ export interface IMermaidNodePluginOptions {
   maxHeight?: string;
 
   /**
+   * Automatically rotate wide landscape diagrams onto a dedicated flipped landscape page
+   * when the document is in portrait mode.
+   * @default true
+   */
+  autoRotate?: boolean;
+
+  /**
    * Fallback strategy when diagram rendering fails.
    * @default "code"
    */

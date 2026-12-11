@@ -1,7 +1,5 @@
 ﻿# @m2p/md2pdf <img src="https://raw.githubusercontent.com/mayank1513/mayank1513/main/popper.png" style="height: 40px"/>
 
-> **Early Alpha:** `md2pdf` is in active early-stage development — APIs and rendering behavior may change before v1.0.
-
 <p className="flex gap-2">
   <a href="https://github.com/md2pdf/md2pdf/actions/workflows/ci.yml" rel="noopener noreferrer">
     <img alt="CI" src="https://github.com/md2pdf/md2pdf/actions/workflows/ci.yml/badge.svg" />
@@ -41,23 +39,17 @@
 ```bash
 # with pnpm
 
-> **Early Alpha:** `md2pdf` is in active early-stage development — APIs and rendering behavior may change before v1.0.
-
 pnpm add @m2p/md2pdf
 ```
 
 ```bash
 # or npm
 
-> **Early Alpha:** `md2pdf` is in active early-stage development — APIs and rendering behavior may change before v1.0.
-
 npm install @m2p/md2pdf
 ```
 
 ```bash
 # or yarn
-
-> **Early Alpha:** `md2pdf` is in active early-stage development — APIs and rendering behavior may change before v1.0.
 
 yarn add @m2p/md2pdf
 ```
@@ -72,8 +64,6 @@ import { writeFileSync } from "node:fs";
 
 const markdown = `
 # Hello World 👋
-
-> **Early Alpha:** `md2pdf` is in active early-stage development — APIs and rendering behavior may change before v1.0.
 
 
 - Supports **Markdown**

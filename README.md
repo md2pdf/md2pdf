@@ -1,7 +1,5 @@
 ﻿# md2pdf
 
-> **Early Alpha:** `md2pdf` is in active early-stage development — APIs and rendering behavior may change before v1.0.
-
 **Publication-grade Markdown (MDAST) to PDF compilation powered by Typst WebAssembly — running natively in browsers, Web Workers, Node.js, and edge runtimes.**
 
 ```mermaid

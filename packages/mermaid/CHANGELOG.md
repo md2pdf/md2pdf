@@ -1,5 +1,12 @@
 # @m2p/mermaid
 
+## 0.1.2
+
+### Patch Changes
+
+- [`14ec396`](https://github.com/md2pdf/md2pdf/commit/14ec396c8119b0fc9e04999458e1b17625eb076e) Thanks [@mayank1513](https://github.com/mayank1513)! - - `@m2p/math-wasm`: Inject offline Typst definitions (`MITEX_TYPST_PRELUDE`) for `mitex*` helper macros (`mitexsqrt`, `mitexdisplay`, `mitexscriptstyle`, `mitextextstyle`, `mitexoverset`, `mitexunderset`, `mitexoperatorname`), `zws`, matrix environments (`pmatrix`, `bmatrix`, `Bmatrix`, `vmatrix`, `Vmatrix`, `matrix`, `smallmatrix`), and `aligned`/`gathered` so LaTeX math compiles offline without fetching `@preview/mitex`.
+  - `@m2p/mermaid` & `@m2p/mermaid-node`: Default `maxHeight` to `"80%"` out of the box for clean pagination without manual overrides.
+
 ## 0.1.1
 
 ### Patch Changes

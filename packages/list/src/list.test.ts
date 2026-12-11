@@ -433,4 +433,30 @@ describe("@m2p/list", () => {
     expect(pdf.length).toBeGreaterThan(500);
     expect(new TextDecoder().decode(pdf.slice(0, 5))).toBe("%PDF-");
   });
+
+  test("joins parent text and nested sublist without a paragraph break (symmetrical spacing)", async () => {
+    const ast = makeRoot({
+      type: "list",
+      ordered: false,
+      children: [
+        {
+          type: "listItem",
+          children: [
+            makeParagraph("Main Heading"),
+            {
+              type: "list",
+              ordered: false,
+              children: [
+                { type: "listItem", children: [makeParagraph("Subheading")] },
+              ],
+            },
+          ],
+        },
+      ],
+    });
+
+    const typst = await toTypst(ast, {}, { plugins: [listPlugin()] });
+    expect(typst).toContain("Main Heading\n#list(");
+    expect(typst).not.toContain("Main Heading\n\n#list(");
+  });
 });

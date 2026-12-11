@@ -45,11 +45,24 @@ const getTaskSymbol = (
   return undefined;
 };
 
+const isNestedListBlock = (part: string): boolean =>
+  part.startsWith("#list(") || part.startsWith("#enum(");
+
 const wrapTypstContent = (parts: string[]): string => {
   if (parts.length === 0) return "[]";
-  const body = parts.join("\n\n");
-  if (parts.length === 1 && !body.includes("\n")) {
-    return `[${body}]`;
+  if (parts.length === 1) {
+    return parts[0].includes("\n") ? `[\n${parts[0]}\n]` : `[${parts[0]}]`;
+  }
+  let body = parts[0];
+  for (let i = 1; i < parts.length; i++) {
+    const prev = parts[i - 1];
+    const curr = parts[i];
+    // Avoid inserting a blank line (`\n\n`) before a nested list; in Typst a
+    // blank line creates a `par.spacing` gap above the sublist that is larger
+    // than the `list.spacing` gap below it.
+    const sep =
+      isNestedListBlock(curr) || isNestedListBlock(prev) ? "\n" : "\n\n";
+    body += `${sep}${curr}`;
   }
   return `[\n${body}\n]`;
 };

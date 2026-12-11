@@ -131,6 +131,14 @@ export const codePlugin: CodePluginFactory = (
     const shouldRotate =
       enableAutoRotate && context?.pageProps?.orientation !== "landscape";
 
+    const disableBreakable = /\b(?:unbreakable|breakable=false)\b/i.test(meta);
+    const enableBreakable = /\bbreakable=true\b/i.test(meta);
+    const isBreakable = disableBreakable
+      ? false
+      : enableBreakable
+        ? true
+        : options.breakable;
+
     const normalizedCode = normalizeCodeContent(
       codeNode.value ?? "",
       options.tabSize,
@@ -169,12 +177,12 @@ export const codePlugin: CodePluginFactory = (
         rawLang.toUpperCase();
 
       const headerStroke = hasStroke ? `, stroke: (bottom: ${strokeExpr})` : "";
-      const headerBlock = `#block(fill: ${headerBgColor}, inset: (x: ${inset}, y: 5pt), width: 100%${headerStroke})[#text(size: 7.5pt, weight: "bold", fill: ${headerTextColor})[${escapeTypstText(displayLabel)}]]`;
+      const headerBlock = `#block(sticky: true, fill: ${headerBgColor}, inset: (x: ${inset}, y: 5pt), width: 100%${headerStroke})[#text(size: 7.5pt, weight: "bold", fill: ${headerTextColor})[${escapeTypstText(displayLabel)}]]`;
       const innerBlock = `#block(inset: ${inset}, width: 100%)[\n${bodyContent}\n]`;
 
-      renderedBlock = `#block(fill: ${bgColor}, stroke: ${strokeExpr}, radius: ${radius}, width: 100%, clip: true, breakable: ${options.breakable})[\n${headerBlock}\n${innerBlock}\n]`;
+      renderedBlock = `#block(fill: ${bgColor}, stroke: ${strokeExpr}, radius: ${radius}, width: 100%, clip: true, breakable: ${isBreakable})[\n${headerBlock}\n${innerBlock}\n]`;
     } else {
-      renderedBlock = `#block(fill: ${bgColor}, stroke: ${strokeExpr}, radius: ${radius}, inset: ${inset}, width: 100%, clip: true, breakable: ${options.breakable})[\n${bodyContent}\n]`;
+      renderedBlock = `#block(fill: ${bgColor}, stroke: ${strokeExpr}, radius: ${radius}, inset: ${inset}, width: 100%, clip: true, breakable: ${isBreakable})[\n${bodyContent}\n]`;
     }
 
     if (shouldRotate) {

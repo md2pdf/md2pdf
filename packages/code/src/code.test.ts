@@ -309,5 +309,20 @@ describe("@m2p/code", () => {
       );
       expect(alreadyLandscape).not.toContain("#page(flipped: true");
     });
+
+    test("keeps language header sticky and supports unbreakable meta flag", () => {
+      const plugin = codePlugin();
+      const out = plugin.block?.(
+        {
+          type: "code",
+          lang: "ts",
+          meta: "unbreakable",
+          value: "const x = 1;",
+        } as Code,
+        { pdfProps: {}, pageProps: { orientation: "portrait" } },
+      );
+      expect(out).toContain("#block(sticky: true,");
+      expect(out).toContain("breakable: false)");
+    });
   });
 });

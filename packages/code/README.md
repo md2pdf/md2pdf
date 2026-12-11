@@ -1,7 +1,5 @@
 ﻿# @m2p/code <img src="https://raw.githubusercontent.com/mayank1513/mayank1513/main/popper.png" style="height: 40px"/>
 
-> **Early Alpha:** `md2pdf` is in active early-stage development — APIs and rendering behavior may change before v1.0.
-
 <p className="flex gap-2">
   <a href="https://github.com/md2pdf/md2pdf/actions/workflows/ci.yml" rel="noopener noreferrer">
     <img alt="CI" src="https://github.com/md2pdf/md2pdf/actions/workflows/ci.yml/badge.svg" />
@@ -98,7 +96,7 @@ const pdfBytes = await toPdf(
 | `radius`            | `TypstLength \| number`                   | `"4pt"`                         | Corner radius of the code container.                                   |
 | `inset`             | `TypstLength \| number`                   | `"10pt"`                        | Inner padding of the code block body.                                  |
 | `strokeWidth`       | `TypstLength \| number`                   | `"0.5pt"`                       | Border stroke width (`0` disables borders).                            |
-| `breakable`         | `boolean`                                 | `true`                          | Allows long code blocks to break across PDF pages.                     |
+| `breakable`         | `boolean`                                 | `true`                          | Allows long code blocks to break across PDF pages (language header bars remain sticky; override per block via `unbreakable` or `breakable=false` meta). |
 | `highlightInline`   | `boolean`                                 | `true`                          | Styles `inlineCode` nodes with a subtle background pill.               |
 | `tabSize`           | `number`                                  | `2`                             | Expands `\t` characters to spaces (`0` preserves tabs).                |
 

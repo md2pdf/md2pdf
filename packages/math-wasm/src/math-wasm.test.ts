@@ -210,6 +210,19 @@ describe("@m2p/math-wasm", () => {
           type: "math",
           value: "\\sum_{i=1}^{n} i = \\frac{n(n+1)}{2}",
         } as any,
+        {
+          type: "math",
+          value: "\\sqrt{x^2 + y^2}",
+        } as any,
+        {
+          type: "math",
+          value:
+            "\\begin{pmatrix} a & b \\\\ c & d \\end{pmatrix} \\begin{bmatrix} x \\\\ y \\end{bmatrix}",
+        } as any,
+        {
+          type: "math",
+          value: "\\begin{aligned} f(x) &= x + 1 \\\\ &= y \\end{aligned}",
+        } as any,
       ],
     };
 

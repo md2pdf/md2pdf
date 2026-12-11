@@ -19,6 +19,35 @@ import {
 
 const EMPTY_SPEC = new Uint8Array();
 
+/**
+ * Typst helper definitions for `mitex-*` macros emitted by `mitex-wasm` so
+ * converted LaTeX expressions compile offline without fetching `@preview/mitex`.
+ */
+const MITEX_TYPST_PRELUDE = `#let zws = sym.zws
+#let mitexsqrt(..args) = {
+  let pos = args.pos()
+  if pos.len() == 1 { math.sqrt(pos.at(0)) } else if pos.len() >= 2 { math.root(pos.at(0), pos.at(1)) }
+}
+#let mitexdisplay(body) = body
+#let mitexscriptstyle(body) = math.script(body)
+#let mitextextstyle(body) = math.inline(body)
+#let mitexoverset(top, base) = math.attach(base, t: top)
+#let mitexunderset(bot, base) = math.attach(base, b: bot)
+#let mitexoperatorname(body) = math.op(body)
+#let pmatrix(..args) = math.mat(delim: "(", ..args)
+#let bmatrix(..args) = math.mat(delim: "[", ..args)
+#let Bmatrix(..args) = math.mat(delim: "{", ..args)
+#let vmatrix(..args) = math.mat(delim: "|", ..args)
+#let Vmatrix(..args) = math.mat(delim: "||", ..args)
+#let matrix(..args) = math.mat(delim: none, ..args)
+#let smallmatrix(..args) = math.script(math.mat(delim: "(", ..args))
+#let aligned(body) = body
+#let gathered(body) = body
+`;
+
+const MITEX_ENV_RE =
+  /\b(?:mitex\w+|pmatrix|bmatrix|Bmatrix|vmatrix|Vmatrix|smallmatrix|aligned|gathered|matrix|zws)\b/;
+
 const isMathLikeNode = (node: unknown): node is MathLikeNode => {
   if (!node || typeof node !== "object") return false;
   const record = node as Record<string, unknown>;
@@ -215,6 +244,12 @@ export const mathWasmPlugin = (
         return escapeTypstText(node.value);
       }
       return typst ? `$${typst}$` : "";
+    },
+    postprocess(typstSource: string) {
+      if (!MITEX_ENV_RE.test(typstSource)) {
+        return typstSource;
+      }
+      return `${MITEX_TYPST_PRELUDE}\n${typstSource}`;
     },
   };
 };

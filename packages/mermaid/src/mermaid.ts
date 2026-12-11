@@ -36,6 +36,7 @@ export const mermaidPlugin = (
   const options: IMermaidPluginOptions = {
     align: "center",
     maxWidth: "100%",
+    maxHeight: "80%",
     fallbackMode: "code",
     autoFix: true,
     ...pluginOptions,

@@ -25,6 +25,7 @@ export interface IMermaidPluginOptions {
 
   /**
    * Maximum height constraint for the rendered diagram (e.g. "500pt").
+   * @default "80%"
    */
   maxHeight?: string;
 

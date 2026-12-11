@@ -1,5 +1,14 @@
 # @m2p/md2pdf
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [[`38a23f1`](https://github.com/md2pdf/md2pdf/commit/38a23f1611a7aca4446509cf46fde5a5f2406607), [`fc0ddda`](https://github.com/md2pdf/md2pdf/commit/fc0dddac709bb883475cbba76dffe1721070cd52), [`cdd23d9`](https://github.com/md2pdf/md2pdf/commit/cdd23d99c3b4d983ff033933e30a508d9b4ab897)]:
+  - @m2p/core@0.3.0
+  - @m2p/remark-pdf@0.1.2
+  - @m2p/remark-section@0.2.1
+
 ## 0.1.1
 
 ### Patch Changes

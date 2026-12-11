@@ -1,0 +1,27 @@
+# mdast2pdf
+
+## 0.1.0
+
+### Minor Changes
+
+- [`fc0ddda`](https://github.com/md2pdf/md2pdf/commit/fc0dddac709bb883475cbba76dffe1721070cd52) Thanks [@mayank1513](https://github.com/mayank1513)! - - `@m2p/core`: Run `plugin.preprocess` on `headerAst` and `footerAst` roots and expand `\t` in header/footer markup into `#h(1fr)` for left/center/right alignment.
+  - `@m2p/image`: Auto-cap unhinted `headerAst` / `footerAst` images to `18pt` height when `data.isHeaderFooter` is set.
+  - `mdast2pdf`: Introduce the umbrella `mdast2pdf` package with subpath exports (`mdast2pdf`, `mdast2pdf/plugins`, `mdast2pdf/plugins/node`, `mdast2pdf/math-wasm`).
+
+### Patch Changes
+
+- Updated dependencies [[`38a23f1`](https://github.com/md2pdf/md2pdf/commit/38a23f1611a7aca4446509cf46fde5a5f2406607), [`fc0ddda`](https://github.com/md2pdf/md2pdf/commit/fc0dddac709bb883475cbba76dffe1721070cd52), [`cdd23d9`](https://github.com/md2pdf/md2pdf/commit/cdd23d99c3b4d983ff033933e30a508d9b4ab897)]:
+  - @m2p/core@0.3.0
+  - @m2p/image@0.1.0
+  - @m2p/code@0.3.0
+  - @m2p/mermaid-node@0.3.0
+  - @m2p/list@0.1.2
+  - @m2p/mermaid@0.1.1
+  - @m2p/emoji@0.1.2
+  - @m2p/frontmatter@0.1.2
+  - @m2p/html@0.1.2
+  - @m2p/html-node@0.1.2
+  - @m2p/image-node@0.1.2
+  - @m2p/math@0.1.2
+  - @m2p/math-wasm@0.1.2
+  - @m2p/table@0.1.2

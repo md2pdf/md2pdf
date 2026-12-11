@@ -102,11 +102,33 @@ export const resolvePlugins = (
   pluginProps?: Mdast2PdfPluginProps,
 ): IPlugin[] => {
   const defaultPlugins: IPlugin[] = [];
+  const isBrowser = typeof window !== "undefined";
+
+  if (!isBrowser) {
+    warnOnce(
+      "remark-pdf-client-on-node",
+      "Running client-side @m2p/remark-pdf in a Node.js environment. Client plugins (html, image, mermaid) are skipped. Please use '@m2p/remark-pdf-node' or '@m2p/cli' for native HTML, image, and diagram support on Node.",
+    );
+  } else if (pluginProps?.mermaid !== false) {
+    // Register mermaid before code so failed Mermaid diagrams falling back to
+    // `"code"` can be styled by `@m2p/code` when `excludeLangs` is cleared.
+    defaultPlugins.push(mermaidPlugin(pluginProps?.mermaid));
+  }
+
+  const codeOptions =
+    pluginProps?.code === false
+      ? false
+      : {
+          ...(isBrowser && pluginProps?.mermaid !== false
+            ? { excludeLangs: [] }
+            : {}),
+          ...(typeof pluginProps?.code === "object" ? pluginProps.code : {}),
+        };
 
   (
     [
       [pluginProps?.frontmatter, frontmatterPlugin],
-      [pluginProps?.code, codePlugin],
+      [codeOptions, codePlugin],
       [pluginProps?.list, listPlugin],
       [pluginProps?.math, mathPlugin],
       [pluginProps?.table, tablePlugin],
@@ -116,16 +138,10 @@ export const resolvePlugins = (
     if (prop !== false) defaultPlugins.push(plugin(prop));
   });
 
-  if (typeof window === "undefined") {
-    warnOnce(
-      "remark-pdf-client-on-node",
-      "Running client-side @m2p/remark-pdf in a Node.js environment. Client plugins (html, image, mermaid) are skipped. Please use '@m2p/remark-pdf-node' or '@m2p/cli' for native HTML, image, and diagram support on Node.",
-    );
-  } else {
+  if (isBrowser) {
     (
       [
         [pluginProps?.html, htmlPlugin],
-        [pluginProps?.mermaid, mermaidPlugin],
         [pluginProps?.image, imagePlugin],
       ] as [unknown, (arg?: unknown) => IPlugin][]
     ).forEach(([prop, plugin]) => {

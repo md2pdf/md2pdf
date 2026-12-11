@@ -144,10 +144,20 @@ export const remarkPdf: Plugin<
     );
     const defaultPlugins: IPlugin[] = [];
 
+    const codeOptions =
+      pluginProps?.code === false
+        ? false
+        : {
+            // `mermaid` precedes `code` in `pluginEntries`, so failed Mermaid
+            // diagrams falling back to `"code"` should be styled by `@m2p/code`.
+            excludeLangs: [],
+            ...(typeof pluginProps?.code === "object" ? pluginProps.code : {}),
+          };
+
     const pluginEntries: [unknown, (arg?: never) => IPlugin][] = [
       [pluginProps?.frontmatter, frontmatterPlugin as (arg?: never) => IPlugin],
       [pluginProps?.mermaid, mermaidPlugin as (arg?: never) => IPlugin],
-      [pluginProps?.code, codePlugin as (arg?: never) => IPlugin],
+      [codeOptions, codePlugin as (arg?: never) => IPlugin],
       [pluginProps?.html, htmlPlugin as (arg?: never) => IPlugin],
       [pluginProps?.list, listPlugin as (arg?: never) => IPlugin],
       [pluginProps?.math, mathPlugin as (arg?: never) => IPlugin],

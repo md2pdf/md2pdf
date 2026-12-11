@@ -202,7 +202,7 @@ const collectHeaderFooterRoots = (
  */
 const collectUniquePlugins = (
   defaultPageProps: ISectionProps,
-  sections: SectionNode[],
+  sections: { ast: Root; props?: ISectionProps }[],
 ): IPlugin[] => {
   const seen = new Set<IPlugin>();
   const unique: IPlugin[] = [];

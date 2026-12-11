@@ -17,6 +17,7 @@ export function baseOptions(): BaseLayoutProps {
       { text: "Playground", url: "/playground" },
       { text: "Multi-Section", url: "/multi-section" },
       { text: "Benchmarks", url: "/benchmarks" },
+      { text: "Blog", url: "/blog" },
     ],
     githubUrl,
   };

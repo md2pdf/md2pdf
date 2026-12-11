@@ -7,11 +7,12 @@ export const DriftComparison = () => {
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-foreground">
-            End Codebase Drift
+            Skip Headless Browser Overhead
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Traditional monorepos rot. Configs diverge, docs go stale.
-            Turboforge standardizes everything.
+            Puppeteer and Playwright PDF pipelines are heavy, slow, and fragile.
+            md2pdf compiles directly from MDAST to vector PDF via Typst
+            WebAssembly.
           </p>
         </div>
 
@@ -22,20 +23,20 @@ export const DriftComparison = () => {
             <CardContent className="p-8">
               <h3 className="text-xl font-semibold mb-6 flex items-center text-foreground">
                 <XCircle className="w-5 h-5 text-destructive mr-2" />
-                Before (Manual)
+                Headless Chrome / HTML-to-PDF
               </h3>
               <ul className="space-y-4 text-muted-foreground">
                 <li className="flex items-start">
                   <span className="text-destructive mr-2 mt-1">✕</span>
-                  Split conventions across 10 packages
+                  300MB+ Chromium binary and cold-start latency
                 </li>
                 <li className="flex items-start">
                   <span className="text-destructive mr-2 mt-1">✕</span>
-                  Stale READMEs and API docs
+                  Fragile CSS print hacks for page breaks and headers
                 </li>
                 <li className="flex items-start">
                   <span className="text-destructive mr-2 mt-1">✕</span>
-                  Manual dependency upgrades
+                  Cannot run offline inside browsers or Web Workers
                 </li>
               </ul>
             </CardContent>
@@ -47,20 +48,22 @@ export const DriftComparison = () => {
             <CardContent className="p-8">
               <h3 className="text-xl font-semibold mb-6 flex items-center text-foreground">
                 <CheckCircle2 className="w-5 h-5 text-primary mr-2" />
-                With Turboforge
+                With md2pdf
               </h3>
               <ul className="space-y-4 text-foreground/90 font-medium">
                 <li className="flex items-start">
                   <span className="text-primary mr-2 mt-1">✓</span>
-                  Shared CLI primitives and tooling
+                  Pure WebAssembly Typst compiler in browsers, Workers &amp;
+                  Node
                 </li>
                 <li className="flex items-start">
                   <span className="text-primary mr-2 mt-1">✓</span>
-                  Live API-to-MDX documentation pipeline
+                  Native pagination, internal links, headers/footers &amp;
+                  landscape sections
                 </li>
                 <li className="flex items-start">
                   <span className="text-primary mr-2 mt-1">✓</span>
-                  Automated sync and uniform configs
+                  Composable Unified/Remark, MDAST, CLI &amp; Tiptap plugins
                 </li>
               </ul>
             </CardContent>

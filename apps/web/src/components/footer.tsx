@@ -13,14 +13,14 @@ export function Footer() {
             {currentYear > year ? `${year}-${currentYear}` : currentYear}
           </p>
           <p>
-            Built with{" "}
+            Powered by{" "}
             <a
-              href="https://github.com/turboforge-dev/turboforge/"
+              href="https://github.com/md2pdf/md2pdf"
               target="_blank"
               rel="noopener noreferrer"
               className="text-fd-foreground"
             >
-              Turboforge
+              md2pdf
             </a>
             .
           </p>

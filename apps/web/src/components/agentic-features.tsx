@@ -1,40 +1,40 @@
-import { Bot, Brain, Sparkles, Terminal, Zap } from "lucide-react";
+import { Cpu, FileText, Layers, Sparkles, Terminal } from "lucide-react";
 import Link from "next/link";
 import { Button } from "./ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "./ui/card";
 
 const features = [
   {
-    icon: Bot,
-    title: "Instant Agent Alignment",
-    tagline: "AGENTS.md & .agents/rules.md",
+    icon: Cpu,
+    title: "Zero-Server WASM Engine",
+    tagline: "@m2p/core & Web Workers",
     description:
-      "Universal guidance for Antigravity, Cursor, Windsurf, Claude Code, and Copilot. Enforces commitlint scopes, ESM config conventions, and protected paths.",
-    badge: "Standards",
+      "Runs Typst compilation directly in browser Web Workers or Node.js with cached WASM modules, shadow virtual filesystems, and zero Chromium.",
+    badge: "Core",
+  },
+  {
+    icon: Sparkles,
+    title: "Rich Diagrams, Math & Code",
+    tagline: "Mermaid, MiTeX WASM & Themes",
+    description:
+      "Vector Mermaid diagrams with portrait-to-landscape auto-rotation, native LaTeX math via MiTeX WASM, and syntax-styled code blocks with sticky headers.",
+    badge: "Plugins",
+  },
+  {
+    icon: Layers,
+    title: "Multi-Section & Headers",
+    tagline: "@m2p/remark-section & headerAst",
+    description:
+      "Mix portrait and landscape pages, multi-column layouts, page-numbered headers/footers from Markdown or Typst, and native PDF heading anchors.",
+    badge: "Layout",
   },
   {
     icon: Terminal,
-    title: "Deterministic Plop Skills",
-    tagline: "template-code-generator",
+    title: "Browser, Node, CLI & Tiptap",
+    tagline: "mdast2pdf, @m2p/cli & @m2p/tiptap",
     description:
-      "Autonomous generators for packages, Fumadocs metadata, React components, and hooks. Eliminates copy-paste drift and guarantees collision-free CLI setups.",
-    badge: "Scaffolding",
-  },
-  {
-    icon: Brain,
-    title: "Persistent Working Memory",
-    tagline: ".brain/ & context.md",
-    description:
-      "Git-ignored scratchpad and task-tracking directory for multi-turn AI sessions. Keeps experimental scripts, research notes, and checklists isolated.",
-    badge: "Memory",
-  },
-  {
-    icon: Zap,
-    title: "Sub-5s Agent Loopback",
-    tagline: "Turbo Build Isolation",
-    description:
-      "Default builds isolate packages from the Next.js documentation portal. Agent test & verification cycles run in under 3 seconds with minimal token burn.",
-    badge: "Performance",
+      "Use the one-line md2pdf wrapper, compose Unified/Remark pipelines, export directly from Tiptap editors, or convert docs via CLI.",
+    badge: "Ecosystem",
   },
 ];
 
@@ -45,15 +45,15 @@ export const AgenticFeatures = () => {
         <div className="text-center mb-16">
           <div className="inline-flex items-center rounded-full border border-primary/20 bg-primary/5 px-3 py-1 text-sm font-medium text-primary mb-4">
             <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-            AI-Native Monorepo
+            AST-First Architecture
           </div>
           <h2 className="text-3xl md:text-5xl font-extrabold tracking-tight mb-4 text-foreground">
-            Architected for Agentic Engineering
+            Built for Modern Document Pipelines
           </h2>
           <p className="text-muted-foreground text-lg md:text-xl max-w-2xl mx-auto">
-            Traditional templates break when AI agents touch them. Turboforge
-            empowers autonomous coding assistants with deterministic skills,
-            persistent memory, and fast verification loops.
+            Every Markdown element flows through a deterministic MDAST-to-Typst
+            pipeline with pluggable extensions for browsers, Node.js, and
+            rich-text editors.
           </p>
         </div>
 
@@ -91,9 +91,9 @@ export const AgenticFeatures = () => {
 
         <div className="text-center">
           <Button variant="outline" size="lg" className="font-semibold" asChild>
-            <Link href="/docs/agentic-architecture/overview">
-              Explore Agentic Architecture
-              <Bot className="ml-2 h-4 w-4" />
+            <Link href="/docs">
+              Explore Documentation
+              <FileText className="ml-2 h-4 w-4" />
             </Link>
           </Button>
         </div>

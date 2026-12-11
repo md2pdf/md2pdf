@@ -57,10 +57,11 @@ export const PackageGrid = async () => {
       <div className="container mx-auto px-4">
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-4 text-foreground">
-            The Turboforge Ecosystem
+            The md2pdf Plugin Ecosystem
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-            Everything you need to build, sync, and document standard tooling.
+            Composable packages for Unified, Remark, MDAST, Tiptap, and CLI
+            workflows.
           </p>
         </div>
 

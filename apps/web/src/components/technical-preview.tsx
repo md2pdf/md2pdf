@@ -1,12 +1,14 @@
 import { highlight } from "sugar-high";
 
-const codeSnippet = `packages:
-  - "apps/*"
-  - "packages/*"
-  - "tooling/*"
+const codeSnippet = `import { md2pdf } from "@m2p/md2pdf";
 
-// Turboforge derives intelligence from your 
-// standard package manager configurations.`;
+const pdfBytes = await md2pdf(markdown, {
+  title: "Architecture Spec",
+  paper: "a4",
+  margin: "2cm",
+  headerMarkdown: "**md2pdf**\\tConfidential",
+  footerMarkdown: "Page %page% of %pages%",
+});`;
 
 const highlightedCode = highlight(codeSnippet);
 
@@ -17,22 +19,21 @@ export const TechnicalPreview = () => {
         <div className="flex flex-col md:flex-row items-center justify-between gap-12">
           <div className="md:w-1/2">
             <h2 className="text-3xl md:text-4xl font-bold tracking-tight mb-6 text-foreground">
-              Convention Over Configuration
+              Clean, Composable API
             </h2>
             <p className="text-lg text-muted-foreground mb-6">
-              Turboforge embraces zero-config standardization. Instead of
-              reinventing the wheel with new config files, it derives its
-              intelligence directly from your existing{" "}
+              Start with a single function call using{" "}
               <code className="text-primary font-mono text-sm px-1.5 py-0.5 rounded-md bg-primary/10">
-                pnpm-workspace.yaml
+                @m2p/md2pdf
               </code>
-              .
+              , or compose Unified/Remark pipelines with fine-grained section
+              layouts, plugins, and custom fonts.
             </p>
             <ul className="space-y-3">
               {[
-                "Zero proprietary config files",
-                "Automated package synchronization",
-                "Fumadocs integration by default",
+                "Native Typst pagination & internal #anchor links",
+                "Symmetric browser & Node.js plugin parity",
+                "Full TypeScript types & zero Chromium dependency",
               ].map((item) => (
                 <li
                   key={item}
@@ -51,9 +52,7 @@ export const TechnicalPreview = () => {
                 <div className="w-3 h-3 rounded-full bg-red-500/80" />
                 <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
                 <div className="w-3 h-3 rounded-full bg-green-500/80" />
-                <span className="ml-2 text-zinc-500 text-xs">
-                  pnpm-workspace.yaml
-                </span>
+                <span className="ml-2 text-zinc-500 text-xs">convert.ts</span>
               </div>
               <pre className="overflow-x-auto scroolbar-thin">
                 <code

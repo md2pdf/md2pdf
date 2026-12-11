@@ -2,7 +2,7 @@
   "title": "@m2p/math",
   "description": "LaTeX Math Plugin",
   "tagLine": "A non-WASM LaTeX-to-Typst math plugin for @m2p/core using tex2typst to render inline and display math MDAST nodes in PDF output.",
-  "lastModified": "2026-12-11T05:02:25.395Z",
+  "lastModified": "2026-12-11T06:50:56.566Z",
   "version": "0.1.2",
   "root": true,
   "icon": "Sigma",

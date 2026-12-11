@@ -2,8 +2,8 @@
   "title": "@m2p/mermaid-node",
   "description": "Server-Side Mermaid Plugin",
   "tagLine": "Server-side Node.js Mermaid diagram plugin for @m2p/core using beautiful-mermaid. Renders Mermaid code blocks to vector SVG with zero DOM or Puppeteer overhead.",
-  "lastModified": "2026-12-11T05:02:38.318Z",
-  "version": "0.3.0",
+  "lastModified": "2026-12-11T06:51:08.916Z",
+  "version": "0.3.1",
   "root": true,
   "icon": "GitGraph",
   "pages": [

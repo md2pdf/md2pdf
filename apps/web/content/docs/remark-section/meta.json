@@ -2,7 +2,7 @@
   "title": "@m2p/remark-section",
   "description": "Remark plugin for multi-section & page layout boundaries",
   "tagLine": "Remark plugin to split MDAST into PDF sections via ~~~section and ~~~layout fenced blocks (simple YAML & JSON).",
-  "lastModified": "2026-12-11T05:02:45.991Z",
+  "lastModified": "2026-12-11T06:51:16.229Z",
   "version": "0.2.1",
   "root": true,
   "icon": "LayoutTemplate",

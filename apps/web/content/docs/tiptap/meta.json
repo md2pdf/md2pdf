@@ -2,7 +2,7 @@
   "title": "@m2p/tiptap",
   "description": "Tiptap PDF Export Extension",
   "tagLine": "Tiptap extension and converter to export rich-text editor content or JSON documents directly to PDF via WebAssembly-compiled Typst.",
-  "lastModified": "2026-12-11T05:02:51.219Z",
+  "lastModified": "2026-12-11T06:51:21.233Z",
   "version": "0.1.2",
   "root": true,
   "icon": "FileDown",

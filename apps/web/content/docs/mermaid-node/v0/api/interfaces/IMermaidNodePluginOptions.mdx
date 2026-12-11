@@ -32,7 +32,7 @@ Horizontal layout alignment for the rendered diagram image in Typst.
 
 > `optional` **autoRotate?**: `boolean`
 
-Defined in: [packages/mermaid-node/src/types.ts:71](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L71)
+Defined in: [packages/mermaid-node/src/types.ts:72](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L72)
 
 Automatically rotate wide landscape diagrams onto a dedicated flipped landscape page
 when the document is in portrait mode.
@@ -49,7 +49,7 @@ true
 
 > `optional` **cache?**: `Record`\<`string`, `Promise`\<`unknown`\>\> \| `Map`\<`string`, `string`\>
 
-Defined in: [packages/mermaid-node/src/types.ts:95](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L95)
+Defined in: [packages/mermaid-node/src/types.ts:96](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L96)
 
 In-memory cache object (`Map` or `Record`), useful for sharing cached SVGs across plugin runs.
 
@@ -59,7 +59,7 @@ In-memory cache object (`Map` or `Record`), useful for sharing cached SVGs acros
 
 > `optional` **cacheConfig?**: `CacheConfigType`\<`string` \| `undefined`\>
 
-Defined in: [packages/mermaid-node/src/types.ts:100](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L100)
+Defined in: [packages/mermaid-node/src/types.ts:101](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L101)
 
 Persistent cache configuration backed by `@m2d/cache`.
 
@@ -69,7 +69,7 @@ Persistent cache configuration backed by `@m2d/cache`.
 
 > `optional` **concurrency?**: `number`
 
-Defined in: [packages/mermaid-node/src/types.ts:112](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L112)
+Defined in: [packages/mermaid-node/src/types.ts:113](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L113)
 
 Maximum number of concurrent Mermaid renders.
 
@@ -85,7 +85,7 @@ Maximum number of concurrent Mermaid renders.
 
 > `optional` **fallbackMode?**: [`MermaidNodeFallbackMode`](../type-aliases/MermaidNodeFallbackMode.mdx)
 
-Defined in: [packages/mermaid-node/src/types.ts:77](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L77)
+Defined in: [packages/mermaid-node/src/types.ts:78](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L78)
 
 Fallback strategy when diagram rendering fails.
 
@@ -101,7 +101,7 @@ Fallback strategy when diagram rendering fails.
 
 > `optional` **fixMermaid?**: (`code`, `error`) => `string`
 
-Defined in: [packages/mermaid-node/src/types.ts:82](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L82)
+Defined in: [packages/mermaid-node/src/types.ts:83](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L83)
 
 Optional custom fixer function to repair invalid Mermaid source before retrying render.
 
@@ -125,7 +125,7 @@ Optional custom fixer function to repair invalid Mermaid source before retrying 
 
 > `optional` **maxAgeMinutes?**: `number`
 
-Defined in: [packages/mermaid-node/src/types.ts:106](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L106)
+Defined in: [packages/mermaid-node/src/types.ts:107](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L107)
 
 Clean up persistent cache entries unused for the specified number of minutes.
 
@@ -141,9 +141,15 @@ Clean up persistent cache entries unused for the specified number of minutes.
 
 > `optional` **maxHeight?**: `string`
 
-Defined in: [packages/mermaid-node/src/types.ts:64](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L64)
+Defined in: [packages/mermaid-node/src/types.ts:65](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L65)
 
 Maximum height constraint for the rendered diagram in Typst (e.g. `"500pt"`).
+
+#### Default
+
+```ts
+"80%"
+```
 
 ***
 
@@ -167,7 +173,7 @@ Maximum width constraint for the rendered diagram in Typst (e.g. `"100%"`, `"450
 
 > `optional` **renderer?**: (`code`, `options`) => `Promise`\<`string` \| `Uint8Array`\<`ArrayBufferLike`\>\>
 
-Defined in: [packages/mermaid-node/src/types.ts:87](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L87)
+Defined in: [packages/mermaid-node/src/types.ts:88](https://github.com/md2pdf/md2pdf/blob/main/packages/mermaid-node/src/types.ts#L88)
 
 Optional custom diagram renderer overriding `beautiful-mermaid`.
 

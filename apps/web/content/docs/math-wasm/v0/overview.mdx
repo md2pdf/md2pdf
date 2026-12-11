@@ -26,6 +26,7 @@
 ## ✨ Why @m2p/math-wasm?
 
 - **Rust/WASM Speed**: Uses `mitex-wasm` (compiled from Rust) to convert LaTeX `math` and `inlineMath` MDAST nodes into native Typst math expressions.
+- **Offline Typst Matrix & Macro Prelude**: Automatically injects Typst definitions for `mitex*` helpers (`mitexsqrt`, `mitexoverset`, `mitexoperatorname`, etc.) and LaTeX matrix/alignment environments (`pmatrix`, `bmatrix`, `vmatrix`, `aligned`, `gathered`) so math compiles offline without fetching `@preview/mitex`.
 - **Sync `block` / `inline` Hooks**: Lazily initializes `mitex-wasm` and pre-converts all math nodes during `@m2p/core`'s async `preprocess` phase, caching results in a `WeakMap`.
 - **Node & Browser Ready**: Automatically loads `mitex_wasm_bg.wasm` in Node.js via `node:fs/promises`, or via bundler/URL/bytes in browser and edge environments.
 - **Drop-In Parity**: Exports `mathPlugin` as an alias of `mathWasmPlugin` for seamless benchmarking against `@m2p/math`.

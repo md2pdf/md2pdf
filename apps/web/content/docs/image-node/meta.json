@@ -2,7 +2,7 @@
   "title": "@m2p/image-node",
   "description": "Node.js Local Image & Sharp Normalization Plugin",
   "tagLine": "Node.js image resolution and sharp format-normalization plugin for @m2p/core. Resolves local filesystem paths, remote URLs, and data URLs, converting WebP/AVIF/TIFF to PNG for Typst WASM.",
-  "lastModified": "2026-12-11T05:02:20.367Z",
+  "lastModified": "2026-12-11T06:50:51.763Z",
   "version": "0.1.2",
   "root": true,
   "icon": "Image",

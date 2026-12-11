@@ -1,5 +1,5 @@
 {
-  "title": "Version 0.1.2",
+  "title": "Version 0.1.3",
   "description": "Unified & Remark compiler plugin to convert MDAST trees to PDF on Node.js via Typst WASM with native image, Mermaid, HTML, math, table, code, list, emoji, and frontmatter support.",
   "pages": [
     "overview",

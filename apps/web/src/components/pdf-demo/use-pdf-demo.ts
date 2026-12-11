@@ -325,7 +325,7 @@ export const usePdfDemo = () => {
     "portrait",
   );
   const [columns, setColumns] = useState(1);
-  const [fontPreset, setFontPreset] = useState<FontPreset>("lato");
+  const [fontPreset, setFontPreset] = useState<FontPreset>("libertinus");
   const [fontSize, setFontSize] = useState("10.5pt");
   const [lineHeight, setLineHeight] = useState("0.8em");
   const [paragraphSpacing, setParagraphSpacing] = useState("1.2em");
@@ -451,7 +451,7 @@ export const usePdfDemo = () => {
     setMargin("2.5cm");
     setOrientation("portrait");
     setColumns(1);
-    setFontPreset("lato");
+    setFontPreset("libertinus");
     setFontSize("10.5pt");
     setLineHeight("0.8em");
     setParagraphSpacing("1.2em");
@@ -530,8 +530,9 @@ export const usePdfDemo = () => {
           title: "md2pdf Document Showcase",
           author: "md2pdf Engine",
           font: {
-            family: fontFamily,
-            monoFamily: "Consolas",
+            ...(fontPreset === "libertinus"
+              ? {}
+              : { family: fontFamily, monoFamily: "Consolas" }),
             size: fontSize,
             data: fontData,
             assets: ["text", "emoji"] as ("text" | "emoji")[],
@@ -638,11 +639,28 @@ export const usePdfDemo = () => {
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             markdown,
-            title: "md2pdf Server Document",
+            title: "md2pdf Document Showcase",
             paper,
             margin,
             orientation,
             columns,
+            headerFooterMode,
+            fontPreset,
+            typography: {
+              fontSize,
+              lineHeight,
+              paragraphSpacing,
+              headingAbove,
+              headingBelow,
+              listSpacing,
+            },
+            headings: {
+              h1: { fill: headingFill },
+              h2: { fill: headingFill },
+            },
+            autoLayoutTables,
+            autoOrientMermaid,
+            enabledPlugins,
           }),
         });
 

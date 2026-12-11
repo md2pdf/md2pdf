@@ -11,7 +11,14 @@ import { unified } from "unified";
 
 export const dynamic = "force-dynamic";
 
+let cachedFontBuffers: Uint8Array[] | null = null;
+let cachedLogoBytes: Uint8Array | null | undefined;
+
 function getFontBuffers(): Uint8Array[] {
+  if (cachedFontBuffers) {
+    return cachedFontBuffers;
+  }
+
   const fonts: Uint8Array[] = [];
 
   // 1. Regular body font (Arial)
@@ -44,7 +51,19 @@ function getFontBuffers(): Uint8Array[] {
     );
   }
 
+  cachedFontBuffers = fonts;
   return fonts;
+}
+
+function getLogoBytes(): Uint8Array | null {
+  if (cachedLogoBytes !== undefined) {
+    return cachedLogoBytes;
+  }
+  const publicLogoPath = path.join(process.cwd(), "public", "logo.png");
+  cachedLogoBytes = fs.existsSync(publicLogoPath)
+    ? new Uint8Array(fs.readFileSync(publicLogoPath))
+    : null;
+  return cachedLogoBytes;
 }
 
 export async function POST(req: NextRequest) {
@@ -58,17 +77,63 @@ export async function POST(req: NextRequest) {
     const margin = body.margin || "2cm";
     const orientation = body.orientation || "portrait";
     const columns = body.columns ? Number(body.columns) : 1;
+    const headerFooterMode =
+      (body.headerFooterMode as string | undefined) ?? "frontmatter";
+    const fontPreset = body.fontPreset as
+      | "libertinus"
+      | "lato"
+      | "arial"
+      | undefined;
+    const typography = body.typography as Record<string, unknown> | undefined;
+    const headings = body.headings as Record<string, unknown> | undefined;
+    const autoLayoutTables =
+      typeof body.autoLayoutTables === "boolean" ? body.autoLayoutTables : true;
+    const autoOrientMermaid =
+      typeof body.autoOrientMermaid === "boolean"
+        ? body.autoOrientMermaid
+        : true;
+    const enabledPlugins = body.enabledPlugins as
+      | Record<string, boolean>
+      | undefined;
 
-    // 1. Load fonts
+    const shadowFiles: Record<string, Uint8Array> = {};
+    const logoBytes = getLogoBytes();
+    const hasLocalLogo = Boolean(logoBytes);
+    if (logoBytes) {
+      shadowFiles["/logo.png"] = logoBytes;
+    }
+
+    const headerFooterProps: Record<string, unknown> = {};
+    if (headerFooterMode === "typst") {
+      headerFooterProps.headerTypst = hasLocalLogo
+        ? 'grid(columns: (auto, 1fr), gutter: 8pt, align: horizon, image("/logo.png", height: 14pt), align(right, text(size: 8.5pt, fill: rgb("#64748b"))[*md2pdf* — Publication-Grade Markdown to PDF]))'
+        : 'align(right, text(size: 8.5pt, fill: rgb("#64748b"))[*md2pdf* — Publication-Grade Markdown to PDF])';
+      headerFooterProps.footerTypst =
+        'grid(columns: (1fr, auto), align: horizon, text(size: 8.5pt, fill: rgb("#64748b"))[with 💖 by #link("https://mayankchaudhari.com")[Mayank Kumar Chaudhari]], text(size: 8.5pt, fill: rgb("#64748b"))[Page #context counter(page).display() of #context counter(page).final().first()])';
+    } else if (headerFooterMode === "ast" || headerFooterMode === "markdown") {
+      headerFooterProps.headerMarkdown =
+        "![md2pdf](https://raw.githubusercontent.com/md2pdf/md2pdf/main/apps/web/public/logo.png)\t**md2pdf** — Publication-Grade Markdown to PDF";
+      headerFooterProps.footerMarkdown =
+        "with 💖 by [Mayank Kumar Chaudhari](https://mayankchaudhari.com)\tPage %page% of %pages%";
+    } else if (headerFooterMode === "none") {
+      headerFooterProps.headerTypst = false;
+      headerFooterProps.footerTypst = false;
+    }
+
+    // 1. Load cached local fonts so Typst compiler cache key stays stable across presets
     const fontBuffers = getFontBuffers();
     const fontData = fontBuffers.length > 0 ? fontBuffers : undefined;
+    const fontSize =
+      typeof typography?.fontSize === "string"
+        ? typography.fontSize
+        : undefined;
 
     // 2. Compile Markdown to PDF bytes via @m2p/remark-pdf-node
     const processor = unified()
       .use(remarkParse)
       .use(remarkGfm)
       .use(remarkMath)
-      .use(remarkFrontmatter)
+      .use(remarkFrontmatter, ["yaml", "toml"])
       .use(remarkSection)
       .use(
         remarkPdf,
@@ -77,19 +142,48 @@ export async function POST(req: NextRequest) {
           title,
           author: "md2pdf Engine",
           font: {
+            ...(fontPreset === "arial"
+              ? { family: "Arial", monoFamily: "Consolas" }
+              : {}),
+            ...(fontSize ? { size: fontSize } : {}),
             data: fontData,
             assets: ["text", "emoji"],
           },
+          ...(typography ? { typography } : {}),
+          ...(headings ? { headings } : {}),
+          shadowFiles,
         },
         {
           paper,
           margin,
           orientation,
           columns,
+          ...headerFooterProps,
         },
         {
-          image: { maxWidth: "100%", align: "center", errorMode: "warn" },
-          mermaid: { align: "center", maxWidth: "100%", maxHeight: "80%" },
+          frontmatter: enabledPlugins?.frontmatter === false ? false : {},
+          math: enabledPlugins?.math === false ? false : {},
+          table:
+            enabledPlugins?.table === false
+              ? false
+              : { autoLayout: autoLayoutTables },
+          code: enabledPlugins?.code === false ? false : {},
+          list: enabledPlugins?.list === false ? false : {},
+          emoji: enabledPlugins?.emoji === false ? false : {},
+          html: enabledPlugins?.html === false ? false : {},
+          mermaid:
+            enabledPlugins?.mermaid === false
+              ? false
+              : {
+                  align: "center",
+                  maxWidth: "100%",
+                  maxHeight: "80%",
+                  autoRotate: autoOrientMermaid,
+                },
+          image:
+            enabledPlugins?.image === false
+              ? false
+              : { maxWidth: "100%", align: "center", errorMode: "warn" },
         },
       );
 

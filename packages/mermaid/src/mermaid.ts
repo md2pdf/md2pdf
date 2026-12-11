@@ -4,11 +4,13 @@ import {
   simpleCleanup,
 } from "@m2d/cache";
 import {
+  collectCodeNodesByLang,
   createConcurrencyLimiter,
-  escapeTypstString,
+  formatTypstDiagramBlock,
   type IInputMDAST,
   type IPlugin,
   type IPluginContext,
+  normalizeSvgDimensions,
 } from "@m2p/core";
 import type { Code, RootContent } from "mdast";
 import mermaid, { type MermaidConfig } from "mermaid";
@@ -78,51 +80,16 @@ export const mermaidPlugin = (
   let cleanupDone = false;
 
   const diagramMap = new WeakMap<Code, string>();
-  const diagramAspectMap = new WeakMap<Code, number>();
-  const diagramWidthMap = new WeakMap<Code, number>();
+  const diagramDimsMap = new WeakMap<
+    Code,
+    { aspectRatio?: number; vbWidth?: number }
+  >();
   const pngCache = new Map<string, Uint8Array>();
   const failedNodes = new WeakSet<Code>();
 
   let counter = 0;
 
-  const normalizeMermaidSvg = (
-    rawSvg: string,
-  ): {
-    svg: string;
-    aspectRatio?: number;
-    vbWidth?: number;
-    vbHeight?: number;
-  } => {
-    const viewBoxMatch = rawSvg.match(
-      /viewBox=["']\s*[-+]?(?:\d+(?:\.\d+)?|\.\d+)\s+[-+]?(?:\d+(?:\.\d+)?|\.\d+)\s+(\d+(?:\.\d+)?|\.\d+)\s+(\d+(?:\.\d+)?|\.\d+)\s*["']/i,
-    );
-    if (!viewBoxMatch) {
-      return { svg: rawSvg };
-    }
-    const vbWidth = Number.parseFloat(viewBoxMatch[1]);
-    const vbHeight = Number.parseFloat(viewBoxMatch[2]);
-    if (
-      !Number.isFinite(vbWidth) ||
-      !Number.isFinite(vbHeight) ||
-      vbWidth <= 0 ||
-      vbHeight <= 0
-    ) {
-      return { svg: rawSvg };
-    }
-    const aspectRatio = vbHeight / vbWidth;
-    const normalizedSvg = rawSvg.replace(/<svg\b([^>]*)>/i, (_full, attrs) => {
-      let updated = attrs.replace(/\bwidth\s*=\s*["']100%["']/i, "");
-      if (!/\bwidth\s*=/i.test(updated)) {
-        updated += ` width="${vbWidth}"`;
-      }
-      if (!/\bheight\s*=/i.test(updated)) {
-        updated += ` height="${vbHeight}"`;
-      }
-      return `<svg${updated}>`;
-    });
-    return { svg: normalizedSvg, aspectRatio, vbWidth, vbHeight };
-  };
-
+  /** Rasterizes an SVG string into PNG bytes in browser environments. */
   const svgToPngBytes = async (
     svg: string,
     vbWidth?: number,
@@ -236,6 +203,7 @@ export const mermaidPlugin = (
     shouldCache: (res) => Boolean(res?.trim()?.length),
   });
 
+  /** Pre-renders all Mermaid diagrams concurrently into virtual SVG or PNG shadow files. */
   const preprocess = async (
     astInputs: IInputMDAST,
     context: IPluginContext,
@@ -245,34 +213,12 @@ export const mermaidPlugin = (
     }
     const shadowFiles = context.shadowFiles;
 
-    const codeNodes: Code[] = [];
+    const codeNodes = collectCodeNodesByLang(
+      astInputs,
+      /^(mermaid|mmd|mindmap)$/i,
+    );
 
-    const scan = (node: unknown): void => {
-      if (!node || typeof node !== "object") return;
-      const n = node as {
-        type?: string;
-        lang?: string;
-        children?: unknown[];
-      };
-
-      if (n.type === "code" && /(mermaid|mmd|mindmap)/i.test(n.lang ?? "")) {
-        codeNodes.push(n as Code);
-      }
-
-      if (Array.isArray(n.children)) {
-        for (const child of n.children) {
-          scan(child);
-        }
-      }
-    };
-
-    const sections = Array.isArray(astInputs)
-      ? astInputs
-      : [{ ast: astInputs }];
-    for (const sec of sections) {
-      scan(sec.ast);
-    }
-
+    /** Registers a rendered diagram asset and its intrinsic dimensions in shadowFiles. */
     const registerDiagram = (
       node: Code,
       ext: "png" | "svg",
@@ -282,12 +228,10 @@ export const mermaidPlugin = (
       const virtualPath = `/mermaid/diagram_${counter++}.${ext}`;
       shadowFiles[virtualPath] = bytes;
       diagramMap.set(node, virtualPath);
-      if (normalized.aspectRatio !== undefined) {
-        diagramAspectMap.set(node, normalized.aspectRatio);
-      }
-      if (normalized.vbWidth !== undefined) {
-        diagramWidthMap.set(node, normalized.vbWidth);
-      }
+      diagramDimsMap.set(node, {
+        aspectRatio: normalized.aspectRatio,
+        vbWidth: normalized.vbWidth,
+      });
     };
 
     const limit = createConcurrencyLimiter(options.concurrency ?? 4);
@@ -312,7 +256,7 @@ export const mermaidPlugin = (
           try {
             const svg = await renderSvg(value);
             if (svg?.trim()) {
-              const normalized = normalizeMermaidSvg(svg);
+              const normalized = normalizeSvgDimensions(svg);
               const targetFormat =
                 options.format ??
                 (typeof document !== "undefined" && !options.renderer
@@ -355,6 +299,7 @@ export const mermaidPlugin = (
     );
   };
 
+  /** Emits Typst `#image(...)` or fallback markup for rendered Mermaid blocks. */
   const block = (
     node: RootContent,
     context?: IPluginContext,
@@ -370,37 +315,12 @@ export const mermaidPlugin = (
     const virtualPath = diagramMap.get(codeNode);
 
     if (virtualPath) {
-      const args: string[] = [escapeTypstString(virtualPath)];
-      const aspectRatio = diagramAspectMap.get(codeNode);
-      const vbWidth = diagramWidthMap.get(codeNode);
-      const isWideDiagram = aspectRatio !== undefined && aspectRatio <= 0.85;
-      const shouldRotate =
-        options.autoRotate !== false &&
-        context?.pageProps?.orientation !== "landscape" &&
-        vbWidth !== undefined &&
-        vbWidth >= 750 &&
-        aspectRatio !== undefined &&
-        aspectRatio <= 0.6;
-      const useMaxHeight = Boolean(options.maxHeight) && !isWideDiagram;
-
-      if (options.maxWidth) {
-        args.push(`width: ${options.maxWidth}`);
-      }
-      if (useMaxHeight && options.maxHeight) {
-        args.push(`height: ${options.maxHeight}`);
-        if (options.maxWidth) {
-          args.push('fit: "contain"');
-        }
-      }
-
-      let markup = `#image(${args.join(", ")})`;
-      if (options.align && options.align !== "left") {
-        markup = `#align(${options.align})[${markup}]`;
-      }
-      if (shouldRotate) {
-        markup = `#page(flipped: true, margin: 1.5cm)[\n${markup}\n]`;
-      }
-      return `${markup}\n\n`;
+      return formatTypstDiagramBlock(
+        virtualPath,
+        options,
+        diagramDimsMap.get(codeNode),
+        context?.pageProps?.orientation,
+      );
     }
 
     // Handle failure modes

@@ -54,9 +54,12 @@
     "typescript": "latest"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/mermaid",
+      "@mdast2pdf/mermaid"
+    ],
+    "icon": "GitGraph",
+    "description": "Browser Mermaid Diagram Plugin"
   },
   "funding": [
     {
@@ -71,11 +74,18 @@
   "keywords": [
     "@m2p/mermaid",
     "md2pdf",
+    "mdast2pdf",
     "mdast",
     "markdown",
     "pdf",
     "typst",
     "mermaid",
-    "diagrams"
+    "diagrams",
+    "flowchart",
+    "sequence-diagram",
+    "svg",
+    "pdf-generation",
+    "remark",
+    "turboforge"
   ]
 }

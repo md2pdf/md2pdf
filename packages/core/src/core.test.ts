@@ -1335,4 +1335,79 @@ describe("@m2p/core", () => {
     expect(maxActive).toBeLessThanOrEqual(2);
     expect(results).toEqual([2, 4, 6, 8, 10]);
   });
+
+  test("keeps blockquotes and callouts unbreakable by default and supports blockquote.breakable", async () => {
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "blockquote",
+          children: [
+            {
+              type: "paragraph",
+              children: [{ type: "text", value: "[!NOTE]\nCallout body" }],
+            },
+          ],
+        },
+        {
+          type: "blockquote",
+          children: [
+            {
+              type: "paragraph",
+              children: [{ type: "text", value: "Plain quote" }],
+            },
+          ],
+        },
+      ],
+    };
+
+    const defaultTypst = await toTypst(ast);
+    expect(defaultTypst).toContain("breakable: false");
+    expect(defaultTypst).toContain("#block(sticky: true, below: 6pt)[");
+
+    const breakableTypst = await toTypst(ast, {
+      blockquote: { breakable: true },
+    });
+    expect(breakableTypst).toContain("breakable: true");
+    expect(breakableTypst).toContain("#block(sticky: true, below: 6pt)[");
+  });
+
+  test("resolves internal #anchor links to Typst heading labels and compiles to PDF", async () => {
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "link",
+              url: "#1-basic-elements",
+              children: [{ type: "text", value: "1. Basic Elements" }],
+            },
+            { type: "text", value: " | " },
+            {
+              type: "link",
+              url: "#missing-anchor",
+              children: [{ type: "text", value: "Missing" }],
+            },
+          ],
+        },
+        {
+          type: "heading",
+          depth: 2,
+          children: [{ type: "text", value: "1. Basic Elements" }],
+        },
+      ],
+    };
+
+    const typst = await toTypst(ast);
+    expect(typst).toContain("#show list: set par(spacing: 0.65em)");
+    expect(typst).toContain("#show enum: set par(spacing: 0.65em)");
+    expect(typst).toContain("#link(<h-1-basic-elements>)[1. Basic Elements]");
+    expect(typst).toContain("== 1. Basic Elements <h-1-basic-elements>");
+    expect(typst).not.toContain('"#missing-anchor"');
+
+    const pdfBytes = await toPdf(ast);
+    expect(Buffer.from(pdfBytes.subarray(0, 4)).toString()).toBe("%PDF");
+  });
 });

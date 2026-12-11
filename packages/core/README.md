@@ -1,7 +1,5 @@
 ﻿# @m2p/core <img src="https://raw.githubusercontent.com/mayank1513/mayank1513/main/popper.png" style="height: 40px"/>
 
-> **Early Alpha:** `md2pdf` is in active early-stage development — APIs and rendering behavior may change before v1.0.
-
 <p className="flex gap-2">
   <a href="https://github.com/md2pdf/md2pdf/actions/workflows/ci.yml" rel="noopener noreferrer">
     <img alt="CI" src="https://github.com/md2pdf/md2pdf/actions/workflows/ci.yml/badge.svg" />
@@ -70,6 +68,8 @@ function toPdf(
 - **`astInputs`**: An MDAST `Root` node, or an array of section descriptors `{ ast: Root, props?: ISectionProps }[]` for multi-section documents.
 - **`pdfProps`** _(optional)_: Global document properties passed to Typst compiler:
   - `title`, `author`, `description`, `keywords`, `date`, `typography`, `headings`.
+  - `blockquote` _(optional)_: `{ breakable?: boolean }`. Controls whether blockquotes and GitHub callouts (`[!NOTE]`, `[!TIP]`, etc.) may split across page boundaries (defaults to `false`, keeping them intact on one page with sticky callout titles).
+  - `blockquote` _(optional)_: `{ breakable?: boolean }`. Controls whether blockquotes and GitHub callouts (`[!NOTE]`, `[!TIP]`, etc.) may split across page boundaries (defaults to `false`, keeping them intact on one page with sticky callout titles).
   - `font` _(optional)_: `{ family?, monoFamily?, size?, data?: Uint8Array[], assets?: ("text" | "cjk" | "emoji")[] | false }`. `data` preloads `.ttf`/`.otf`/`.ttc`/`.otc` buffers into Typst; `assets` enables Typst font bundles (defaults to `["text"]` in browsers and `false` in Node, with automatic fallback to `assets: false` if remote bundles are unreachable offline).
   - `wasmUrl` _(optional)_: Explicit URL to the Typst WebAssembly module (`typst_ts_web_compiler_bg.wasm`). In browser and edge environments, if omitted it defaults to fetching from the official jsDelivr CDN (`https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm`), with automatic fallback to the GitHub raw backup CDN (`https://raw.githubusercontent.com/md2pdf/md2pdf/main/typst_ts_web_compiler_bg.wasm`).
   - `getModule` _(optional)_: Advanced resolver callback returning `WasmModuleRef` (`string | Request | Response | BufferSource | WebAssembly.Module`) or a Promise. Takes precedence over `wasmUrl`.

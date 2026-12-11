@@ -12,6 +12,7 @@ import type {
   Text,
 } from "mdast";
 import type { Node, Parent } from "unist";
+import type { HeadingAnchors } from "./definitions";
 import { escapeTypstCode, escapeTypstString, escapeTypstText } from "./escape";
 import type {
   BlockChildrenProcessor,
@@ -90,6 +91,27 @@ export const renderExtendedInlineText = (raw: string): string => {
 };
 
 /**
+ * Formats an external URL or internal `#anchor` link into Typst `#link(...)` markup.
+ */
+const formatTypstLink = (
+  rawUrl: string,
+  text: string,
+  headingAnchors?: HeadingAnchors,
+): string => {
+  if (rawUrl.startsWith("#")) {
+    let decoded = rawUrl.slice(1);
+    try {
+      decoded = decodeURIComponent(decoded);
+    } catch {
+      // Keep raw fragment if malformed percent-encoding
+    }
+    const label = headingAnchors?.slugToLabel.get(decoded.toLowerCase());
+    return label ? `#link(<${label}>)[${text}]` : text;
+  }
+  return `#link(${escapeTypstString(rawUrl)})[${text}]`;
+};
+
+/**
  * Creates an inline content processor that translates MDAST inline nodes to Typst markup.
  *
  * Precedence:
@@ -104,7 +126,9 @@ export const createInlineProcessor = (
   footnoteDefinitions: FootnoteDefinitions = {},
   getBlockProcessor?: () => BlockChildrenProcessor | undefined,
   emittedFootnotes: Set<string> = new Set<string>(),
+  headingAnchors?: HeadingAnchors,
 ) => {
+  /** Renders all inline children of a parent node. */
   const processInlineChildren: InlineChildrenProcessor = (
     parent: Parent,
   ): string => {
@@ -147,8 +171,7 @@ export const createInlineProcessor = (
       case "link": {
         const linkNode = node as Link;
         const text = processInlineChildren(linkNode);
-        const url = escapeTypstString(linkNode.url || "");
-        return `#link(${url})[${text}]`;
+        return formatTypstLink(linkNode.url || "", text, headingAnchors);
       }
 
       case "linkReference": {
@@ -158,7 +181,7 @@ export const createInlineProcessor = (
         if (!target) {
           return text;
         }
-        return `#link(${escapeTypstString(target)})[${text}]`;
+        return formatTypstLink(target, text, headingAnchors);
       }
 
       case "image":
@@ -244,6 +267,7 @@ export const createBlockProcessor = (
   context: IPluginContext,
   plugins: IPlugin[] = [],
   processInlineChildren: InlineChildrenProcessor,
+  headingAnchors?: HeadingAnchors,
 ) => {
   const processBlockChildren: BlockChildrenProcessor = (
     parent: Parent,
@@ -278,7 +302,10 @@ export const createBlockProcessor = (
         const depthVal = Math.max(1, Math.min(6, node.depth || 1));
         const prefix = "=".repeat(depthVal);
         const content = processInlineChildren(node).trim();
-        return `${prefix} ${content}\n\n`;
+        const label = headingAnchors?.headingLabels.get(node);
+        return label && content
+          ? `${prefix} ${content} <${label}>\n\n`
+          : `${prefix} ${content}\n\n`;
       }
 
       case "paragraph": {
@@ -297,6 +324,7 @@ export const createBlockProcessor = (
       }
 
       case "blockquote": {
+        const breakable = context.pdfProps.blockquote?.breakable ?? false;
         const firstChild = node.children[0];
         if (
           firstChild?.type === "paragraph" &&
@@ -325,12 +353,12 @@ export const createBlockProcessor = (
                 children: [clonedFirstPara, ...node.children.slice(1)],
               };
               const inner = processBlockChildren(clonedBlockquote).trim();
-              return `#block(stroke: (left: 3pt + rgb("${cfg.border}")), inset: (left: 12pt, right: 10pt, y: 8pt), fill: rgb("${cfg.fill}"), width: 100%, radius: (right: 3pt))[\n*#text(fill: rgb("${cfg.titleColor}"))[${cfg.title}]*\n\n${inner}\n]\n\n`;
+              return `#block(stroke: (left: 3pt + rgb("${cfg.border}")), inset: (left: 12pt, right: 10pt, y: 8pt), fill: rgb("${cfg.fill}"), width: 100%, radius: (right: 3pt), breakable: ${breakable})[\n#block(sticky: true, below: 6pt)[*#text(fill: rgb("${cfg.titleColor}"))[${cfg.title}]*]\n${inner}\n]\n\n`;
             }
           }
         }
         const inner = processBlockChildren(node).trim();
-        return `#block(stroke: (left: 2.5pt + rgb("#2563eb")), inset: (left: 12pt, y: 6pt), fill: rgb("#f8fafc"))[\n${inner}\n]\n\n`;
+        return `#block(stroke: (left: 2.5pt + rgb("#2563eb")), inset: (left: 12pt, y: 6pt), fill: rgb("#f8fafc"), breakable: ${breakable})[\n${inner}\n]\n\n`;
       }
 
       case "list": {
@@ -465,6 +493,7 @@ export const createTypstVisitor = (
   definitions: Definitions = {},
   footnoteDefinitions: FootnoteDefinitions = {},
   emittedFootnotes?: Set<string>,
+  headingAnchors?: HeadingAnchors,
 ) => {
   let blockProcessorRef: BlockChildrenProcessor | undefined;
 
@@ -475,11 +504,13 @@ export const createTypstVisitor = (
     footnoteDefinitions,
     () => blockProcessorRef,
     emittedFootnotes,
+    headingAnchors,
   );
   const block = createBlockProcessor(
     context,
     plugins,
     inline.processInlineChildren,
+    headingAnchors,
   );
 
   blockProcessorRef = block.processBlockChildren;

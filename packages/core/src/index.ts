@@ -15,6 +15,13 @@ export {
   toSection,
   toTypst,
 } from "./core";
+export {
+  collectCodeNodesByLang,
+  formatTypstDiagramBlock,
+  type IDiagramBlockFormatOptions,
+  type INormalizedSvgDimensions,
+  normalizeSvgDimensions,
+} from "./diagram-utils";
 // Plugin Authoring Helpers
 export {
   escapeTypstCode,

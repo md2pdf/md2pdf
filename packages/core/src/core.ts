@@ -1,5 +1,5 @@
 import { compileTypstToPdf } from "./compiler";
-import { getDefinitions } from "./definitions";
+import { collectHeadingAnchors, getDefinitions } from "./definitions";
 import { escapeTypstString } from "./escape";
 import { DEFAULT_SECTION_PROPS, toSection } from "./section";
 
@@ -78,6 +78,8 @@ const buildDocumentPrelude = (pdfProps: IPdfProps): string => {
   prelude += `#set par(leading: ${lineHeight}, spacing: ${paragraphSpacing})\n`;
   prelude += `#set list(spacing: ${listSpacing}, indent: 6pt)\n`;
   prelude += `#set enum(spacing: ${listSpacing}, indent: 6pt)\n`;
+  prelude += `#show list: set par(spacing: ${listSpacing})\n`;
+  prelude += `#show enum: set par(spacing: ${listSpacing})\n`;
   prelude += `#set line(stroke: 0.5pt + rgb("#e2e8f0"))\n`;
   prelude += `#show link: set text(fill: rgb("#2563eb"))\n`;
   prelude += `#show heading: set block(above: ${headingAbove}, below: ${headingBelow}, sticky: true)\n`;
@@ -177,28 +179,79 @@ const normalizeSections = (
 /**
  * Converts an MDAST tree (or multi-section array) into a pure Typst document string.
  */
+/**
+ * Collects AST roots from a header/footer AST configuration into `out`.
+ */
+const collectHeaderFooterRoots = (
+  input: HeaderAst | FooterAst | false | undefined,
+  out: Root[],
+): void => {
+  if (!input) return;
+  if ("type" in input && input.type === "root") {
+    out.push(input);
+  } else {
+    const opts = input as HeaderFooterAstOptions;
+    if (opts.default) out.push(opts.default);
+    if (opts.first) out.push(opts.first);
+    if (opts.even) out.push(opts.even);
+  }
+};
+
+/**
+ * Deduplicates plugins across document and section configurations while preserving order.
+ */
+const collectUniquePlugins = (
+  defaultPageProps: ISectionProps,
+  sections: SectionNode[],
+): IPlugin[] => {
+  const seen = new Set<IPlugin>();
+  const unique: IPlugin[] = [];
+  const pushUnique = (plugins?: IPlugin[]) => {
+    if (!plugins) return;
+    for (let i = 0; i < plugins.length; i++) {
+      const p = plugins[i];
+      if (!seen.has(p)) {
+        seen.add(p);
+        unique.push(p);
+      }
+    }
+  };
+  pushUnique(defaultPageProps.plugins);
+  for (let i = 0; i < sections.length; i++) {
+    pushUnique(sections[i].props?.plugins);
+  }
+  return unique;
+};
+
+/**
+ * Runs plugin `preprocess` hooks sequentially for `@m2p/html` and concurrently for all others.
+ */
+const runPluginPreprocess = async (
+  target: IInputMDAST,
+  context: IPluginContext,
+  rootPlugins: IPlugin[],
+  htmlPreprocessPlugin?: IPlugin,
+): Promise<void> => {
+  if (htmlPreprocessPlugin?.preprocess) {
+    await htmlPreprocessPlugin.preprocess(target, context);
+  }
+  await Promise.all(
+    rootPlugins
+      .filter((p) => p !== htmlPreprocessPlugin && p.preprocess)
+      .map((p) => p.preprocess?.(target, context)),
+  );
+};
+
+/**
+ * Converts MDAST (single tree or array of section trees) directly into a raw Typst string.
+ */
 export const toTypst = async (
   astInputs: IInputMDAST,
   pdfProps: IPdfProps = {},
   defaultPageProps: ISectionProps = DEFAULT_SECTION_PROPS,
 ): Promise<string> => {
   const sections = normalizeSections(astInputs, defaultPageProps);
-
-  const seenPlugins = new Set<IPlugin>();
-  const rootPlugins: IPlugin[] = [];
-  const addPlugin = (p: IPlugin) => {
-    if (!seenPlugins.has(p)) {
-      seenPlugins.add(p);
-      rootPlugins.push(p);
-    }
-  };
-  for (const p of defaultPageProps.plugins || []) addPlugin(p);
-  for (let i = 0; i < sections.length; i++) {
-    const sec = sections[i];
-    if (sec.props?.plugins) {
-      for (const p of sec.props.plugins) addPlugin(p);
-    }
-  }
+  const rootPlugins = collectUniquePlugins(defaultPageProps, sections);
 
   for (let i = 0; i < rootPlugins.length; i++) {
     rootPlugins[i].root?.(pdfProps, defaultPageProps);
@@ -208,21 +261,6 @@ export const toTypst = async (
     pdfProps,
     pageProps: defaultPageProps,
     shadowFiles: { ...(pdfProps.shadowFiles || {}) },
-  };
-
-  const collectHeaderFooterRoots = (
-    input: HeaderAst | FooterAst | false | undefined,
-    out: Root[],
-  ) => {
-    if (!input) return;
-    if ("type" in input && input.type === "root") {
-      out.push(input);
-    } else {
-      const opts = input as HeaderFooterAstOptions;
-      if (opts.default) out.push(opts.default);
-      if (opts.first) out.push(opts.first);
-      if (opts.even) out.push(opts.even);
-    }
   };
 
   const headerFooterRoots: Root[] = [];
@@ -236,24 +274,24 @@ export const toTypst = async (
   const htmlPreprocessPlugin = rootPlugins.find(
     (p) => p.name === "@m2p/html" && p.preprocess,
   );
-  const runPreprocess = async (target: IInputMDAST) => {
-    if (htmlPreprocessPlugin?.preprocess) {
-      await htmlPreprocessPlugin.preprocess(target, context);
-    }
-    await Promise.all(
-      rootPlugins
-        .filter((p) => p !== htmlPreprocessPlugin && p.preprocess)
-        .map((p) => p.preprocess?.(target, context)),
-    );
-  };
 
-  await runPreprocess(astInputs);
+  await runPluginPreprocess(
+    astInputs,
+    context,
+    rootPlugins,
+    htmlPreprocessPlugin,
+  );
   for (const hfRoot of headerFooterRoots) {
     (hfRoot as { data?: Record<string, unknown> }).data = {
       ...(hfRoot as { data?: Record<string, unknown> }).data,
       isHeaderFooter: true,
     };
-    await runPreprocess(hfRoot);
+    await runPluginPreprocess(
+      hfRoot,
+      context,
+      rootPlugins,
+      htmlPreprocessPlugin,
+    );
   }
 
   if (context.shadowFiles) {
@@ -265,6 +303,8 @@ export const toTypst = async (
   }
 
   let typstOutput = buildDocumentPrelude(pdfProps);
+
+  const headingAnchors = collectHeadingAnchors(sections.map((s) => s.ast));
 
   const definitionsScope = pdfProps.definitionsScope ?? "shared";
   let sharedDefs: Definitions | undefined;
@@ -314,6 +354,7 @@ export const toTypst = async (
       sharedDefs,
       sharedFootnoteDefs,
       sharedEmittedFootnotes,
+      headingAnchors,
     );
     typstOutput += sectionMarkup;
   }

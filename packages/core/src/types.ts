@@ -203,6 +203,14 @@ export interface IPdfProps {
   typography?: ITypographyOptions;
   /** Per-level heading style overrides (`title`, `h1`..`h6`), symmetrical to DOCX heading styles */
   headings?: Partial<Record<HeadingLevelKey, IHeadingStyle>>;
+  /** Blockquote & callout layout options */
+  blockquote?: {
+    /**
+     * Whether blockquotes and callouts may split across page boundaries.
+     * @default false
+     */
+    breakable?: boolean;
+  };
   /** Typography and font configurations */
   font?: IFontOptions;
   /**

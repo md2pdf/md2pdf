@@ -1,5 +1,9 @@
 import type { Root, RootContent } from "mdast";
-import { getDefinitions } from "./definitions";
+import {
+  collectHeadingAnchors,
+  getDefinitions,
+  type HeadingAnchors,
+} from "./definitions";
 import type {
   Definitions,
   FooterAst,
@@ -251,6 +255,7 @@ export const toSection = async (
   externalDefinitions?: Definitions,
   externalFootnoteDefinitions?: FootnoteDefinitions,
   emittedFootnotes?: Set<string>,
+  externalHeadingAnchors?: HeadingAnchors,
 ): Promise<string> => {
   const sectionProps = { ...DEFAULT_SECTION_PROPS, ...props };
   const plugins = [...sharedPlugins, ...(sectionProps.plugins || [])];
@@ -277,12 +282,16 @@ export const toSection = async (
     plugins[i].root?.(context.pdfProps, sectionProps);
   }
 
+  const headingAnchors =
+    externalHeadingAnchors ?? collectHeadingAnchors([node]);
+
   const visitor = createTypstVisitor(
     context,
     plugins,
     definitions,
     footnoteDefinitions,
     emittedFootnotes,
+    headingAnchors,
   );
 
   const pageDirectives = buildSectionPageDirectives(sectionProps, visitor);

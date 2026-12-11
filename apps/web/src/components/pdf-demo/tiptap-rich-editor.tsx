@@ -1,6 +1,13 @@
 "use client";
 
-import { getPdfMarkdown, PdfExtension, setPdfContent } from "@m2p/tiptap";
+import type { ISectionProps, Root } from "@m2p/core";
+import { resolvePlugins } from "@m2p/remark-pdf";
+import {
+  getPdfMarkdown,
+  PdfExtension,
+  setPdfContent,
+  tiptapToPdf,
+} from "@m2p/tiptap";
 import { applyAllFixesToEditor, PromptShield } from "@promptshield/tiptap";
 import { Markdown } from "@tiptap/markdown";
 import { EditorContent, useEditor } from "@tiptap/react";
@@ -21,20 +28,37 @@ import {
   Strikethrough,
   Undo,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import remarkGfm from "remark-gfm";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
+import type { HeaderFooterMode } from "./types";
+
+const PDF_LOGO_URL =
+  "https://raw.githubusercontent.com/md2pdf/md2pdf/main/apps/web/public/logo.png";
 
 interface TiptapRichEditorProps {
   value: string;
   onChange: (value: string) => void;
-  isActive?: boolean;
+  paper?: string;
+  margin?: string;
+  orientation?: "portrait" | "landscape";
+  columns?: number;
+  headerFooterMode?: HeaderFooterMode;
 }
 
 export const TiptapRichEditor = ({
   value,
   onChange,
-  isActive = true,
+  paper = "a4",
+  margin = "2.5cm",
+  orientation = "portrait",
+  columns = 1,
+  headerFooterMode = "typst",
 }: TiptapRichEditorProps) => {
   const [cleanedCount, setCleanedCount] = useState(0);
+  const [exporting, setExporting] = useState(false);
+  const lastSyncedRef = useRef(value);
 
   const editor = useEditor({
     extensions: [
@@ -67,19 +91,20 @@ export const TiptapRichEditor = ({
     },
     onUpdate: ({ editor: ed }) => {
       const md = getPdfMarkdown(ed);
-      if (md && md !== value) {
+      if (md && md !== lastSyncedRef.current) {
+        lastSyncedRef.current = md;
         onChange(md);
       }
     },
   });
 
   useEffect(() => {
-    if (!editor || !isActive) return;
-    const current = getPdfMarkdown(editor);
-    if (value.trim() !== current.trim()) {
+    if (!editor) return;
+    if (value !== lastSyncedRef.current) {
+      lastSyncedRef.current = value;
       setPdfContent(editor, value, { emitUpdate: false });
     }
-  }, [editor, value, isActive]);
+  }, [editor, value]);
 
   if (!editor) {
     return (
@@ -88,6 +113,91 @@ export const TiptapRichEditor = ({
       </div>
     );
   }
+
+  const handleQuickExport = async () => {
+    setExporting(true);
+    try {
+      const mdProcessor = unified().use(remarkParse).use(remarkGfm);
+      const shadowFiles: Record<string, Uint8Array> = {};
+      const hfProps: Partial<ISectionProps> = {};
+
+      if (headerFooterMode === "typst") {
+        let hasLogo = false;
+        try {
+          const res = await fetch("/logo.png");
+          if (res.ok) {
+            shadowFiles["/logo.png"] = new Uint8Array(await res.arrayBuffer());
+            hasLogo = true;
+          }
+        } catch {
+          // Fallback to text-only header if logo is unreachable
+        }
+        hfProps.headerTypst = hasLogo
+          ? 'grid(columns: (auto, 1fr), gutter: 8pt, align: horizon, image("/logo.png", height: 14pt), align(right, text(size: 8.5pt, fill: rgb("#64748b"))[*md2pdf* — Publication-Grade Markdown to PDF]))'
+          : 'align(right, text(size: 8.5pt, fill: rgb("#64748b"))[*md2pdf* — Publication-Grade Markdown to PDF])';
+        hfProps.footerTypst =
+          'grid(columns: (1fr, auto), align: horizon, text(size: 8.5pt, fill: rgb("#64748b"))[with 💖 by #link("https://mayankchaudhari.com")[Mayank Kumar Chaudhari]], text(size: 8.5pt, fill: rgb("#64748b"))[Page #context counter(page).display() of #context counter(page).final().first()])';
+      } else if (
+        headerFooterMode === "ast" ||
+        headerFooterMode === "markdown"
+      ) {
+        hfProps.headerAst = mdProcessor.parse(
+          `![md2pdf](${PDF_LOGO_URL})\t**md2pdf** — Publication-Grade Markdown to PDF`,
+        ) as Root;
+        hfProps.footerAst = mdProcessor.parse(
+          "with 💖 by [Mayank Kumar Chaudhari](https://mayankchaudhari.com)\tPage %page% of %pages%",
+        ) as Root;
+      } else if (headerFooterMode === "frontmatter") {
+        const fmMatch = getPdfMarkdown(editor).match(
+          /^---\r?\n([\s\S]*?)\r?\n---/,
+        );
+        if (fmMatch) {
+          const headerMatch = fmMatch[1].match(/^\s*header\s*:\s*(.+)$/m);
+          const footerMatch = fmMatch[1].match(/^\s*footer\s*:\s*(.+)$/m);
+          const stripQuotes = (s: string) =>
+            s.trim().replace(/^["']|["']$/g, "");
+          if (headerMatch?.[1]) {
+            hfProps.headerAst = mdProcessor.parse(
+              stripQuotes(headerMatch[1]),
+            ) as Root;
+          }
+          if (footerMatch?.[1]) {
+            hfProps.footerAst = mdProcessor.parse(
+              stripQuotes(footerMatch[1]),
+            ) as Root;
+          }
+        }
+      } else if (headerFooterMode === "none") {
+        hfProps.headerTypst = false;
+        hfProps.footerTypst = false;
+      }
+
+      const blob = await tiptapToPdf(editor, {
+        outputType: "blob",
+        pdfProps: {
+          title: "md2pdf Tiptap Export",
+          font: { assets: ["text", "emoji"] },
+          shadowFiles,
+        },
+        sectionProps: {
+          paper,
+          margin,
+          orientation,
+          columns,
+          ...hfProps,
+          plugins: resolvePlugins(),
+        },
+      });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tiptap-export.pdf";
+      a.click();
+      URL.revokeObjectURL(url);
+    } finally {
+      setExporting(false);
+    }
+  };
 
   const handleCleanInvisibleChars = () => {
     const fixed = applyAllFixesToEditor(editor);
@@ -215,17 +325,15 @@ export const TiptapRichEditor = ({
           </button>
           <button
             type="button"
-            onClick={() => {
-              const commands = editor.commands as {
-                downloadPdf?: () => void;
-              };
-              commands.downloadPdf?.();
-            }}
-            className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2.5 py-1 rounded-md bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 cursor-pointer"
-            title="Export directly via @m2p/tiptap PdfExtension"
+            disabled={exporting}
+            onClick={() => void handleQuickExport()}
+            className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold px-2.5 py-1 rounded-md bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 cursor-pointer disabled:opacity-50"
+            title="Export directly via @m2p/tiptap PdfExtension with headers, footers & layout"
           >
             <FileDown className="w-3.5 h-3.5" />
-            <span>Quick Export (@m2p/tiptap)</span>
+            <span>
+              {exporting ? "Exporting..." : "Quick Export (@m2p/tiptap)"}
+            </span>
           </button>
         </div>
       </div>

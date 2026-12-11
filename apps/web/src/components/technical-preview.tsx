@@ -1,13 +1,19 @@
 import { highlight } from "sugar-high";
 
 const codeSnippet = `import { md2pdf } from "@m2p/md2pdf";
+import { tiptapToPdf } from "@m2p/tiptap";
 
+// 1. One-line Markdown -> PDF
 const pdfBytes = await md2pdf(markdown, {
   title: "Architecture Spec",
   paper: "a4",
-  margin: "2cm",
   headerMarkdown: "**md2pdf**\\tConfidential",
   footerMarkdown: "Page %page% of %pages%",
+});
+
+// 2. Direct Tiptap JSONContent -> PDF
+const editorPdf = await tiptapToPdf(editor, {
+  sectionProps: { headerTypst: "...", footerTypst: "..." },
 });`;
 
 const highlightedCode = highlight(codeSnippet);
@@ -25,15 +31,21 @@ export const TechnicalPreview = () => {
               Start with a single function call using{" "}
               <code className="text-primary font-mono text-sm px-1.5 py-0.5 rounded-md bg-primary/10">
                 @m2p/md2pdf
+              </code>{" "}
+              or{" "}
+              <code className="text-primary font-mono text-sm px-1.5 py-0.5 rounded-md bg-primary/10">
+                @m2p/tiptap
               </code>
               , or compose Unified/Remark pipelines with fine-grained section
               layouts, plugins, and custom fonts.
             </p>
             <ul className="space-y-3">
               {[
-                "Native Typst pagination & internal #anchor links",
-                "Symmetric browser & Node.js plugin parity",
-                "Full TypeScript types & zero Chromium dependency",
+                "Direct Tiptap JSONContent -> PDF with headers & footers",
+                "Offline LaTeX math via MiTeX WASM (@m2p/math-wasm)",
+                "Auto-rotated landscape Mermaid diagrams & sticky code headers",
+                "Native Typst pagination & clickable internal #anchor links",
+                "Symmetric browser & Node.js plugin parity, zero Chromium",
               ].map((item) => (
                 <li
                   key={item}

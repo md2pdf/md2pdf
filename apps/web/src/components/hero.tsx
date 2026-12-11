@@ -37,16 +37,25 @@ export const Hero = () => {
           </span>
         </h1>
         <p className="mx-auto max-w-2xl text-lg md:text-xl text-muted-foreground mb-10">
-          Zero headless Chrome. Compile Markdown, math, Mermaid diagrams, and
-          multi-section layouts into crisp, paginated vector PDFs in
-          milliseconds.
+          Zero headless Chrome. Compile Markdown, Tiptap{" "}
+          <code className="text-foreground font-mono text-sm">JSONContent</code>
+          , MiTeX WASM math, and auto-rotated Mermaid diagrams into paginated
+          vector PDFs with clickable internal anchors.
         </p>
         <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4">
           <Button size="lg" className="w-full sm:w-auto font-semibold" asChild>
-            <Link href="/docs">
-              Get Started
+            <Link href="#demo">
+              Try Live Demo
               <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
+          </Button>
+          <Button
+            size="lg"
+            variant="outline"
+            className="w-full sm:w-auto font-semibold"
+            asChild
+          >
+            <Link href="/docs">Documentation</Link>
           </Button>
           <Button
             size="lg"

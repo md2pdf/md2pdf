@@ -166,7 +166,9 @@ export async function POST(req: NextRequest) {
           table:
             enabledPlugins?.table === false
               ? false
-              : { autoLayout: autoLayoutTables },
+              : autoLayoutTables
+                ? {}
+                : { autoLayout: false },
           code: enabledPlugins?.code === false ? false : {},
           list: enabledPlugins?.list === false ? false : {},
           emoji: enabledPlugins?.emoji === false ? false : {},
@@ -174,16 +176,10 @@ export async function POST(req: NextRequest) {
           mermaid:
             enabledPlugins?.mermaid === false
               ? false
-              : {
-                  align: "center",
-                  maxWidth: "100%",
-                  maxHeight: "80%",
-                  autoRotate: autoOrientMermaid,
-                },
-          image:
-            enabledPlugins?.image === false
-              ? false
-              : { maxWidth: "100%", align: "center", errorMode: "warn" },
+              : autoOrientMermaid
+                ? {}
+                : { autoRotate: false },
+          image: enabledPlugins?.image === false ? false : {},
         },
       );
 

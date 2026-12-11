@@ -566,9 +566,6 @@ export const usePdfDemo = () => {
           html: enabledPlugins.html ? {} : false,
           mermaid: enabledPlugins.mermaid
             ? ({
-                align: "center",
-                maxWidth: "100%",
-                maxHeight: "80%",
                 format: mermaidFormat,
                 autoRotate: autoOrientMermaid,
                 cacheConfig: { cacheMode },
@@ -576,9 +573,6 @@ export const usePdfDemo = () => {
             : false,
           image: enabledPlugins.image
             ? {
-                maxWidth: "100%",
-                align: "center",
-                errorMode: "warn",
                 cacheConfig: { cacheMode },
               }
             : false,

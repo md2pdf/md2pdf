@@ -212,7 +212,11 @@ export const PreviewPanel = ({
         <TiptapRichEditor
           value={markdown}
           onChange={onChangeMarkdown}
-          isActive={viewMode === "tiptap"}
+          paper={paper}
+          margin={margin}
+          orientation={orientation}
+          columns={columns}
+          headerFooterMode={headerFooterMode}
         />
       </div>
 

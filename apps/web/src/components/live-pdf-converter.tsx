@@ -3,5 +3,9 @@
 import { PdfDemo } from "./pdf-demo";
 
 export function LivePdfConverter() {
-  return <PdfDemo />;
+  return (
+    <div id="demo">
+      <PdfDemo />
+    </div>
+  );
 }

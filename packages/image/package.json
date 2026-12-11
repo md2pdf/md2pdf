@@ -53,9 +53,12 @@
     "typescript": "latest"
   },
   "forge": {
-    "aliases": [],
-    "icon": "LibraryBig",
-    "description": ""
+    "aliases": [
+      "@md2pdf/image",
+      "@mdast2pdf/image"
+    ],
+    "icon": "Image",
+    "description": "Browser Image & SVG Plugin"
   },
   "funding": [
     {
@@ -70,11 +73,18 @@
   "keywords": [
     "@m2p/image",
     "md2pdf",
+    "mdast2pdf",
     "mdast",
     "markdown",
     "pdf",
     "typst",
     "image",
-    "svg"
+    "svg",
+    "png",
+    "jpeg",
+    "webp",
+    "pdf-generation",
+    "remark",
+    "turboforge"
   ]
 }

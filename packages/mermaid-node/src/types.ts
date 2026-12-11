@@ -60,6 +60,7 @@ export interface IMermaidNodePluginOptions {
 
   /**
    * Maximum height constraint for the rendered diagram in Typst (e.g. `"500pt"`).
+   * @default "80%"
    */
   maxHeight?: string;
 

@@ -74,7 +74,7 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const typstBlock = plugin.block?.(mermaidCode, context);
     expect(typstBlock).toBeDefined();
     expect(typstBlock).toContain(
-      `#align(center)[#image("${keys[0]}", width: 100%)]`,
+      `#align(center)[#image("${keys[0]}", width: 100%, height: 80%, fit: "contain")]`,
     );
   });
 

@@ -78,6 +78,7 @@ export const mermaidPlugin = (
     transparent: true,
     align: "center",
     maxWidth: "100%",
+    maxHeight: "80%",
     autoRotate: true,
     fallbackMode: "code",
     ...pluginOptions,

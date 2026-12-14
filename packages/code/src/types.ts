@@ -4,10 +4,7 @@ import type { IPlugin, TypstLength } from "@m2p/core";
  * Built-in preset theme names for `@m2p/code`.
  */
 export type PresetThemeName =
-  | "github-light"
-  | "github-dark"
-  | "monokai"
-  | "executive-print";
+  "github-light" | "github-dark" | "monokai" | "executive-print";
 
 /**
  * Color specification for Typst code block and inline code styling.

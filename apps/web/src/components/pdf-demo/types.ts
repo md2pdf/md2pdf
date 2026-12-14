@@ -11,12 +11,7 @@ export type MermaidFormat = "png" | "svg";
 export type FontPreset = "lato" | "libertinus" | "arial";
 
 export type HeaderFooterMode =
-  | "typst"
-  | "ast"
-  | "markdown"
-  | "frontmatter"
-  | "section"
-  | "none";
+  "typst" | "ast" | "markdown" | "frontmatter" | "section" | "none";
 
 export type PluginId =
   | "chartjs"
@@ -46,12 +41,7 @@ export interface PluginDefinition {
 }
 
 export type ViewMode =
-  | "edit"
-  | "pdf"
-  | "tiptap"
-  | "metadata"
-  | "typst"
-  | "code";
+  "edit" | "pdf" | "tiptap" | "metadata" | "typst" | "code";
 
 export type ExecutionMode = "client" | "server";
 

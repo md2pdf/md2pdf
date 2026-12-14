@@ -300,6 +300,17 @@ ${pluginCalls}
 });`;
 }
 
+const AUTH_TOKEN_KEY = "md2pdf_auth_token";
+
+export interface GitHubAuthState {
+  authenticated: boolean;
+  login?: string;
+  isSponsor: boolean;
+}
+
+const getApiBase = (): string =>
+  (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/$/, "");
+
 export const usePdfDemo = () => {
   const [selectedPreset, setSelectedPreset] = useState<PresetId>("all");
   const [selectedTarget, setSelectedTarget] = useState<TargetId>("md2pdf");
@@ -341,6 +352,76 @@ export const usePdfDemo = () => {
 
   // Cache state
   const [enableIdbCache, setEnableIdbCache] = useState(true);
+  const [authToken, setAuthToken] = useState<string | null>(null);
+  const [authState, setAuthState] = useState<GitHubAuthState>({
+    authenticated: false,
+    isSponsor: false,
+  });
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const hash = window.location.hash;
+    let token = window.localStorage.getItem(AUTH_TOKEN_KEY);
+
+    if (hash.includes("auth_token=")) {
+      const params = new URLSearchParams(hash.slice(1));
+      const newToken = params.get("auth_token");
+      if (newToken) {
+        token = newToken;
+        window.localStorage.setItem(AUTH_TOKEN_KEY, newToken);
+      }
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
+    } else if (hash.includes("auth_error=")) {
+      setErrorMsg("GitHub sign-in failed. Please try again.");
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
+    }
+
+    if (!token) return;
+    setAuthToken(token);
+
+    fetch(`${getApiBase()}/api/auth/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.authenticated) {
+          setAuthState({
+            authenticated: true,
+            login: data.login,
+            isSponsor: Boolean(data.isSponsor),
+          });
+        } else {
+          window.localStorage.removeItem(AUTH_TOKEN_KEY);
+          setAuthToken(null);
+          setAuthState({ authenticated: false, isSponsor: false });
+        }
+      })
+      .catch(() => {
+        // Ignore transient network errors when checking cached session
+      });
+  }, []);
+
+  const handleGitHubLogin = useCallback(() => {
+    if (typeof window === "undefined") return;
+    const returnTo = encodeURIComponent(window.location.pathname);
+    window.location.href = `${getApiBase()}/api/auth/github?returnTo=${returnTo}`;
+  }, []);
+
+  const handleGitHubLogout = useCallback(() => {
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem(AUTH_TOKEN_KEY);
+    }
+    setAuthToken(null);
+    setAuthState({ authenticated: false, isSponsor: false });
+  }, []);
   const [cacheVersion, setCacheVersion] = useState(0);
 
   // Compilation state (manual only — never auto-compiles)
@@ -624,13 +705,13 @@ export const usePdfDemo = () => {
         renderTimeMs = Math.round(performance.now() - renderStart);
         setCacheVersion((v) => v + 1);
       } else {
-        const apiBase = (process.env.NEXT_PUBLIC_API_URL || "").replace(
-          /\/$/,
-          "",
-        );
+        const apiBase = getApiBase();
         const response = await fetch(`${apiBase}/api/convert`, {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+          },
           body: JSON.stringify({
             markdown,
             title: "md2pdf Document Showcase",
@@ -734,6 +815,7 @@ export const usePdfDemo = () => {
     columns,
     enableIdbCache,
     enabledPlugins,
+    authToken,
   ]);
 
   const handleDownloadPdf = useCallback(() => {
@@ -849,5 +931,8 @@ export const usePdfDemo = () => {
     handleReset,
     handleCompilePdf,
     handleDownloadPdf,
+    authState,
+    handleGitHubLogin,
+    handleGitHubLogout,
   };
 };

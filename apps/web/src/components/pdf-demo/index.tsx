@@ -76,6 +76,9 @@ export function PdfDemo() {
     handleReset,
     handleCompilePdf,
     handleDownloadPdf,
+    authState,
+    handleGitHubLogin,
+    handleGitHubLogout,
   } = usePdfDemo();
 
   return (
@@ -193,6 +196,9 @@ export function PdfDemo() {
           hasMarkdown={Boolean(markdown.trim())}
           hasPdf={Boolean(pdfBlob)}
           errorMsg={errorMsg}
+          authState={authState}
+          onGitHubLogin={handleGitHubLogin}
+          onGitHubLogout={handleGitHubLogout}
           onSelectExecutionMode={setExecutionMode}
           onCompilePdf={handleCompilePdf}
           onDownloadPdf={handleDownloadPdf}

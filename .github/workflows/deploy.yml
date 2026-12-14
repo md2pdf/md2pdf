@@ -30,7 +30,7 @@ jobs:
 
       - name: Build Web App
         env:
-          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL }}
+          NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL || 'https://md2pdf.mayankchaudhari.com' }}
         run: |
           rm -rf apps/web/src/app/api/convert
           cd apps/web && pnpm next telemetry disable && cd ../..

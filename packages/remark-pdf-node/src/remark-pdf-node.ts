@@ -1,3 +1,4 @@
+import { chartjsPlugin } from "@m2p/chartjs-node";
 import { codePlugin } from "@m2p/code";
 import {
   DEFAULT_SECTION_PROPS,
@@ -59,6 +60,8 @@ export interface RemarkSectionProps extends ISectionProps {
 export interface Mdast2PdfNodePluginProps {
   /** Configuration for `@m2p/frontmatter`, or `false` to disable. */
   frontmatter?: Parameters<typeof frontmatterPlugin>[0] | false;
+  /** Configuration for `@m2p/chartjs-node`, or `false` to disable. */
+  chartjs?: Parameters<typeof chartjsPlugin>[0] | false;
   /** Configuration for `@m2p/code`, or `false` to disable. */
   code?: Parameters<typeof codePlugin>[0] | false;
   /** Configuration for `@m2p/html-node`, or `false` to disable. */
@@ -157,6 +160,7 @@ export const remarkPdf: Plugin<
     const pluginEntries: [unknown, (arg?: never) => IPlugin][] = [
       [pluginProps?.frontmatter, frontmatterPlugin as (arg?: never) => IPlugin],
       [pluginProps?.mermaid, mermaidPlugin as (arg?: never) => IPlugin],
+      [pluginProps?.chartjs, chartjsPlugin as (arg?: never) => IPlugin],
       [codeOptions, codePlugin as (arg?: never) => IPlugin],
       [pluginProps?.html, htmlPlugin as (arg?: never) => IPlugin],
       [pluginProps?.list, listPlugin as (arg?: never) => IPlugin],

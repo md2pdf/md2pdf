@@ -65,6 +65,10 @@ A comprehensive living document showcasing standard Markdown, GitHub Flavored Ma
 - [13. HTML Elements](#13-html-elements)
   - [Inline Formatting & Badges](#inline-formatting--badges)
   - [Embedded HTML Components](#embedded-html-components)
+- [16. Charts (Chart.js)](#16-charts-chartjs)
+  - [Quarterly Revenue Bar Chart (JSON)](#quarterly-revenue-bar-chart-json)
+  - [Latency & Throughput Trend (TOML)](#latency--throughput-trend-toml)
+  - [Runtime Resource Breakdown (Doughnut)](#runtime-resource-breakdown-doughnut)
 
 ---
 
@@ -818,6 +822,107 @@ This content continues on the same page (`type: continuous`) before returning to
 | `ast-parser`     | `us-east-1`  | prod |   1.1    |   2.4    |   4.8    | 18,400 |  0.00%  |  28%  |   256    |   0   |    0    | 99.99% | Core       |
 | `docx-compiler`  | `eu-west-1`  | prod |   3.4    |   7.2    |   12.1   | 9,250  |  0.01%  |  46%  |   512    |   4   |    1    | 99.95% | Platform   |
 | `template-patch` | `ap-south-1` | prod |   4.9    |   9.8    |   16.5   | 6,100  |  0.00%  |  39%  |   384    |   1   |    0    | 99.99% | Enterprise |
+
+---
+
+## 16. Charts (Chart.js)
+
+### Quarterly Revenue Bar Chart (JSON)
+
+```chartjs
+{
+  "type": "bar",
+  "width": 760,
+  "height": 420,
+  "data": {
+    "labels": ["Q1", "Q2", "Q3", "Q4"],
+    "datasets": [
+      {
+        "label": "2025 Revenue",
+        "data": [42000, 58000, 71000, 89000],
+        "backgroundColor": "#2563eb",
+        "borderRadius": 6
+      },
+      {
+        "label": "2026 Revenue",
+        "data": [54000, 74000, 92000, 118000],
+        "backgroundColor": "#16a34a",
+        "borderRadius": 6
+      }
+    ]
+  },
+  "options": {
+    "plugins": {
+      "title": {
+        "display": true,
+        "text": "Quarterly Revenue Growth"
+      }
+    },
+    "scales": {
+      "y": {
+        "beginAtZero": true,
+        "ticks": {
+          "callback": "currency"
+        }
+      }
+    }
+  }
+}
+```
+
+### Latency & Throughput Trend (TOML)
+
+```chartjs-toml
+type = "line"
+width = 760
+height = 400
+
+[data]
+labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun"]
+
+[[data.datasets]]
+label = "Monthly Requests"
+data = [120000, 185000, 240000, 310000, 425000, 560000]
+borderColor = "#7c3aed"
+backgroundColor = "rgba(124, 58, 237, 0.15)"
+fill = true
+tension = 0.35
+
+[options.plugins.title]
+display = true
+text = "API Requests (6-Month Trend)"
+
+[options.scales.y]
+beginAtZero = true
+
+[options.scales.y.ticks]
+callback = "compact"
+```
+
+### Runtime Resource Breakdown (Doughnut)
+
+```chart width=600 height=380
+{
+  "type": "doughnut",
+  "data": {
+    "labels": ["AST Parsing", "Mermaid / Charts", "Typst WASM", "Asset I/O"],
+    "datasets": [
+      {
+        "data": [18, 34, 38, 10],
+        "backgroundColor": ["#2563eb", "#16a34a", "#f59e0b", "#64748b"]
+      }
+    ]
+  },
+  "options": {
+    "plugins": {
+      "title": {
+        "display": true,
+        "text": "Pipeline Time Distribution (%)"
+      }
+    }
+  }
+}
+```
 
 ---
 

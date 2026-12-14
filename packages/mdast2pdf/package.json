@@ -102,6 +102,7 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
+    "@m2p/chartjs": "workspace:*",
     "@m2p/code": "workspace:*",
     "@m2p/core": "workspace:*",
     "@m2p/emoji": "workspace:*",
@@ -114,12 +115,16 @@
     "@m2p/table": "workspace:*"
   },
   "peerDependencies": {
+    "@m2p/chartjs-node": "workspace:*",
     "@m2p/html-node": "workspace:*",
     "@m2p/image-node": "workspace:*",
     "@m2p/math-wasm": "workspace:*",
     "@m2p/mermaid-node": "workspace:*"
   },
   "peerDependenciesMeta": {
+    "@m2p/chartjs-node": {
+      "optional": true
+    },
     "@m2p/html-node": {
       "optional": true
     },
@@ -134,6 +139,7 @@
     }
   },
   "devDependencies": {
+    "@m2p/chartjs-node": "workspace:*",
     "@m2p/html-node": "workspace:*",
     "@m2p/image-node": "workspace:*",
     "@m2p/math-wasm": "workspace:*",

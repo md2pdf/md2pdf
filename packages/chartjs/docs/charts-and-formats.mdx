@@ -1,0 +1,26 @@
+---
+title: Charts & Formats
+description: Render Chart.js JSON and TOML configurations into high-DPI PNG charts for Typst PDFs.
+---
+
+# Charts & Formats
+
+`@m2p/chartjs` compiles `chartjs`, `chart`, `chart.js`, `chartjs-json`, and `chartjs-toml` code blocks into high-DPI PNG assets for Typst compilation.
+
+## Configuration Formats
+
+- **JSON**: Ideal for AI-generated reports and programmatic pipelines.
+- **TOML** (powered by `smol-toml`): Clean, comment-friendly syntax for hand-authored Markdown.
+
+## Safe Tick Formatters
+
+Because JSON and TOML cannot express JavaScript functions, `@m2p/chartjs` supports declarative string presets on `options.scales.<axis>.ticks.callback`:
+
+- `"currency"` → `$1,200.00`
+- `"percent"` → `42.5%`
+- `"compact"` → `1.2K`
+- `"number"` → `1,200`
+
+## Dimensions & Print Crispness
+
+Set `width` and `height` inside the chart config or in the code fence meta (`width=700 height=380`). Dimensions are clamped to `[100, 2400]` px and rendered at `scale` (default `2x`) with `animation: false`.

@@ -236,7 +236,10 @@ const pdfBytes = file.result;`;
       useWasmMath = true;
     } else if (
       isNode &&
-      (p.id === "html" || p.id === "image" || p.id === "mermaid")
+      (p.id === "html" ||
+        p.id === "image" ||
+        p.id === "mermaid" ||
+        p.id === "chartjs")
     ) {
       nodePlugins.push(p.fnName);
     } else {
@@ -507,6 +510,7 @@ export const usePdfDemo = () => {
 
   const handleDisableAll = useCallback(() => {
     setEnabledPlugins({
+      chartjs: false,
       code: false,
       frontmatter: false,
       math: false,
@@ -649,6 +653,11 @@ export const usePdfDemo = () => {
             ? ({
                 format: mermaidFormat,
                 autoRotate: autoOrientMermaid,
+                cacheConfig: { cacheMode },
+              } as Record<string, unknown>)
+            : false,
+          chartjs: enabledPlugins.chartjs
+            ? ({
                 cacheConfig: { cacheMode },
               } as Record<string, unknown>)
             : false,

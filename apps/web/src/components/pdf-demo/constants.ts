@@ -1,4 +1,5 @@
 import {
+  BarChart3,
   Calculator,
   Code2,
   FileSpreadsheet,
@@ -47,12 +48,31 @@ graph LR
     E --> F["Typst WASM (.pdf)"]
 \`\`\`
 
-## 3. Data Tables (@m2p/table)
+## 3. Chart.js Data Visualization (@m2p/chartjs)
+\`\`\`chartjs-toml
+type = "bar"
+width = 720
+height = 360
+
+[data]
+labels = ["Q1", "Q2", "Q3", "Q4"]
+
+[[data.datasets]]
+label = "Revenue ($)"
+data = [42000, 58000, 71000, 89000]
+backgroundColor = "#2563eb"
+
+[options.scales.y.ticks]
+callback = "currency"
+\`\`\`
+
+## 4. Data Tables (@m2p/table)
 | Plugin Package | Category | Execution Target | Status |
 | :--- | :---: | :---: | ---: |
 | \`@m2p/core\` | Engine | Universal (Browser + Node) | Stable |
 | \`@m2p/math\` | Plugin | Typst Native Math | Active |
 | \`@m2p/mermaid\` | Plugin | PNG / Vector SVG Diagrams | Active |
+| \`@m2p/chartjs\` | Plugin | JSON & TOML Charts (PNG) | Active |
 | \`@m2p/table\` | Plugin | Repeating Headers & AutoLayout | Active |
 | \`@m2p/list\` | Plugin | Task Lists & Nested Hierarchies | Active |
 | \`@m2p/html\` | Plugin | Raw HTML to Typst Markup | Active |
@@ -165,6 +185,13 @@ export const AVAILABLE_PLUGINS: PluginDefinition[] = [
     desc: "Flowcharts & Sequence Diagrams",
   },
   {
+    id: "chartjs",
+    name: "@m2p/chartjs",
+    fnName: "chartjsPlugin",
+    icon: BarChart3,
+    desc: "JSON & TOML Charts (Chart.js)",
+  },
+  {
     id: "image",
     name: "@m2p/image",
     fnName: "imagePlugin",
@@ -206,6 +233,7 @@ export const PRESET_PLUGINS: Record<
   Record<PluginId, boolean>
 > = {
   all: {
+    chartjs: true,
     code: true,
     frontmatter: true,
     math: true,
@@ -217,6 +245,7 @@ export const PRESET_PLUGINS: Record<
     emoji: true,
   },
   full: {
+    chartjs: true,
     code: true,
     frontmatter: true,
     math: true,
@@ -228,6 +257,7 @@ export const PRESET_PLUGINS: Record<
     emoji: true,
   },
   "multi-section": {
+    chartjs: true,
     code: true,
     frontmatter: true,
     math: false,
@@ -239,6 +269,7 @@ export const PRESET_PLUGINS: Record<
     emoji: false,
   },
   architecture: {
+    chartjs: true,
     code: true,
     frontmatter: true,
     math: true,
@@ -250,6 +281,7 @@ export const PRESET_PLUGINS: Record<
     emoji: true,
   },
   diagrams: {
+    chartjs: true,
     code: false,
     frontmatter: false,
     math: false,
@@ -261,6 +293,7 @@ export const PRESET_PLUGINS: Record<
     emoji: false,
   },
   math: {
+    chartjs: false,
     code: false,
     frontmatter: false,
     math: true,

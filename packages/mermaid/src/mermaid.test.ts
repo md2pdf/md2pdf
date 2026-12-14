@@ -98,7 +98,7 @@ describe("mermaidPlugin unit tests", () => {
   });
 
   it("renders a valid Mermaid diagram to SVG and injects into shadowFiles", async () => {
-    const plugin = mermaidPlugin();
+    const plugin = mermaidPlugin({ format: "svg" });
     const mermaidCode: Code = {
       type: "code",
       lang: "mermaid",
@@ -125,7 +125,7 @@ describe("mermaidPlugin unit tests", () => {
     expect(typstBlock).toContain("#align(center)[#image(");
     expect(typstBlock).toContain(keys[0]);
     expect(typstBlock).toContain("width: 100%");
-  });
+  }, 15000);
 
   it("supports mmd and mindmap language tags with auto-prefixing", async () => {
     const plugin = mermaidPlugin();

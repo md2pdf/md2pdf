@@ -9,6 +9,7 @@
     "types:check": "fumadocs-mdx && next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@m2p/chartjs": "workspace:*",
     "@m2p/core": "workspace:*",
     "@m2p/frontmatter": "workspace:*",
     "@m2p/image": "workspace:*",

@@ -6,18 +6,26 @@
 
 # Interface: Mdast2PdfPluginProps
 
-Defined in: [remark-pdf/src/remark-pdf.ts:54](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L54)
+Defined in: [remark-pdf/src/remark-pdf.ts:55](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L55)
 
 Configuration for built-in and custom `@m2p/*` plugins wired by `remarkPdf`.
 Pass `false` for any built-in plugin key to disable it, or an options object to configure it.
 
 ## Properties
 
+### chartjs?
+
+> `optional` **chartjs?**: `false` \| `IChartJsPluginOptions`
+
+Defined in: [remark-pdf/src/remark-pdf.ts:56](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L56)
+
+***
+
 ### code?
 
 > `optional` **code?**: `false` \| `ICodePluginOptions`
 
-Defined in: [remark-pdf/src/remark-pdf.ts:55](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L55)
+Defined in: [remark-pdf/src/remark-pdf.ts:57](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L57)
 
 ***
 
@@ -25,7 +33,7 @@ Defined in: [remark-pdf/src/remark-pdf.ts:55](https://github.com/md2pdf/md2pdf/b
 
 > `optional` **emoji?**: `false` \| `IEmojiPluginOptions`
 
-Defined in: [remark-pdf/src/remark-pdf.ts:59](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L59)
+Defined in: [remark-pdf/src/remark-pdf.ts:61](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L61)
 
 ***
 
@@ -33,7 +41,7 @@ Defined in: [remark-pdf/src/remark-pdf.ts:59](https://github.com/md2pdf/md2pdf/b
 
 > `optional` **frontmatter?**: `false` \| `FrontmatterPluginOptions`
 
-Defined in: [remark-pdf/src/remark-pdf.ts:63](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L63)
+Defined in: [remark-pdf/src/remark-pdf.ts:65](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L65)
 
 ***
 
@@ -41,7 +49,7 @@ Defined in: [remark-pdf/src/remark-pdf.ts:63](https://github.com/md2pdf/md2pdf/b
 
 > `optional` **html?**: `false` \| `IHtmlPluginOptions`
 
-Defined in: [remark-pdf/src/remark-pdf.ts:61](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L61)
+Defined in: [remark-pdf/src/remark-pdf.ts:63](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L63)
 
 ***
 
@@ -49,7 +57,7 @@ Defined in: [remark-pdf/src/remark-pdf.ts:61](https://github.com/md2pdf/md2pdf/b
 
 > `optional` **image?**: `false` \| `IImagePluginOptions`
 
-Defined in: [remark-pdf/src/remark-pdf.ts:60](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L60)
+Defined in: [remark-pdf/src/remark-pdf.ts:62](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L62)
 
 ***
 
@@ -57,7 +65,7 @@ Defined in: [remark-pdf/src/remark-pdf.ts:60](https://github.com/md2pdf/md2pdf/b
 
 > `optional` **list?**: `false` \| `IListPluginOptions`
 
-Defined in: [remark-pdf/src/remark-pdf.ts:57](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L57)
+Defined in: [remark-pdf/src/remark-pdf.ts:59](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L59)
 
 ***
 
@@ -65,7 +73,7 @@ Defined in: [remark-pdf/src/remark-pdf.ts:57](https://github.com/md2pdf/md2pdf/b
 
 > `optional` **math?**: `false` \| `IMathPluginOptions`
 
-Defined in: [remark-pdf/src/remark-pdf.ts:62](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L62)
+Defined in: [remark-pdf/src/remark-pdf.ts:64](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L64)
 
 ***
 
@@ -73,7 +81,7 @@ Defined in: [remark-pdf/src/remark-pdf.ts:62](https://github.com/md2pdf/md2pdf/b
 
 > `optional` **mermaid?**: `false` \| `IMermaidPluginOptions`
 
-Defined in: [remark-pdf/src/remark-pdf.ts:56](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L56)
+Defined in: [remark-pdf/src/remark-pdf.ts:58](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L58)
 
 ***
 
@@ -81,7 +89,7 @@ Defined in: [remark-pdf/src/remark-pdf.ts:56](https://github.com/md2pdf/md2pdf/b
 
 > `optional` **plugins?**: (`false` \| `IPlugin` \| `null` \| `undefined`)[]
 
-Defined in: [remark-pdf/src/remark-pdf.ts:65](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L65)
+Defined in: [remark-pdf/src/remark-pdf.ts:67](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L67)
 
 Additional custom plugins appended after the built-in plugins.
 
@@ -91,4 +99,4 @@ Additional custom plugins appended after the built-in plugins.
 
 > `optional` **table?**: `false` \| `ITablePluginOptions`
 
-Defined in: [remark-pdf/src/remark-pdf.ts:58](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L58)
+Defined in: [remark-pdf/src/remark-pdf.ts:60](https://github.com/md2pdf/md2pdf/blob/main/packages/remark-pdf/src/remark-pdf.ts#L60)

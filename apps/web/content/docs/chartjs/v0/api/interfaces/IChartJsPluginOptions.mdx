@@ -1,0 +1,247 @@
+[**@m2p/chartjs**](../index.mdx)
+
+***
+
+[@m2p/chartjs](../index.mdx) / IChartJsPluginOptions
+
+# Interface: IChartJsPluginOptions
+
+Defined in: [types.ts:16](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L16)
+
+## Properties
+
+### align?
+
+> `optional` **align?**: [`ChartAlign`](../type-aliases/ChartAlign.mdx)
+
+Defined in: [types.ts:54](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L54)
+
+Layout alignment for the rendered chart image in Typst.
+
+#### Default
+
+```ts
+"center"
+```
+
+***
+
+### autoRotate?
+
+> `optional` **autoRotate?**: `boolean`
+
+Defined in: [types.ts:73](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L73)
+
+Automatically rotate wide landscape charts (`width >= 750` and `height / width <= 0.6`)
+to a landscape page (`#page(flipped: true)`) when the current section is portrait.
+
+#### Default
+
+```ts
+false
+```
+
+***
+
+### backgroundColor?
+
+> `optional` **backgroundColor?**: `string`
+
+Defined in: [types.ts:43](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L43)
+
+Background color painted behind the chart before rendering.
+Set to `"transparent"` to omit background fill.
+
+#### Default
+
+```ts
+"#ffffff"
+```
+
+***
+
+### cache?
+
+> `optional` **cache?**: `Record`\<`string`, `Promise`\<`unknown`\>\> \| `Map`\<`string`, `Uint8Array`\<`ArrayBufferLike`\>\>
+
+Defined in: [types.ts:95](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L95)
+
+In-memory cache object, useful for cache sharing across plugins/tabs.
+
+***
+
+### cacheConfig?
+
+> `optional` **cacheConfig?**: `CacheConfigType`\<`Uint8Array`\<`ArrayBufferLike`\> \| `undefined`\>
+
+Defined in: [types.ts:100](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L100)
+
+Persistent cache configuration backed by `@m2d/cache` (IndexedDB in browser + memory).
+
+***
+
+### chartConfig?
+
+> `optional` **chartConfig?**: `Partial`\<`ChartConfiguration`\<keyof `ChartTypeRegistry`, (`number` \| \[`number`, `number`\] \| `Point` \| `BubbleDataPoint` \| `null`)[], `unknown`\>\>
+
+Defined in: [types.ts:48](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L48)
+
+Default Chart.js configuration merged under each chart's own config.
+
+***
+
+### concurrency?
+
+> `optional` **concurrency?**: `number`
+
+Defined in: [types.ts:112](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L112)
+
+Maximum number of concurrent chart renders.
+
+#### Default
+
+```ts
+4
+```
+
+***
+
+### fallbackMode?
+
+> `optional` **fallbackMode?**: [`ChartFallbackMode`](../type-aliases/ChartFallbackMode.mdx)
+
+Defined in: [types.ts:82](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L82)
+
+Strategy when chart parsing or rendering fails:
+- `"code"`: Fall back to a standard monospace code block preserving the source.
+- `"warn"`: Emit a styled warning message.
+- `"silent"`: Drop the chart block completely.
+
+#### Default
+
+```ts
+"code"
+```
+
+***
+
+### height?
+
+> `optional` **height?**: `number`
+
+Defined in: [types.ts:29](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L29)
+
+Default logical height in pixels when not specified in the chart config or code block meta.
+Clamped to `[100, 2400]`.
+
+#### Default
+
+```ts
+450
+```
+
+***
+
+### maxAgeMinutes?
+
+> `optional` **maxAgeMinutes?**: `number`
+
+Defined in: [types.ts:106](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L106)
+
+Clean up cached entries that are not used for the specified minutes.
+
+#### Default
+
+```ts
+30 * 24 * 60 (30 days)
+```
+
+***
+
+### maxHeight?
+
+> `optional` **maxHeight?**: `string`
+
+Defined in: [types.ts:66](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L66)
+
+Maximum height constraint for the rendered chart (e.g. `"500pt"`, `"80%"`).
+
+#### Default
+
+```ts
+"80%"
+```
+
+***
+
+### maxWidth?
+
+> `optional` **maxWidth?**: `string`
+
+Defined in: [types.ts:60](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L60)
+
+Maximum width for the rendered chart (e.g. `"100%"`, `"450pt"`, `"15cm"`).
+
+#### Default
+
+```ts
+"100%"
+```
+
+***
+
+### renderer?
+
+> `optional` **renderer?**: (`parsed`, `options`) => `Promise`\<`Uint8Array`\<`ArrayBufferLike`\> \| `undefined`\>
+
+Defined in: [types.ts:87](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L87)
+
+Optional custom chart renderer returning PNG bytes (or a base64/data URL string).
+
+#### Parameters
+
+##### parsed
+
+[`IParsedChartInput`](IParsedChartInput.mdx)
+
+##### options
+
+`IChartJsPluginOptions`
+
+#### Returns
+
+`Promise`\<`Uint8Array`\<`ArrayBufferLike`\> \| `undefined`\>
+
+***
+
+### scale?
+
+> `optional` **scale?**: `number`
+
+Defined in: [types.ts:36](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L36)
+
+Device pixel scale factor for crisp high-DPI PNG output.
+Clamped to `[1, 4]`.
+
+#### Default
+
+```ts
+2
+```
+
+***
+
+### width?
+
+> `optional` **width?**: `number`
+
+Defined in: [types.ts:22](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/types.ts#L22)
+
+Default logical width in pixels when not specified in the chart config or code block meta.
+Clamped to `[100, 2400]`.
+
+#### Default
+
+```ts
+800
+```

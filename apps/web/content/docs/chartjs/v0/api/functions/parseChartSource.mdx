@@ -1,0 +1,29 @@
+[**@m2p/chartjs**](../index.mdx)
+
+***
+
+[@m2p/chartjs](../index.mdx) / parseChartSource
+
+# Function: parseChartSource()
+
+> **parseChartSource**(`source`, `lang?`): `Record`\<`string`, `unknown`\>
+
+Defined in: [parser.ts:77](https://github.com/md2pdf/md2pdf/blob/main/packages/chartjs/src/parser.ts#L77)
+
+Parses a Chart.js configuration from JSON or TOML text.
+Explicit `lang` suffixes (`-json` / `-toml`) enforce that format; otherwise
+JSON is tried first when the input starts with `{`, falling back to TOML.
+
+## Parameters
+
+### source
+
+`string`
+
+### lang?
+
+`string` \| `null`
+
+## Returns
+
+`Record`\<`string`, `unknown`\>

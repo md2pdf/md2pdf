@@ -6,7 +6,7 @@
   </a>
   <a href="https://codecov.io/gh/md2pdf/md2pdf/tree/main/packages/@m2p/chartjs-node" rel="noopener noreferrer">
     <img alt="codecov" src="https://codecov.io/gh/md2pdf/md2pdf/graph/badge.svg?flag=@m2p/chartjs-node" />
-  </a> 
+  </a>
   <a href="https://npmjs.com/package/@m2p/chartjs-node" rel="noopener noreferrer">
     <img alt="npm version" src="https://img.shields.io/npm/v/@m2p/chartjs-node" />
   </a>
@@ -19,40 +19,56 @@
   <img alt="license" src="https://img.shields.io/npm/l/@m2p/chartjs-node" />
 </p>
 
-> @m2p/chartjs-node: 
+> Server-side Node.js Chart.js plugin for `@m2p/core` powered by [`@napi-rs/canvas`](https://github.com/Brooooooklyn/canvas) and `smol-toml`. Renders JSON and TOML Chart.js configs into high-DPI PNG images in pure Node.js—with **zero DOM** and **zero Puppeteer** overhead.
 
 ---
 
-## ✨ Why @m2p/chartjs-node?
+## ✨ Features
 
-- 
-- 
+- 🚀 **Zero-Browser Node Rendering**: Uses `@napi-rs/canvas` prebuilt N-API binaries (no Cairo/Pango build dependencies, no headless Chrome).
+- 📊 **JSON & TOML Config Support**: Supports `chartjs`, `chart`, `chartjs-json`, and `chartjs-toml` code blocks via `smol-toml`.
+- 🔤 **Custom Font Registration**: Pass `fontPaths` to register `.ttf`/`.otf`/`.woff2` fonts with `GlobalFonts` for deterministic headless typography.
+- 🔢 **Safe Tick Formatter Presets**: Supports `"currency"`, `"percent"`, `"compact"`, and `"number"` presets on `ticks.callback`.
+- 💾 **Caching & Concurrency**: Shares the same `@m2d/cache` persistence and bounded concurrency pipeline as `@m2p/chartjs`.
 
 ---
 
 ## 📦 Installation
 
 ```bash
-$ pnpm add @m2p/chartjs-node
+pnpm add @m2p/chartjs-node @m2p/core
 ```
 
-**_or_**
+---
 
-```bash
-$ npm install @m2p/chartjs-node
+## 🚀 Quick Start
+
+```typescript
+import { toPdf } from "@m2p/core";
+import { chartjsPlugin } from "@m2p/chartjs-node";
+
+const pdfBytes = await toPdf(
+  markdownAst,
+  { title: "Server-Generated Report" },
+  {
+    plugins: [
+      chartjsPlugin({
+        width: 800,
+        height: 450,
+        scale: 2,
+        fontPaths: [{ path: "./fonts/Inter-Regular.ttf", family: "Inter" }],
+      }),
+    ],
+  },
+);
 ```
 
-**_or_**
+---
 
-```bash
-$ yarn add @m2p/chartjs-node
-```
+## ⚙️ Additional Node Options
 
+Inherits all options from [`@m2p/chartjs`](../chartjs/README.md#-%EF%B8%8F-options), plus:
 
-## License
-
-This library is licensed under the MIT open-source license.
-
-<hr />
-
-<p align="center">with 💖 by <a href="https://mayankchaudhari.com" target="_blank">Mayank Kumar Chaudhari</a></p>
+| Option      | Type                                       | Default     | Description                                                                        |
+| :---------- | :----------------------------------------- | :---------- | :--------------------------------------------------------------------------------- |
+| `fontPaths` | `Array<{ path: string; family?: string }>` | `undefined` | Registers custom font files with `@napi-rs/canvas` `GlobalFonts` once per process. |

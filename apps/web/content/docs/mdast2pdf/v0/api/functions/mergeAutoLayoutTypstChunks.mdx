@@ -1,0 +1,32 @@
+[**mdast2pdf**](../index.mdx)
+
+***
+
+[mdast2pdf](../index.mdx) / mergeAutoLayoutTypstChunks
+
+# Function: mergeAutoLayoutTypstChunks()
+
+> **mergeAutoLayoutTypstChunks**(`nodes`, `chunks`, `pageProps?`): `string`
+
+Defined in: [packages/core/src/auto-layout.ts:216](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/auto-layout.ts#L216)
+
+Groups preceding headings/short intros and merges adjacent compatible
+`#page(flipped: true, ...)` auto-layout blocks emitted by plugins.
+
+## Parameters
+
+### nodes
+
+[`RootContent`](../type-aliases/RootContent.mdx)[]
+
+### chunks
+
+`string`[]
+
+### pageProps?
+
+[`ISectionProps`](../interfaces/ISectionProps.mdx)
+
+## Returns
+
+`string`

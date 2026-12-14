@@ -4,11 +4,17 @@
 
 [mdast2pdf](../index.mdx) / IDiagramBlockFormatOptions
 
-# Interface: IDiagramBlockFormatOptions
+# Interface: IDiagramBlockFormatOptions\<TNode\>
 
-Defined in: [packages/core/src/diagram-utils.ts:22](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L22)
+Defined in: [packages/core/src/diagram-utils.ts:27](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L27)
 
 Options for formatting a rendered diagram image into Typst markup.
+
+## Type Parameters
+
+### TNode
+
+`TNode` *extends* [`RootContent`](../type-aliases/RootContent.mdx) = [`RootContent`](../type-aliases/RootContent.mdx)
 
 ## Properties
 
@@ -16,9 +22,25 @@ Options for formatting a rendered diagram image into Typst markup.
 
 > `optional` **align?**: `string`
 
-Defined in: [packages/core/src/diagram-utils.ts:24](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L24)
+Defined in: [packages/core/src/diagram-utils.ts:31](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L31)
 
 Horizontal alignment (`"left" | "center" | "right"`).
+
+***
+
+### autoLayout?
+
+> `optional` **autoLayout?**: [`AutoLayoutConfig`](../type-aliases/AutoLayoutConfig.mdx)\<`TNode`\>
+
+Defined in: [packages/core/src/diagram-utils.ts:39](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L39)
+
+Unified adaptive layout preset or options (`"rotate" | "fit" | "full" | false | AutoLayoutOptions`).
+
+#### Default
+
+```ts
+"fit"
+```
 
 ***
 
@@ -26,9 +48,19 @@ Horizontal alignment (`"left" | "center" | "right"`).
 
 > `optional` **autoRotate?**: `boolean`
 
-Defined in: [packages/core/src/diagram-utils.ts:30](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L30)
+Defined in: [packages/core/src/diagram-utils.ts:37](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L37)
 
 Auto-rotate wide landscape diagrams onto a flipped landscape page.
+
+***
+
+### forceRotate?
+
+> `optional` **forceRotate?**: `boolean`
+
+Defined in: [packages/core/src/diagram-utils.ts:41](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L41)
+
+Force landscape rotation regardless of aspect ratio (e.g. from Chart.js density inference).
 
 ***
 
@@ -36,7 +68,7 @@ Auto-rotate wide landscape diagrams onto a flipped landscape page.
 
 > `optional` **maxHeight?**: `string`
 
-Defined in: [packages/core/src/diagram-utils.ts:28](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L28)
+Defined in: [packages/core/src/diagram-utils.ts:35](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L35)
 
 Maximum Typst height constraint (e.g. `"80%"`).
 
@@ -46,6 +78,16 @@ Maximum Typst height constraint (e.g. `"80%"`).
 
 > `optional` **maxWidth?**: `string`
 
-Defined in: [packages/core/src/diagram-utils.ts:26](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L26)
+Defined in: [packages/core/src/diagram-utils.ts:33](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L33)
 
 Maximum Typst width constraint (e.g. `"100%"`).
+
+***
+
+### paper?
+
+> `optional` **paper?**: `string`
+
+Defined in: [packages/core/src/diagram-utils.ts:43](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L43)
+
+Force paper resize (e.g. `"a3"`) when `autoLayout` enables `autoResize`.

@@ -6,7 +6,7 @@
 
 # Interface: ICodePluginOptions
 
-Defined in: [types.ts:39](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L39)
+Defined in: [types.ts:36](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L36)
 
 Configuration options for `codePlugin`.
 
@@ -16,15 +16,11 @@ Configuration options for `codePlugin`.
 
 > `optional` **breakable?**: `boolean`
 
-Defined in: [types.ts:114](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L114)
+Defined in: [types.ts:118](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L118)
 
-Whether long code blocks can break across PDF pages.
-
-#### Default
-
-```ts
-true
-```
+Whether code blocks can break across PDF pages.
+When omitted, blocks with `<= keepTogetherMaxLines` lines stay together (`breakable: false`)
+and longer blocks are breakable (`breakable: true`).
 
 ***
 
@@ -32,7 +28,7 @@ true
 
 > `optional` **customThemes?**: `Record`\<`string`, `Partial`\<[`ICodeTheme`](ICodeTheme.mdx)\>\>
 
-Defined in: [types.ts:49](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L49)
+Defined in: [types.ts:46](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L46)
 
 Additional custom themes catalog mapped by name.
 
@@ -42,7 +38,7 @@ Additional custom themes catalog mapped by name.
 
 > `optional` **excludeLangs?**: `string`[]
 
-Defined in: [types.ts:79](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L79)
+Defined in: [types.ts:76](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L76)
 
 Languages to skip (case-insensitive) so downstream plugins or core fallback can handle them.
 
@@ -58,7 +54,7 @@ Languages to skip (case-insensitive) so downstream plugins or core fallback can 
 
 > `optional` **fontFamily?**: `string`
 
-Defined in: [types.ts:84](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L84)
+Defined in: [types.ts:81](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L81)
 
 Monospace font family override for code blocks and inline code.
 
@@ -68,7 +64,7 @@ Monospace font family override for code blocks and inline code.
 
 > `optional` **fontSize?**: `number` \| `TypstLength`
 
-Defined in: [types.ts:90](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L90)
+Defined in: [types.ts:87](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L87)
 
 Font size for code blocks (e.g. `"9pt"` or `9`).
 
@@ -84,7 +80,7 @@ Font size for code blocks (e.g. `"9pt"` or `9`).
 
 > `optional` **gutterStart?**: `number`
 
-Defined in: [types.ts:61](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L61)
+Defined in: [types.ts:58](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L58)
 
 Starting line number when `showLineNumbers` is enabled.
 
@@ -100,7 +96,7 @@ Starting line number when `showLineNumbers` is enabled.
 
 > `optional` **highlightInline?**: `boolean`
 
-Defined in: [types.ts:120](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L120)
+Defined in: [types.ts:131](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L131)
 
 Whether to style `inlineCode` MDAST nodes with a subtle background pill.
 
@@ -116,7 +112,7 @@ true
 
 > `optional` **inset?**: `number` \| `TypstLength`
 
-Defined in: [types.ts:102](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L102)
+Defined in: [types.ts:99](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L99)
 
 Inner padding for the code block body (e.g. `"10pt"` or `10`).
 
@@ -128,14 +124,47 @@ Inner padding for the code block body (e.g. `"10pt"` or `10`).
 
 ***
 
+### keepTogetherMaxLines?
+
+> `optional` **keepTogetherMaxLines?**: `number`
+
+Defined in: [types.ts:125](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L125)
+
+Maximum line count to automatically keep a code block together on a single page
+when `breakable` is not explicitly specified.
+
+#### Default
+
+```ts
+25
+```
+
+***
+
 ### langAliases?
 
 > `optional` **langAliases?**: `Record`\<`string`, `string`\>
 
-Defined in: [types.ts:73](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L73)
+Defined in: [types.ts:70](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L70)
 
 Optional mapping of raw MDAST language identifiers to display labels in the header badge
 (e.g. `{ ts: "TypeScript", py: "Python" }`).
+
+***
+
+### lineSpacing?
+
+> `optional` **lineSpacing?**: `number` \| `TypstLength`
+
+Defined in: [types.ts:111](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L111)
+
+Vertical gap between code lines (applied uniformly to both standard and line-numbered blocks).
+
+#### Default
+
+```ts
+"1.2em"
+```
 
 ***
 
@@ -143,7 +172,7 @@ Optional mapping of raw MDAST language identifiers to display labels in the head
 
 > `optional` **radius?**: `number` \| `TypstLength`
 
-Defined in: [types.ts:96](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L96)
+Defined in: [types.ts:93](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L93)
 
 Corner radius for the code block container (e.g. `"4pt"` or `4`).
 
@@ -159,7 +188,7 @@ Corner radius for the code block container (e.g. `"4pt"` or `4`).
 
 > `optional` **showLanguageBadge?**: `boolean`
 
-Defined in: [types.ts:67](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L67)
+Defined in: [types.ts:64](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L64)
 
 Whether to render a language header badge above code blocks when a language is specified.
 
@@ -175,7 +204,7 @@ true
 
 > `optional` **showLineNumbers?**: `boolean`
 
-Defined in: [types.ts:55](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L55)
+Defined in: [types.ts:52](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L52)
 
 Whether to display line numbers in a left gutter column.
 
@@ -191,7 +220,7 @@ false
 
 > `optional` **strokeWidth?**: `number` \| `TypstLength`
 
-Defined in: [types.ts:108](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L108)
+Defined in: [types.ts:105](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L105)
 
 Border stroke width for the code block container (e.g. `"0.5pt"`, `0.5`, or `0` to disable).
 
@@ -207,7 +236,7 @@ Border stroke width for the code block container (e.g. `"0.5pt"`, `0.5`, or `0` 
 
 > `optional` **tabSize?**: `number`
 
-Defined in: [types.ts:126](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L126)
+Defined in: [types.ts:137](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L137)
 
 Number of spaces to replace tab (`\t`) characters with. Set to `0` to preserve tabs.
 
@@ -221,9 +250,9 @@ Number of spaces to replace tab (`\t`) characters with. Set to `0` to preserve t
 
 ### theme?
 
-> `optional` **theme?**: [`PresetThemeName`](../type-aliases/PresetThemeName.mdx) \| `string` & `object` \| [`ICodeTheme`](ICodeTheme.mdx)
+> `optional` **theme?**: [`ICodeTheme`](ICodeTheme.mdx) \| [`PresetThemeName`](../type-aliases/PresetThemeName.mdx) \| `string` & `object`
 
-Defined in: [types.ts:44](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L44)
+Defined in: [types.ts:41](https://github.com/md2pdf/md2pdf/blob/main/packages/code/src/types.ts#L41)
 
 Active theme name or custom theme object.
 

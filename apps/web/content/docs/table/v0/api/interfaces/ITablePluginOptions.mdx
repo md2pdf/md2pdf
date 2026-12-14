@@ -6,7 +6,7 @@
 
 # Interface: ITablePluginOptions
 
-Defined in: [table.ts:45](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L45)
+Defined in: [table.ts:49](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L49)
 
 Configuration options for [tablePlugin](../functions/tablePlugin.mdx).
 
@@ -14,63 +14,17 @@ Configuration options for [tablePlugin](../functions/tablePlugin.mdx).
 
 ### autoLayout?
 
-> `optional` **autoLayout?**: `boolean` \| \{ `autoRotate?`: `boolean`; `autoScaleFont?`: `boolean`; `enabled?`: `boolean`; `rotateThreshold?`: `number`; `scaleThreshold?`: `number`; \}
+> `optional` **autoLayout?**: `AutoLayoutConfig`\<`Table`\>
 
-Defined in: [table.ts:111](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L111)
+Defined in: [table.ts:115](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L115)
 
-Automatically adapts wide tables (high column count) by tightening padding,
-scaling down font size, and rotating to landscape (`#page(flipped: true)`).
-
-#### Union Members
-
-`boolean`
-
-***
-
-##### Type Literal
-
-\{ `autoRotate?`: `boolean`; `autoScaleFont?`: `boolean`; `enabled?`: `boolean`; `rotateThreshold?`: `number`; `scaleThreshold?`: `number`; \}
-
-##### autoRotate?
-
-> `optional` **autoRotate?**: `boolean`
-
-##### autoScaleFont?
-
-> `optional` **autoScaleFont?**: `boolean`
-
-##### enabled?
-
-> `optional` **enabled?**: `boolean`
-
-##### rotateThreshold?
-
-> `optional` **rotateThreshold?**: `number`
-
-Minimum columns before rotating to landscape.
-
-###### Default
-
-```ts
-10
-```
-
-##### scaleThreshold?
-
-> `optional` **scaleThreshold?**: `number`
-
-Minimum columns before font scaling/tight padding activates.
-
-###### Default
-
-```ts
-7
-```
+Automatically adapts wide tables (high column count) using `"rotate"`, `"fit"`, `"full"`,
+`boolean`, or a custom `AutoLayoutOptions<Table>` object (including `computeSectionProps`).
 
 #### Default
 
 ```ts
-{ enabled: true, autoScaleFont: true, autoRotate: true }
+"fit"
 ```
 
 ***
@@ -79,7 +33,7 @@ Minimum columns before font scaling/tight padding activates.
 
 > `optional` **columnWidths?**: `"auto"` \| `string` & `object` \| `"1fr"` \| (`number` \| `TypstLength`)[]
 
-Defined in: [table.ts:98](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L98)
+Defined in: [table.ts:102](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L102)
 
 Column width specification for `#table(columns: (...))`.
 Accepts `"1fr"` (equal fractional widths), `"auto"` (content-fitted),
@@ -97,7 +51,7 @@ a custom Typst length, or an array of per-column widths (e.g. `["25%", "1fr", "a
 
 > `optional` **defaultAlign?**: [`TableAlign`](../type-aliases/TableAlign.mdx)
 
-Defined in: [table.ts:104](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L104)
+Defined in: [table.ts:108](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L108)
 
 Fallback horizontal alignment when an MDAST column alignment is `null` or `undefined`.
 
@@ -113,7 +67,7 @@ Fallback horizontal alignment when an MDAST column alignment is `null` or `undef
 
 > `optional` **headerBold?**: `boolean`
 
-Defined in: [table.ts:90](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L90)
+Defined in: [table.ts:94](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L94)
 
 Whether to automatically wrap non-empty header cell content in Typst bold (`*...*`).
 
@@ -129,7 +83,7 @@ true
 
 > `optional` **headerFill?**: `string` \| `false` \| `null`
 
-Defined in: [table.ts:52](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L52)
+Defined in: [table.ts:56](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L56)
 
 Background fill color for the header row (`y == 0`).
 Accepts hex colors (e.g. `"#f1f5f9"`), Typst color expressions (e.g. `'rgb("#f1f5f9")'`),
@@ -147,7 +101,7 @@ or `false` / `null` / `"none"` to disable header fill.
 
 > `optional` **inset?**: `string` \| `false` \| [`ITableInsetOptions`](ITableInsetOptions.mdx) \| `null`
 
-Defined in: [table.ts:77](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L77)
+Defined in: [table.ts:81](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L81)
 
 Cell padding (`inset`) in Typst.
 Accepts CSS-style shorthand (e.g. `"6pt 8pt"` -\> `(x: 8pt, y: 6pt)`),
@@ -166,7 +120,7 @@ a structured [ITableInsetOptions](ITableInsetOptions.mdx) object, or `false` / `
 
 > `optional` **repeatHeader?**: `boolean`
 
-Defined in: [table.ts:84](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L84)
+Defined in: [table.ts:88](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L88)
 
 Whether to wrap header cells in Typst `table.header(...)` so the header row
 repeats across page breaks.
@@ -183,7 +137,7 @@ true
 
 > `optional` **stroke?**: `string` \| `false` \| [`ITableStrokeOptions`](ITableStrokeOptions.mdx) \| `null`
 
-Defined in: [table.ts:68](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L68)
+Defined in: [table.ts:72](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L72)
 
 Border stroke for table cells.
 Accepts a Typst stroke string (e.g. `'0.5pt + rgb("#cbd5e1")'`, `"none"`),
@@ -202,7 +156,7 @@ or `false` / `null` to emit `stroke: none`.
 
 > `optional` **zebraFill?**: `string` \| `boolean` \| `null`
 
-Defined in: [table.ts:59](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L59)
+Defined in: [table.ts:63](https://github.com/md2pdf/md2pdf/blob/main/packages/table/src/table.ts#L63)
 
 Optional alternating row background fill for data rows (`y > 0 and calc.even(y)`).
 Pass a color string (e.g. `"#f8fafc"`), `true` for the default `"#f8fafc"`,

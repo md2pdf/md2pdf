@@ -1,0 +1,33 @@
+[**@m2p/core**](../index.mdx)
+
+***
+
+[@m2p/core](../index.mdx) / normalizeAutoLayoutOptions
+
+# Function: normalizeAutoLayoutOptions()
+
+> **normalizeAutoLayoutOptions**\<`TNode`\>(`config?`, `defaults?`): `Required`\<`Pick`\<[`AutoLayoutOptions`](../interfaces/AutoLayoutOptions.mdx)\<`TNode`\>, `"enabled"` \| `"autoScaleFont"` \| `"autoRotate"` \| `"autoResize"` \| `"scaleThreshold"` \| `"rotateThreshold"` \| `"resizeThreshold"` \| `"keepWithPrevious"` \| `"mergeAdjacent"`\>\> & `Pick`\<[`AutoLayoutOptions`](../interfaces/AutoLayoutOptions.mdx)\<`TNode`\>, `"computeSectionProps"`\>
+
+Defined in: [packages/core/src/auto-layout.ts:63](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/auto-layout.ts#L63)
+
+Normalizes a preset string, boolean, or options object into concrete [AutoLayoutOptions](../interfaces/AutoLayoutOptions.mdx).
+
+## Type Parameters
+
+### TNode
+
+`TNode` *extends* [`RootContent`](../type-aliases/RootContent.mdx)
+
+## Parameters
+
+### config?
+
+[`AutoLayoutConfig`](../type-aliases/AutoLayoutConfig.mdx)\<`TNode`\>
+
+### defaults?
+
+`Partial`\<[`AutoLayoutOptions`](../interfaces/AutoLayoutOptions.mdx)\<`TNode`\>\>
+
+## Returns
+
+`Required`\<`Pick`\<[`AutoLayoutOptions`](../interfaces/AutoLayoutOptions.mdx)\<`TNode`\>, `"enabled"` \| `"autoScaleFont"` \| `"autoRotate"` \| `"autoResize"` \| `"scaleThreshold"` \| `"rotateThreshold"` \| `"resizeThreshold"` \| `"keepWithPrevious"` \| `"mergeAdjacent"`\>\> & `Pick`\<[`AutoLayoutOptions`](../interfaces/AutoLayoutOptions.mdx)\<`TNode`\>, `"computeSectionProps"`\>

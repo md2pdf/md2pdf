@@ -6,7 +6,7 @@
 
 # Interface: IPlugin
 
-Defined in: [core/src/types.ts:254](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L254)
+Defined in: [core/src/types.ts:252](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L252)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [core/src/types.ts:254](https://github.com/md2pdf/md2pdf/blob/main/p
 
 > `optional` **block?**: (`node`, `context`, `processBlockChildren?`, `processInlineChildren?`) => `string` \| `undefined`
 
-Defined in: [core/src/types.ts:264](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L264)
+Defined in: [core/src/types.ts:262](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L262)
 
 Intercepts block-level MDAST nodes and returns Typst markup
 
@@ -46,7 +46,7 @@ Intercepts block-level MDAST nodes and returns Typst markup
 
 > `optional` **inline?**: (`node`, `context`, `processInlineChildren?`) => `string` \| `undefined`
 
-Defined in: [core/src/types.ts:271](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L271)
+Defined in: [core/src/types.ts:269](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L269)
 
 Intercepts inline-level MDAST nodes and returns Typst markup
 
@@ -74,7 +74,7 @@ Intercepts inline-level MDAST nodes and returns Typst markup
 
 > `optional` **name?**: `string`
 
-Defined in: [core/src/types.ts:255](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L255)
+Defined in: [core/src/types.ts:253](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L253)
 
 ***
 
@@ -82,7 +82,7 @@ Defined in: [core/src/types.ts:255](https://github.com/md2pdf/md2pdf/blob/main/p
 
 > `optional` **postprocess?**: (`typstSource`, `context`) => `string`
 
-Defined in: [core/src/types.ts:277](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L277)
+Defined in: [core/src/types.ts:275](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L275)
 
 Post-processes the fully generated Typst document string before WASM compilation
 
@@ -106,7 +106,7 @@ Post-processes the fully generated Typst document string before WASM compilation
 
 > `optional` **preprocess?**: (`astInputs`, `context`) => `void` \| `Promise`\<`void`\>
 
-Defined in: [core/src/types.ts:259](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L259)
+Defined in: [core/src/types.ts:257](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L257)
 
 Pre-processes the AST(s) asynchronously before Typst generation (e.g. fetching assets)
 
@@ -130,7 +130,7 @@ Pre-processes the AST(s) asynchronously before Typst generation (e.g. fetching a
 
 > `optional` **root?**: (`pdfProps`, `pageProps`) => `void`
 
-Defined in: [core/src/types.ts:257](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L257)
+Defined in: [core/src/types.ts:255](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/types.ts#L255)
 
 Configures document-level or page-level properties before AST traversal
 

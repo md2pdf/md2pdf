@@ -1,0 +1,179 @@
+[**@m2p/core**](../index.mdx)
+
+***
+
+[@m2p/core](../index.mdx) / AutoLayoutOptions
+
+# Interface: AutoLayoutOptions\<TNode\>
+
+Defined in: [packages/core/src/auto-layout.ts:24](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/auto-layout.ts#L24)
+
+## Type Parameters
+
+### TNode
+
+`TNode` *extends* [`RootContent`](../type-aliases/RootContent.mdx) = [`RootContent`](../type-aliases/RootContent.mdx)
+
+## Properties
+
+### autoResize?
+
+> `optional` **autoResize?**: `boolean`
+
+Defined in: [packages/core/src/auto-layout.ts:32](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/auto-layout.ts#L32)
+
+Step up paper size (e.g. `"a3"`) when landscape still overflows.
+
+#### Default
+
+```ts
+false
+```
+
+***
+
+### autoRotate?
+
+> `optional` **autoRotate?**: `boolean`
+
+Defined in: [packages/core/src/auto-layout.ts:30](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/auto-layout.ts#L30)
+
+Rotate overflowing content to landscape (`#page(flipped: true)`).
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### autoScaleFont?
+
+> `optional` **autoScaleFont?**: `boolean`
+
+Defined in: [packages/core/src/auto-layout.ts:28](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/auto-layout.ts#L28)
+
+Scale down font size / tighten padding when content is wide.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### computeSectionProps?
+
+> `optional` **computeSectionProps?**: (`ctx`) => [`IAutoLayoutPageSpec`](IAutoLayoutPageSpec.mdx) \| `undefined`
+
+Defined in: [packages/core/src/auto-layout.ts:44](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/auto-layout.ts#L44)
+
+Custom hook to compute or override Typst `#page(...)` settings.
+
+#### Parameters
+
+##### ctx
+
+[`IAutoLayoutMetrics`](IAutoLayoutMetrics.mdx) & `object`
+
+#### Returns
+
+[`IAutoLayoutPageSpec`](IAutoLayoutPageSpec.mdx) \| `undefined`
+
+***
+
+### enabled?
+
+> `optional` **enabled?**: `boolean`
+
+Defined in: [packages/core/src/auto-layout.ts:26](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/auto-layout.ts#L26)
+
+Master toggle.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### keepWithPrevious?
+
+> `optional` **keepWithPrevious?**: `boolean` \| \{ `maxChars?`: `number`; \}
+
+Defined in: [packages/core/src/auto-layout.ts:40](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/auto-layout.ts#L40)
+
+Keep preceding heading (and optional short intro) on the same rotated/resized page.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### mergeAdjacent?
+
+> `optional` **mergeAdjacent?**: `boolean` \| \{ `maxCaptionChars?`: `number`; \}
+
+Defined in: [packages/core/src/auto-layout.ts:42](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/auto-layout.ts#L42)
+
+Merge adjacent compatible rotated/resized pages and attach trailing captions (default maxCaptionChars: 280).
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### resizeThreshold?
+
+> `optional` **resizeThreshold?**: `number`
+
+Defined in: [packages/core/src/auto-layout.ts:38](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/auto-layout.ts#L38)
+
+Minimum columns before paper resize (`"a3"`) activates when `autoResize` is enabled.
+
+#### Default
+
+```ts
+14
+```
+
+***
+
+### rotateThreshold?
+
+> `optional` **rotateThreshold?**: `number`
+
+Defined in: [packages/core/src/auto-layout.ts:36](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/auto-layout.ts#L36)
+
+Minimum columns before landscape rotation activates (tables).
+
+#### Default
+
+```ts
+10
+```
+
+***
+
+### scaleThreshold?
+
+> `optional` **scaleThreshold?**: `number`
+
+Defined in: [packages/core/src/auto-layout.ts:34](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/auto-layout.ts#L34)
+
+Minimum columns before font scaling activates (tables).
+
+#### Default
+
+```ts
+7
+```

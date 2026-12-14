@@ -2,8 +2,8 @@
   "title": "@m2p/frontmatter",
   "description": "Front-matter Metadata Plugin",
   "tagLine": "Front-matter plugin for md2pdf to map Markdown YAML/TOML metadata and layout options onto PDF and Typst page properties.",
-  "lastModified": "2026-12-14T06:36:47.901Z",
-  "version": "0.1.2",
+  "lastModified": "2026-12-14T11:08:55.896Z",
+  "version": "0.1.3",
   "root": true,
   "icon": "FileText",
   "pages": [

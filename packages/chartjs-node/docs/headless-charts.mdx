@@ -1,0 +1,25 @@
+---
+title: Headless Chart Rendering
+description: Server-side Chart.js PNG rendering in Node.js using @napi-rs/canvas and smol-toml.
+---
+
+# Headless Chart Rendering
+
+`@m2p/chartjs-node` renders Chart.js JSON and TOML code blocks in Node.js without a browser DOM or Puppeteer, using `@napi-rs/canvas`.
+
+## Usage
+
+```typescript
+import { chartjsPlugin } from "@m2p/chartjs-node";
+
+const plugin = chartjsPlugin({
+  width: 800,
+  height: 450,
+  scale: 2,
+  concurrency: 4,
+  fontPaths: [{ path: "./fonts/Inter-Regular.ttf", family: "Inter" }],
+});
+```
+
+- **Prebuilt Native Binaries**: `@napi-rs/canvas` ships prebuilt N-API binaries with no Cairo/Pango system dependencies.
+- **Deterministic Fonts**: Use `fontPaths` to register custom fonts in containerized or serverless Node.js environments.

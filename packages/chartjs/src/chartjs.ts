@@ -6,10 +6,12 @@ import {
 import {
   collectCodeNodesByLang,
   createConcurrencyLimiter,
+  formatDiagramFallback,
   formatTypstDiagramBlock,
   type IInputMDAST,
   type IPlugin,
   type IPluginContext,
+  resolveDiagramCacheConfig,
 } from "@m2p/core";
 import Chart from "chart.js/auto";
 import type { Code, RootContent } from "mdast";
@@ -70,30 +72,16 @@ export const chartjsPlugin = (
     align: "center",
     maxWidth: "100%",
     maxHeight: "80%",
-    autoRotate: false,
+    autoLayout: "fit",
     fallbackMode: "code",
     ...pluginOptions,
   };
 
   const scale = clampScale(options.scale, 2);
 
-  const externalCache = (
-    options.cache && !(options.cache instanceof Map) ? options.cache : undefined
-  ) as Record<string, Promise<Uint8Array | undefined>> | undefined;
-
-  const cacheConfig: CacheConfigType<Uint8Array | undefined> =
-    options.cacheConfig?.cacheMode === "memory"
-      ? {
-          cache: externalCache,
-          ...options.cacheConfig,
-          cacheMode: "memory",
-        }
-      : {
-          parallel: true,
-          cache: externalCache,
-          ...options.cacheConfig,
-          cacheMode: options.cacheConfig?.cacheMode ?? "both",
-        };
+  const cacheConfig = resolveDiagramCacheConfig<
+    CacheConfigType<Uint8Array | undefined>
+  >(options.cache, options.cacheConfig);
 
   const maxAgeMinutes = options.maxAgeMinutes ?? 30 * 24 * 60;
   let cleanupDone = false;
@@ -101,7 +89,12 @@ export const chartjsPlugin = (
   const chartMap = new WeakMap<Code, string>();
   const chartDimsMap = new WeakMap<
     Code,
-    { aspectRatio?: number; vbWidth?: number }
+    {
+      aspectRatio?: number;
+      vbWidth?: number;
+      denseRotate?: boolean;
+      denseResize?: boolean;
+    }
   >();
   const failedNodes = new WeakSet<Code>();
 
@@ -180,6 +173,8 @@ export const chartjsPlugin = (
               chartDimsMap.set(node, {
                 aspectRatio: parsed.height / parsed.width,
                 vbWidth: parsed.width,
+                denseRotate: parsed.denseRotate,
+                denseResize: parsed.denseResize,
               });
               return;
             }
@@ -208,22 +203,21 @@ export const chartjsPlugin = (
     const virtualPath = chartMap.get(codeNode);
 
     if (virtualPath) {
+      const dims = chartDimsMap.get(codeNode);
       return formatTypstDiagramBlock(
         virtualPath,
-        options,
-        chartDimsMap.get(codeNode),
+        {
+          ...options,
+          forceRotate: dims?.denseRotate,
+          paper: dims?.denseResize ? "a3" : undefined,
+        },
+        dims,
         context?.pageProps?.orientation,
       );
     }
 
     if (failedNodes.has(codeNode)) {
-      if (options.fallbackMode === "silent") {
-        return "";
-      }
-      if (options.fallbackMode === "warn") {
-        return `[#text(fill: rgb("#b91c1c"))[⚠️ Chart.js diagram failed to render]]\n\n`;
-      }
-      return undefined;
+      return formatDiagramFallback(options.fallbackMode, "Chart.js diagram");
     }
 
     return undefined;

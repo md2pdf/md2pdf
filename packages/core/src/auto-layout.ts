@@ -1,3 +1,4 @@
+import { groupAutoLayoutItems } from "@m2d/mdast";
 import type { RootContent } from "mdast";
 import type { ISectionProps } from "./types";
 
@@ -50,9 +51,7 @@ export interface AutoLayoutOptions<TNode extends RootContent = RootContent> {
 }
 
 export type AutoLayoutConfig<TNode extends RootContent = RootContent> =
-  | AutoLayoutPreset
-  | boolean
-  | AutoLayoutOptions<TNode>;
+  AutoLayoutPreset | boolean | AutoLayoutOptions<TNode>;
 
 const DEFAULT_SCALE_THRESHOLD = 7;
 const DEFAULT_ROTATE_THRESHOLD = 10;
@@ -161,43 +160,6 @@ export const formatTypstAutoPage = (
   return `#page(${args.join(", ")})[\n${trimmed}\n]\n\n`;
 };
 
-/**
- * Recursively extracts plain text from an MDAST node for length/caption checks.
- */
-const extractPlainText = (node: unknown): string => {
-  if (!node || typeof node !== "object") return "";
-  const n = node as { value?: unknown; children?: unknown[] };
-  if (typeof n.value === "string") return n.value;
-  if (Array.isArray(n.children)) {
-    return n.children.map(extractPlainText).join("");
-  }
-  return "";
-};
-
-/**
- * Returns `true` when `node` is a short paragraph or blockquote within `maxChars`.
- */
-const isShortIntro = (node: RootContent, maxChars = 200): boolean => {
-  if (node.type !== "paragraph" && node.type !== "blockquote") return false;
-  const text = extractPlainText(node).trim();
-  return text.length > 0 && text.length <= maxChars;
-};
-
-/**
- * Returns `true` when `node` is a trailing caption/note suitable for keeping on a rotated page.
- */
-const isTrailingCaption = (node: RootContent, maxChars = 160): boolean => {
-  if (node.type === "blockquote") {
-    return isShortIntro(node, maxChars);
-  }
-  if (node.type === "paragraph") {
-    const text = extractPlainText(node).trim();
-    if (!text || text.length > maxChars) return false;
-    return /^(?:note|source|caption|figure|table)\s*:/i.test(text);
-  }
-  return false;
-};
-
 const AUTO_PAGE_RE =
   /^#page\(((?:flipped:\s*true|paper:\s*"[^"]+"|margin:\s*[^,)]+|,\s*)+)\)\[\n([\s\S]*)\n\]\s*$/;
 
@@ -231,81 +193,25 @@ export const mergeAutoLayoutTypstChunks = (
     return chunks.join("");
   }
 
-  const keepPrev = cfg.keepWithPrevious !== false;
-  const maxIntroChars =
-    typeof cfg.keepWithPrevious === "object"
-      ? (cfg.keepWithPrevious.maxChars ?? 200)
-      : 200;
-  const mergeAdj = cfg.mergeAdjacent !== false;
-
-  const out: Array<
-    | { kind: "plain"; node: RootContent; text: string }
-    | { kind: "page"; args: string; bodies: string[] }
-  > = [];
-
-  for (let i = 0; i < chunks.length; i++) {
-    const chunk = chunks[i];
-    const node = nodes[i];
+  const items = chunks.map((chunk, idx) => {
     const parsed = parseAutoPageChunk(chunk);
+    return {
+      node: nodes[idx],
+      groupKey: parsed ? parsed.args : null,
+      payload: parsed ? parsed.body : chunk,
+    };
+  });
 
-    if (!parsed) {
-      out.push({ kind: "plain", node, text: chunk });
-      continue;
-    }
+  const grouped = groupAutoLayoutItems(items, {
+    keepWithPrevious: cfg.keepWithPrevious,
+    mergeAdjacent: cfg.mergeAdjacent,
+  });
 
-    const pulled: string[] = [];
-    if (keepPrev && out.length > 0) {
-      const prevEntry = out[out.length - 1];
-      if (prevEntry.kind === "plain") {
-        if (prevEntry.node.type === "heading") {
-          pulled.unshift((out.pop() as { text: string }).text.trimEnd());
-        } else if (isShortIntro(prevEntry.node, maxIntroChars)) {
-          const prev2 = out[out.length - 2];
-          if (
-            prev2 &&
-            prev2.kind === "plain" &&
-            prev2.node.type === "heading"
-          ) {
-            pulled.unshift((out.pop() as { text: string }).text.trimEnd());
-            pulled.unshift((out.pop() as { text: string }).text.trimEnd());
-          }
-        }
-      }
-    }
-
-    const prevOut = out[out.length - 1];
-    if (mergeAdj && prevOut?.kind === "page" && prevOut.args === parsed.args) {
-      prevOut.bodies.push(...pulled, parsed.body);
-    } else {
-      out.push({
-        kind: "page",
-        args: parsed.args,
-        bodies: [...pulled, parsed.body],
-      });
-    }
-
-    if (mergeAdj && i + 1 < nodes.length) {
-      const nextNode = nodes[i + 1];
-      const nextChunk = chunks[i + 1];
-      if (
-        nextChunk &&
-        !parseAutoPageChunk(nextChunk) &&
-        isTrailingCaption(nextNode, 160)
-      ) {
-        const currentOut = out[out.length - 1];
-        if (currentOut?.kind === "page") {
-          currentOut.bodies.push(nextChunk.trimEnd());
-          i++;
-        }
-      }
-    }
-  }
-
-  return out
+  return grouped
     .map((entry) =>
       entry.kind === "plain"
-        ? entry.text
-        : `#page(${entry.args})[\n${entry.bodies.join("\n\n")}\n]\n\n`,
+        ? entry.item.payload
+        : `#page(${entry.key})[\n${entry.items.map((it) => it.payload.trimEnd()).join("\n\n")}\n]\n\n`,
     )
     .join("");
 };

@@ -18,10 +18,12 @@ export {
 } from "./core";
 export {
   collectCodeNodesByLang,
+  formatDiagramFallback,
   formatTypstDiagramBlock,
   type IDiagramBlockFormatOptions,
   type INormalizedSvgDimensions,
   normalizeSvgDimensions,
+  resolveDiagramCacheConfig,
 } from "./diagram-utils";
 // Plugin Authoring Helpers
 export {

@@ -146,12 +146,7 @@ export interface IFontOptions {
 export type DefinitionsScope = "shared" | "section";
 
 export type WasmModuleRef =
-  | string
-  | RequestInfo
-  | URL
-  | Response
-  | BufferSource
-  | WebAssembly.Module;
+  string | RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export type HeadingLevelKey = "title" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 

@@ -2,7 +2,7 @@
   "title": "@m2p/md2pdf",
   "description": "The simplest way to convert Markdown to PDF. Batteries-included wrapper around @m2p/remark-pdf and Unified.",
   "tagLine": "The simplest way to convert Markdown to PDF. Batteries-included wrapper around @m2p/remark-pdf, @m2p/remark-section, and Unified. One import, one call — full Markdown → Typst → PDF conversion with math, tables, code blocks, sections, and more.",
-  "lastModified": "2026-12-11T06:51:01.449Z",
+  "lastModified": "2026-12-14T05:01:41.256Z",
   "version": "0.1.3",
   "root": true,
   "icon": "LibraryBig",

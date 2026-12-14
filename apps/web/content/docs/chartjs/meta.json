@@ -1,0 +1,12 @@
+{
+  "title": "@m2p/chartjs",
+  "description": "",
+  "tagLine": "",
+  "lastModified": "2026-12-14T05:01:13.191Z",
+  "version": "0.0.0",
+  "root": true,
+  "icon": "LibraryBig",
+  "pages": [
+    "v0"
+  ]
+}

@@ -2,7 +2,7 @@
   "title": "@m2p/remark-pdf",
   "description": "Remark PDF Compiler Plugin",
   "tagLine": "Unified/Remark compiler plugin to convert Markdown (MDAST) to publication-ready PDF via WebAssembly-compiled Typst.",
-  "lastModified": "2026-12-11T06:51:11.388Z",
+  "lastModified": "2026-12-14T05:01:49.410Z",
   "version": "0.1.3",
   "root": true,
   "icon": "FileCheck",

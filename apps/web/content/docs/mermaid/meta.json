@@ -2,7 +2,7 @@
   "title": "@m2p/mermaid",
   "description": "Browser Mermaid Diagram Plugin",
   "tagLine": "Enhance Markdown-to-PDF conversion with Mermaid and mindmap diagram support using this plugin for @m2p/core. Converts code blocks into vector SVG images with customizable Mermaid config.",
-  "lastModified": "2026-12-11T06:51:06.474Z",
+  "lastModified": "2026-12-14T05:01:45.404Z",
   "version": "0.1.2",
   "root": true,
   "icon": "GitGraph",

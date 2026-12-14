@@ -6,11 +6,13 @@ import {
 import {
   collectCodeNodesByLang,
   createConcurrencyLimiter,
+  formatDiagramFallback,
   formatTypstDiagramBlock,
   type IInputMDAST,
   type IPlugin,
   type IPluginContext,
   normalizeSvgDimensions,
+  resolveDiagramCacheConfig,
 } from "@m2p/core";
 import type { Code, RootContent } from "mdast";
 import mermaid, { type MermaidConfig } from "mermaid";
@@ -37,6 +39,7 @@ export const mermaidPlugin = (
     align: "center",
     maxWidth: "100%",
     maxHeight: "80%",
+    autoLayout: "fit",
     fallbackMode: "code",
     autoFix: true,
     ...pluginOptions,
@@ -59,23 +62,9 @@ export const mermaidPlugin = (
     }
   }
 
-  const externalCache = (
-    options.cache && !(options.cache instanceof Map) ? options.cache : undefined
-  ) as Record<string, Promise<string | undefined>> | undefined;
-
-  const cacheConfig: CacheConfigType<string | undefined> =
-    options.cacheConfig?.cacheMode === "memory"
-      ? {
-          cache: externalCache,
-          ...options.cacheConfig,
-          cacheMode: "memory",
-        }
-      : {
-          parallel: true,
-          cache: externalCache,
-          ...options.cacheConfig,
-          cacheMode: options.cacheConfig?.cacheMode ?? "both",
-        };
+  const cacheConfig = resolveDiagramCacheConfig<
+    CacheConfigType<string | undefined>
+  >(options.cache, options.cacheConfig);
 
   const maxAgeMinutes = options.maxAgeMinutes ?? 30 * 24 * 60;
   let cleanupDone = false;
@@ -326,14 +315,7 @@ export const mermaidPlugin = (
 
     // Handle failure modes
     if (failedNodes.has(codeNode)) {
-      if (options.fallbackMode === "silent") {
-        return "";
-      }
-      if (options.fallbackMode === "warn") {
-        return `[#text(fill: rgb("#b91c1c"))[⚠️ Mermaid diagram failed to render]]\n\n`;
-      }
-      // "code" fallback: return undefined so core's built-in code block visitor formats it
-      return undefined;
+      return formatDiagramFallback(options.fallbackMode, "Mermaid diagram");
     }
 
     return undefined;

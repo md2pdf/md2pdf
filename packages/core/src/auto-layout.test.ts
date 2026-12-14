@@ -75,4 +75,36 @@ describe("@m2p/core auto-layout", () => {
     expect(merged.startsWith("Normal intro.\n\n#page(")).toBe(true);
     expect(merged.endsWith("]\n\nBack to portrait.\n\n")).toBe(true);
   });
+
+  it("respects mergeAdjacent maxCaptionChars option", () => {
+    const nodes: Root["children"] = [
+      { type: "table", children: [] } as RootContent,
+      {
+        type: "blockquote",
+        children: [
+          {
+            type: "paragraph",
+            children: [{ type: "text", value: "Note: Long trailing caption." }],
+          },
+        ],
+      },
+    ];
+
+    const chunks = [
+      formatTypstAutoPage("#table(1)", { flipped: true, margin: "1.5cm" }),
+      "> Note: Long trailing caption.\n\n",
+    ];
+
+    const mergedTight = mergeAutoLayoutTypstChunks(nodes, chunks, {
+      autoLayout: { mergeAdjacent: { maxCaptionChars: 10 } },
+    });
+    expect(mergedTight).toBe(
+      "#page(flipped: true, margin: 1.5cm)[\n#table(1)\n]\n\n> Note: Long trailing caption.\n\n",
+    );
+
+    const mergedDefault = mergeAutoLayoutTypstChunks(nodes, chunks);
+    expect(mergedDefault).toBe(
+      "#page(flipped: true, margin: 1.5cm)[\n#table(1)\n\n> Note: Long trailing caption.\n]\n\n",
+    );
+  });
 });

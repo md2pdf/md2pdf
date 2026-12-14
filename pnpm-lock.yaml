@@ -586,8 +586,8 @@ importers:
   packages/core:
     dependencies:
       '@m2d/mdast':
-        specifier: ^2.1.0
-        version: 2.1.0(docx@9.16.2)
+        specifier: ^2.1.1
+        version: 2.1.1(docx@9.16.2)
       '@myriaddreamin/typst-ts-renderer':
         specifier: ^0.7.0
         version: 0.7.0
@@ -2087,8 +2087,8 @@ packages:
   '@m2d/cache@2.0.0':
     resolution: {integrity: sha512-1GVqInAukVdADosHCgfNjS7IiSfgZjaNdqJptNSjif21EA1njP9DDP1Rgx4uXcM3ql6kN11LEEX/FsJO8sf5Ew==}
 
-  '@m2d/mdast@2.1.0':
-    resolution: {integrity: sha512-XMHxw2Uux3FPjMP/lu3GtrRqcuXNl+JINW4G4l8g7rZyKcLs8Rcnfr/c49M2aCaorTenIcGlquMACKMaV/7e8Q==}
+  '@m2d/mdast@2.1.1':
+    resolution: {integrity: sha512-d4YvMaXrLrsWl4zZ2qDAucWl6CDYgaB4CBRR8u94Fz7tJoiodxY74DCF/A9hazgOWVTOji4gfC6uZOwDwrVmBA==}
     peerDependencies:
       docx: ^9.15.3
 
@@ -6774,7 +6774,7 @@ snapshots:
     dependencies:
       xxhash-wasm: 1.1.0
 
-  '@m2d/mdast@2.1.0(docx@9.16.2)':
+  '@m2d/mdast@2.1.1(docx@9.16.2)':
     dependencies:
       '@types/mdast': 4.0.4
       docx: 9.16.2

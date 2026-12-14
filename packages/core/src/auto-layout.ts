@@ -38,8 +38,8 @@ export interface AutoLayoutOptions<TNode extends RootContent = RootContent> {
   resizeThreshold?: number;
   /** Keep preceding heading (and optional short intro) on the same rotated/resized page. @default true */
   keepWithPrevious?: boolean | { maxChars?: number };
-  /** Merge adjacent compatible rotated/resized pages and attach trailing captions. @default true */
-  mergeAdjacent?: boolean;
+  /** Merge adjacent compatible rotated/resized pages and attach trailing captions (default maxCaptionChars: 280). @default true */
+  mergeAdjacent?: boolean | { maxCaptionChars?: number };
   /** Custom hook to compute or override Typst `#page(...)` settings. */
   computeSectionProps?: (
     ctx: IAutoLayoutMetrics & {

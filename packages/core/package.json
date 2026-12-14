@@ -93,7 +93,7 @@
     "turboforge"
   ],
   "dependencies": {
-    "@m2d/mdast": "^2.1.0",
+    "@m2d/mdast": "^2.1.1",
     "@myriaddreamin/typst-ts-renderer": "^0.7.0",
     "@myriaddreamin/typst-ts-web-compiler": "^0.7.0",
     "@myriaddreamin/typst.ts": "^0.7.0"

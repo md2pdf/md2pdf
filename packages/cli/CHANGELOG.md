@@ -1,5 +1,12 @@
 # @m2p/cli
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [[`4f32d1b`](https://github.com/md2pdf/md2pdf/commit/4f32d1be6b374cad4cb80f1d3adcaf581b3a6b22)]:
+  - @m2p/remark-pdf-node@0.2.0
+
 ## 0.1.3
 
 ### Patch Changes

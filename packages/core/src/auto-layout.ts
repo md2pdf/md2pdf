@@ -160,8 +160,26 @@ export const formatTypstAutoPage = (
   return `#page(${args.join(", ")})[\n${trimmed}\n]\n\n`;
 };
 
-const AUTO_PAGE_RE =
-  /^#page\(((?:flipped:\s*true|paper:\s*"[^"]+"|margin:\s*[^,)]+|,\s*)+)\)\[\n([\s\S]*)\n\]\s*$/;
+const isValidAutoPageArg = (rawPart: string): boolean => {
+  const part = rawPart.trim();
+  if (!part || part.includes(")")) return false;
+  if (part.startsWith("flipped:")) {
+    return part.slice("flipped:".length).trim() === "true";
+  }
+  if (part.startsWith("paper:")) {
+    const val = part.slice("paper:".length).trim();
+    return (
+      val.length >= 3 &&
+      val.startsWith('"') &&
+      val.endsWith('"') &&
+      !val.slice(1, -1).includes('"')
+    );
+  }
+  if (part.startsWith("margin:")) {
+    return part.slice("margin:".length).trim().length > 0;
+  }
+  return false;
+};
 
 /**
  * Parses an auto-generated `#page(...)` Typst wrapper into its arguments and inner body.
@@ -169,12 +187,26 @@ const AUTO_PAGE_RE =
 const parseAutoPageChunk = (
   chunk: string,
 ): { args: string; body: string } | null => {
-  const match = chunk.match(AUTO_PAGE_RE);
-  if (!match) return null;
-  if (!match[1].includes("flipped: true") && !match[1].includes("paper:")) {
+  if (!chunk.startsWith("#page(")) return null;
+  const openIdx = chunk.indexOf(")[\n");
+  if (openIdx === -1) return null;
+
+  const args = chunk.slice("#page(".length, openIdx).trim();
+  if (!args) return null;
+  const parts = args.split(",");
+  if (!parts.every(isValidAutoPageArg)) return null;
+  if (!args.includes("flipped: true") && !args.includes("paper:")) {
     return null;
   }
-  return { args: match[1].trim(), body: match[2] };
+
+  const trimmedEnd = chunk.trimEnd();
+  if (!trimmedEnd.endsWith("\n]")) return null;
+
+  const bodyStart = openIdx + ")[\n".length;
+  const bodyEnd = trimmedEnd.length - "\n]".length;
+  if (bodyEnd < bodyStart) return null;
+
+  return { args, body: trimmedEnd.slice(bodyStart, bodyEnd) };
 };
 
 /**

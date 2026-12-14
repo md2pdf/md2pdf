@@ -1,3 +1,4 @@
+import { chartjsPlugin } from "@m2p/chartjs";
 import { codePlugin } from "@m2p/code";
 import {
   DEFAULT_SECTION_PROPS,
@@ -52,6 +53,7 @@ export interface RemarkSectionProps extends ISectionProps {
  * Pass `false` for any built-in plugin key to disable it, or an options object to configure it.
  */
 export interface Mdast2PdfPluginProps {
+  chartjs?: Parameters<typeof chartjsPlugin>[0] | false;
   code?: Parameters<typeof codePlugin>[0] | false;
   mermaid?: Parameters<typeof mermaidPlugin>[0] | false;
   list?: Parameters<typeof listPlugin>[0] | false;
@@ -107,19 +109,27 @@ export const resolvePlugins = (
   if (!isBrowser) {
     warnOnce(
       "remark-pdf-client-on-node",
-      "Running client-side @m2p/remark-pdf in a Node.js environment. Client plugins (html, image, mermaid) are skipped. Please use '@m2p/remark-pdf-node' or '@m2p/cli' for native HTML, image, and diagram support on Node.",
+      "Running client-side @m2p/remark-pdf in a Node.js environment. Client plugins (chartjs, html, image, mermaid) are skipped. Please use '@m2p/remark-pdf-node' or '@m2p/cli' for native HTML, image, chart, and diagram support on Node.",
     );
-  } else if (pluginProps?.mermaid !== false) {
-    // Register mermaid before code so failed Mermaid diagrams falling back to
-    // `"code"` can be styled by `@m2p/code` when `excludeLangs` is cleared.
-    defaultPlugins.push(mermaidPlugin(pluginProps?.mermaid));
+  } else {
+    if (pluginProps?.mermaid !== false) {
+      // Register mermaid before code so failed Mermaid diagrams falling back to
+      // `"code"` can be styled by `@m2p/code` when `excludeLangs` is cleared.
+      defaultPlugins.push(mermaidPlugin(pluginProps?.mermaid));
+    }
+    if (pluginProps?.chartjs !== false) {
+      // Register chartjs before code so failed charts falling back to
+      // `"code"` can be styled by `@m2p/code` when `excludeLangs` is cleared.
+      defaultPlugins.push(chartjsPlugin(pluginProps?.chartjs));
+    }
   }
 
   const codeOptions =
     pluginProps?.code === false
       ? false
       : {
-          ...(isBrowser && pluginProps?.mermaid !== false
+          ...(isBrowser &&
+          (pluginProps?.mermaid !== false || pluginProps?.chartjs !== false)
             ? { excludeLangs: [] }
             : {}),
           ...(typeof pluginProps?.code === "object" ? pluginProps.code : {}),

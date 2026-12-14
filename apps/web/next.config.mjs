@@ -14,6 +14,8 @@ const config = {
     "linkedom",
     "beautiful-mermaid",
     "@m2p/image-node",
+    "@napi-rs/canvas",
+    "@m2p/chartjs-node",
   ],
   typescript: {
     ignoreBuildErrors: Boolean(process.env.VERCEL),

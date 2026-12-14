@@ -74,6 +74,11 @@ const PLUGIN_KEYS = [
     label: "@m2p/mermaid",
     desc: "Vector Mermaid & mindmap SVGs",
   },
+  {
+    key: "chartjs",
+    label: "@m2p/chartjs",
+    desc: "JSON & TOML Chart.js visualizations",
+  },
 ] as const;
 
 type PluginKey = (typeof PLUGIN_KEYS)[number]["key"];
@@ -109,6 +114,7 @@ export function PdfPlayground() {
     html: true,
     image: true,
     mermaid: true,
+    chartjs: true,
   });
 
   const [pdfUrl, setPdfUrl] = useState<string | null>(null);
@@ -188,6 +194,14 @@ export function PdfPlayground() {
                 }
               : (false as const),
             mermaid: enabledPlugins.mermaid
+              ? {
+                  align: "center" as const,
+                  maxWidth: "100%",
+                  maxHeight: "80%",
+                  cacheConfig: { cacheMode: cacheMode as "both" | "memory" },
+                }
+              : (false as const),
+            chartjs: enabledPlugins.chartjs
               ? {
                   align: "center" as const,
                   maxWidth: "100%",

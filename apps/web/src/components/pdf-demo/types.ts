@@ -19,6 +19,7 @@ export type HeaderFooterMode =
   | "none";
 
 export type PluginId =
+  | "chartjs"
   | "code"
   | "frontmatter"
   | "math"

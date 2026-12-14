@@ -1,0 +1,28 @@
+{
+  "name": "@app/api",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/dev.ts",
+    "start": "node --experimental-strip-types src/dev.ts",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist .vercel"
+  },
+  "dependencies": {
+    "@m2p/remark-pdf-node": "workspace:*",
+    "@m2p/remark-section": "workspace:*",
+    "hono": "^4.7.4",
+    "remark-frontmatter": "^5.0.0",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "remark-parse": "^11.0.0",
+    "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@hono/node-server": "^1.14.1",
+    "@types/node": "latest",
+    "tsx": "^4.19.3",
+    "typescript": "latest"
+  }
+}

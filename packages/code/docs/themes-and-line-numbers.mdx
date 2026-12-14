@@ -35,3 +35,9 @@ const plain = true;
 const alsoPlain = true;
 ```
 ```
+
+## Smart Page Breaking (`keepTogetherMaxLines`)
+
+When `breakable` is omitted, code blocks with `<= keepTogetherMaxLines` lines (default `25`) stay together on a single page (`breakable: false`), while longer blocks remain breakable (`breakable: true`). Override per-block with `breakable=true` or `breakable=false` / `unbreakable`.
+
+`@m2p/code` scopes `#set par(leading: 0.4em, spacing: 0.4em)` inside every code block (and `#show raw: set par(leading: 0.4em)` when line numbers are disabled) so both line-numbered and standard code blocks share a crisp, uniform vertical rhythm.

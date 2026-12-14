@@ -14,8 +14,11 @@ import type { CodePluginFactory, ICodePluginOptions } from "./types";
  * Default configuration for `codePlugin`.
  */
 export const defaultCodeOptions: Required<
-  Omit<ICodePluginOptions, "customThemes" | "langAliases" | "fontFamily">
-> = {
+  Omit<
+    ICodePluginOptions,
+    "customThemes" | "langAliases" | "fontFamily" | "breakable"
+  >
+> & { breakable?: boolean } = {
   theme: "github-light",
   showLineNumbers: false,
   gutterStart: 1,
@@ -25,7 +28,9 @@ export const defaultCodeOptions: Required<
   radius: "4pt",
   inset: "10pt",
   strokeWidth: "0.5pt",
-  breakable: true,
+  lineSpacing: "0.6em",
+  breakable: undefined,
+  keepTogetherMaxLines: 25,
   highlightInline: true,
   tabSize: 2,
 };
@@ -131,18 +136,20 @@ export const codePlugin: CodePluginFactory = (
     const shouldRotate =
       enableAutoRotate && context?.pageProps?.orientation !== "landscape";
 
+    const normalizedCode = normalizeCodeContent(
+      codeNode.value ?? "",
+      options.tabSize,
+    );
+    const lineCount = normalizedCode.split("\n").length;
+
     const disableBreakable = /\b(?:unbreakable|breakable=false)\b/i.test(meta);
     const enableBreakable = /\bbreakable=true\b/i.test(meta);
     const isBreakable = disableBreakable
       ? false
       : enableBreakable
         ? true
-        : options.breakable;
+        : (options.breakable ?? lineCount > options.keepTogetherMaxLines);
 
-    const normalizedCode = normalizeCodeContent(
-      codeNode.value ?? "",
-      options.tabSize,
-    );
     const fenced = createFencedRawBlock(normalizedCode, rawLang);
 
     const bodyDirectives: string[] = [];
@@ -150,10 +157,14 @@ export const codePlugin: CodePluginFactory = (
     if (options.fontFamily) {
       textProps.push(`font: ${escapeTypstString(options.fontFamily)}`);
     }
-    bodyDirectives.push(`#set text(${textProps.join(", ")})`);
+    const resolvedLineSpacing = normalizeLength(options.lineSpacing);
+    bodyDirectives.push(
+      `#set text(${textProps.join(", ")})`,
+      "#show raw: set block(above: 0pt, below: 0pt)",
+    );
 
+    const spacingPrefix = `if it.number > 1 { v(${resolvedLineSpacing}, weak: true) }; `;
     if (showLineNumbers) {
-      const lineCount = normalizedCode.split("\n").length;
       const start = Math.max(0, Math.floor(gutterStart));
       const maxLineNum = start + lineCount - 1;
       const digits = String(Math.max(1, maxLineNum)).length;
@@ -162,7 +173,11 @@ export const codePlugin: CodePluginFactory = (
       const lineNumExpr = offset === 0 ? "it.number" : `it.number + ${offset}`;
 
       bodyDirectives.push(
-        `#show raw.line: it => grid(columns: (${gutterWidth}, 1fr), column-gutter: 0.8em, align(right, text(fill: ${gutterColor})[#(${lineNumExpr})]), it.body)`,
+        `#show raw.line: it => { ${spacingPrefix}grid(columns: (${gutterWidth}, 1fr), column-gutter: 0.8em, align(right, text(fill: ${gutterColor})[#(${lineNumExpr})]), it.body) }`,
+      );
+    } else {
+      bodyDirectives.push(
+        `#show raw.line: it => { ${spacingPrefix}grid(columns: (1fr,), it.body) }`,
       );
     }
 
@@ -177,8 +192,8 @@ export const codePlugin: CodePluginFactory = (
         rawLang.toUpperCase();
 
       const headerStroke = hasStroke ? `, stroke: (bottom: ${strokeExpr})` : "";
-      const headerBlock = `#block(sticky: true, fill: ${headerBgColor}, inset: (x: ${inset}, y: 5pt), width: 100%${headerStroke})[#text(size: 7.5pt, weight: "bold", fill: ${headerTextColor})[${escapeTypstText(displayLabel)}]]`;
-      const innerBlock = `#block(inset: ${inset}, width: 100%)[\n${bodyContent}\n]`;
+      const headerBlock = `#block(sticky: true, below: 0pt, fill: ${headerBgColor}, inset: (x: ${inset}, y: 5pt), width: 100%${headerStroke})[#text(size: 7.5pt, weight: "bold", fill: ${headerTextColor})[${escapeTypstText(displayLabel)}]]`;
+      const innerBlock = `#block(above: 0pt, inset: ${inset}, width: 100%)[\n${bodyContent}\n]`;
 
       renderedBlock = `#block(fill: ${bgColor}, stroke: ${strokeExpr}, radius: ${radius}, width: 100%, clip: true, breakable: ${isBreakable})[\n${headerBlock}\n${innerBlock}\n]`;
     } else {

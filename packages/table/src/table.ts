@@ -1,9 +1,13 @@
-import type {
-  InlineChildrenProcessor,
-  IPlugin,
-  Table,
-  TableRow,
-  TypstLength,
+import {
+  type AutoLayoutConfig,
+  formatTypstAutoPage,
+  type IAutoLayoutPageSpec,
+  type InlineChildrenProcessor,
+  type IPlugin,
+  normalizeAutoLayoutOptions,
+  type Table,
+  type TableRow,
+  type TypstLength,
 } from "@m2p/core";
 
 /**
@@ -104,21 +108,11 @@ export interface ITablePluginOptions {
   defaultAlign?: TableAlign;
 
   /**
-   * Automatically adapts wide tables (high column count) by tightening padding,
-   * scaling down font size, and rotating to landscape (`#page(flipped: true)`).
-   * @default { enabled: true, autoScaleFont: true, autoRotate: true }
+   * Automatically adapts wide tables (high column count) using `"rotate"`, `"fit"`, `"full"`,
+   * `boolean`, or a custom `AutoLayoutOptions<Table>` object (including `computeSectionProps`).
+   * @default "fit"
    */
-  autoLayout?:
-    | boolean
-    | {
-        enabled?: boolean;
-        autoScaleFont?: boolean;
-        autoRotate?: boolean;
-        /** Minimum columns before font scaling/tight padding activates. @default 7 */
-        scaleThreshold?: number;
-        /** Minimum columns before rotating to landscape. @default 10 */
-        rotateThreshold?: number;
-      };
+  autoLayout?: AutoLayoutConfig<Table>;
 }
 
 const DEFAULT_ZEBRA_FILL = "#f8fafc";
@@ -315,30 +309,15 @@ const renderTypstTable = (
     1,
   );
 
-  const autoCfg =
-    options.autoLayout === false
-      ? {
-          enabled: false,
-          autoScaleFont: false,
-          autoRotate: false,
-          scaleThreshold: 7,
-          rotateThreshold: 10,
-        }
-      : options.autoLayout === true || options.autoLayout === undefined
-        ? {
-            enabled: true,
-            autoScaleFont: true,
-            autoRotate: true,
-            scaleThreshold: 7,
-            rotateThreshold: 10,
-          }
-        : {
-            enabled: options.autoLayout.enabled ?? true,
-            autoScaleFont: options.autoLayout.autoScaleFont ?? true,
-            autoRotate: options.autoLayout.autoRotate ?? true,
-            scaleThreshold: options.autoLayout.scaleThreshold ?? 7,
-            rotateThreshold: options.autoLayout.rotateThreshold ?? 10,
-          };
+  const autoCfg = normalizeAutoLayoutOptions(options.autoLayout, {
+    enabled: true,
+    autoScaleFont: true,
+    autoRotate: true,
+    autoResize: false,
+    scaleThreshold: 7,
+    rotateThreshold: 10,
+    resizeThreshold: 14,
+  });
 
   const shouldScale =
     autoCfg.enabled &&
@@ -349,6 +328,10 @@ const renderTypstTable = (
     autoCfg.autoRotate &&
     sectionOrientation !== "landscape" &&
     colCount >= autoCfg.rotateThreshold;
+  const shouldResize =
+    autoCfg.enabled &&
+    autoCfg.autoResize &&
+    colCount >= autoCfg.resizeThreshold;
 
   const effectiveInset = shouldScale ? "(x: 3pt, y: 4pt)" : options.inset;
   const effectiveColumnWidths =
@@ -417,8 +400,27 @@ const renderTypstTable = (
     const fontSize = colCount >= 11 ? "7.5pt" : "8.5pt";
     result = `#block[\n#set text(size: ${fontSize})\n${result}\n]`;
   }
-  if (shouldRotate) {
-    result = `#page(flipped: true, margin: 1.5cm)[\n${result}\n]`;
+
+  const suggestedProps: IAutoLayoutPageSpec | undefined =
+    shouldRotate || shouldResize
+      ? {
+          ...(shouldRotate ? { flipped: true } : {}),
+          ...(shouldResize ? { paper: "a3" } : {}),
+          margin: "1.5cm",
+        }
+      : undefined;
+
+  const finalPageProps = autoCfg.computeSectionProps
+    ? autoCfg.computeSectionProps({
+        columns: colCount,
+        node,
+        orientation: sectionOrientation,
+        suggestedProps,
+      })
+    : suggestedProps;
+
+  if (finalPageProps && (finalPageProps.flipped || finalPageProps.paper)) {
+    return formatTypstAutoPage(result, finalPageProps);
   }
   return `${result}\n\n`;
 };

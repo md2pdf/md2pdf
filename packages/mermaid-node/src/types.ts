@@ -1,5 +1,7 @@
 import type { CacheConfigType } from "@m2d/cache";
+import type { AutoLayoutConfig } from "@m2p/core";
 import type { RenderOptions, ThemeName } from "beautiful-mermaid";
+import type { Code } from "mdast";
 
 export type { RenderOptions, ThemeName };
 
@@ -20,8 +22,7 @@ export type MermaidNodeAlign = "center" | "left" | "right";
  * Built-in `beautiful-mermaid` theme name or custom theme color object.
  */
 export type MermaidTheme =
-  | ThemeName
-  | (Record<string, unknown> & RenderOptions);
+  ThemeName | (Record<string, unknown> & RenderOptions);
 
 /**
  * Configuration options for `@m2p/mermaid-node` (`mermaidPlugin`).
@@ -70,6 +71,12 @@ export interface IMermaidNodePluginOptions {
    * @default true
    */
   autoRotate?: boolean;
+
+  /**
+   * Unified adaptive layout preset or options (`"rotate" | "fit" | "full" | false | AutoLayoutOptions`).
+   * @default "fit"
+   */
+  autoLayout?: AutoLayoutConfig<Code>;
 
   /**
    * Fallback strategy when diagram rendering fails.

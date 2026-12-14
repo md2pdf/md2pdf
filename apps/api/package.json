@@ -12,7 +12,7 @@
   "dependencies": {
     "@m2p/remark-pdf-node": "workspace:*",
     "@m2p/remark-section": "workspace:*",
-    "hono": "^4.7.4",
+    "hono": "^5.0.2",
     "remark-frontmatter": "^5.0.0",
     "remark-gfm": "^4.0.1",
     "remark-math": "^6.0.0",
@@ -20,9 +20,9 @@
     "unified": "^11.0.5"
   },
   "devDependencies": {
-    "@hono/node-server": "^1.14.1",
+    "@hono/node-server": "^2.1.11",
     "@types/node": "latest",
-    "tsx": "^4.19.3",
+    "tsx": "^4.23.16",
     "typescript": "latest"
   }
 }

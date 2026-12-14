@@ -1,0 +1,58 @@
+---
+title: Charts, Code & Auto-Layout
+description: Configure Chart.js JSON/TOML visualizations, code block spacing, and adaptive auto-layout in @m2p/md2pdf.
+---
+
+# Charts, Code & Auto-Layout
+
+`@m2p/md2pdf` automatically wires `@m2p/chartjs`, `@m2p/code`, `@m2p/table`, and `@m2p/core` adaptive layout out of the box.
+
+## Chart.js (JSON & TOML)
+
+Author charts in fenced `chartjs`, `chart`, `chartjs-json`, or `chartjs-toml` blocks:
+
+````markdown
+```chartjs-toml
+type = "bar"
+width = 760
+height = 400
+
+[data]
+labels = ["Q1", "Q2", "Q3"]
+
+[[data.datasets]]
+label = "Revenue"
+data = [42000, 58000, 71000]
+
+[options.scales.y.ticks]
+callback = "currency"
+```
+````
+
+## Adaptive Auto-Layout (`autoLayout`)
+
+Control how wide tables and diagrams adapt to portrait pages:
+
+| Preset | Behavior |
+| :--- | :--- |
+| `false` | Disabled. |
+| `"rotate"` | Orientation-only (`#page(flipped: true)`), no font scaling or paper resizing. |
+| `"fit"` *(default)* | Scales font/padding first, then rotates to landscape if needed. |
+| `"full"` | Scales font, rotates to landscape, and steps up paper size to `"a3"` (`autoResize`). |
+
+Preceding headings (and short intros) stay on the same rotated page (`keepWithPrevious`), and adjacent rotated blocks merge automatically (`mergeAdjacent`). For full custom control, pass an object with `computeSectionProps`.
+
+## Code Block Spacing & Page Breaks
+
+- **`lineSpacing`** *(default `"0.6em"`)*: Uniform vertical gap between lines for both standard and line-numbered code blocks.
+- **`keepTogetherMaxLines`** *(default `25`)*: Keeps short/medium blocks on one page (`breakable: false`) while allowing longer blocks to break cleanly.
+
+```typescript
+import { md2pdf } from "@m2p/md2pdf";
+
+const pdf = await md2pdf(markdown, {}, {}, "uint8array", {
+  table: { autoLayout: "full" },
+  code: { showLineNumbers: true, lineSpacing: "0.6em" },
+  chartjs: { scale: 2 },
+});
+```

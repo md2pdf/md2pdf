@@ -1,3 +1,4 @@
+import { normalizeAutoLayoutOptions } from "@m2p/core";
 import type { ChartConfiguration, Plugin } from "chart.js";
 import { parse as parseToml } from "smol-toml";
 import type { IChartJsPluginOptions, IParsedChartInput } from "./types";
@@ -146,6 +147,52 @@ export const createBackgroundPlugin = (backgroundColor: string): Plugin => ({
 });
 
 /**
+ * Infers whether a Chart.js configuration has high horizontal data density
+ * (many categories, grouped series, or long X-axis labels) that benefits from landscape rotation.
+ */
+export const analyzeChartDensity = (
+  raw: Record<string, unknown>,
+  mergedOptions: Record<string, unknown>,
+): { isDense: boolean; isUltraDense: boolean } => {
+  const chartType = String(raw["type"] ?? "").toLowerCase();
+  if (
+    chartType === "pie" ||
+    chartType === "doughnut" ||
+    chartType === "polararea" ||
+    mergedOptions["indexAxis"] === "y"
+  ) {
+    return { isDense: false, isUltraDense: false };
+  }
+
+  const data = raw["data"];
+  if (!data || typeof data !== "object") {
+    return { isDense: false, isUltraDense: false };
+  }
+  const dataObj = data as Record<string, unknown>;
+  const labels = Array.isArray(dataObj["labels"]) ? dataObj["labels"] : [];
+  const datasets = Array.isArray(dataObj["datasets"])
+    ? dataObj["datasets"]
+    : [];
+
+  const labelCount = labels.length;
+  const datasetCount = Math.max(1, datasets.length);
+  let maxLabelLen = 0;
+  for (const label of labels) {
+    const text = Array.isArray(label)
+      ? label.map(String).join(" ")
+      : String(label ?? "");
+    if (text.length > maxLabelLen) maxLabelLen = text.length;
+  }
+
+  const isDense =
+    labelCount >= 12 ||
+    labelCount * datasetCount >= 24 ||
+    (labelCount >= 6 && maxLabelLen >= 18);
+  const isUltraDense = labelCount >= 24 || labelCount * datasetCount >= 48;
+  return { isDense, isUltraDense };
+};
+
+/**
  * Parses and normalizes a Chart.js configuration block into a render-ready spec.
  */
 export const prepareChartInput = (
@@ -160,11 +207,16 @@ export const prepareChartInput = (
   }
 
   const metaDims = parseMetaDimensions(meta);
-  const width = clampDimension(
+  const hasExplicitWidth =
+    raw["width"] !== undefined || metaDims.width !== undefined;
+  const hasExplicitHeight =
+    raw["height"] !== undefined || metaDims.height !== undefined;
+
+  let width = clampDimension(
     raw["width"] ?? metaDims.width ?? pluginOptions.width,
     DEFAULT_WIDTH,
   );
-  const height = clampDimension(
+  let height = clampDimension(
     raw["height"] ?? metaDims.height ?? pluginOptions.height,
     DEFAULT_HEIGHT,
   );
@@ -190,6 +242,27 @@ export const prepareChartInput = (
 
   applyTickFormatPresets(mergedOptions);
 
+  const { isDense, isUltraDense } = analyzeChartDensity(raw, mergedOptions);
+  const layoutCfg = normalizeAutoLayoutOptions(pluginOptions.autoLayout, {
+    enabled: true,
+    autoScaleFont: true,
+    autoRotate: pluginOptions.autoRotate ?? true,
+    autoResize: false,
+  });
+
+  if (
+    isDense &&
+    layoutCfg.enabled &&
+    layoutCfg.autoRotate &&
+    pluginOptions.autoRotate !== false &&
+    !hasExplicitWidth
+  ) {
+    width = 1100;
+    if (!hasExplicitHeight) {
+      height = 480;
+    }
+  }
+
   const plugins: Plugin[] = Array.isArray(pluginOptions.chartConfig?.plugins)
     ? [...pluginOptions.chartConfig.plugins]
     : [];
@@ -206,5 +279,11 @@ export const prepareChartInput = (
     plugins,
   };
 
-  return { config, width, height };
+  return {
+    config,
+    width,
+    height,
+    denseRotate: isDense,
+    denseResize: isUltraDense,
+  };
 };

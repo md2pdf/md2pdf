@@ -96,7 +96,7 @@ describe("@m2p/code", () => {
       expect(out).toContain('stroke: 0.5pt + rgb("#d0d7de")');
       expect(out).toContain("radius: 4pt");
       expect(out).toContain("width: 100%");
-      expect(out).toContain("breakable: true");
+      expect(out).toContain("breakable: false");
       expect(out).toContain("[TS]");
       expect(out).toContain("```ts\nconst a = 1;\n```");
     });
@@ -132,7 +132,8 @@ describe("@m2p/code", () => {
       const code = Array.from({ length: 5 }, (_, i) => `line ${i}`).join("\n");
       const out = plugin.block?.(makeCodeNode(code, "js"), {} as any);
 
-      expect(out).toContain("#show raw.line: it => grid(");
+      expect(out).toContain("if it.number > 1 { v(0.6em, weak: true) }");
+      expect(out).toContain("grid(columns:");
       expect(out).toContain("it.number + 9");
       expect(out).toContain("it.body");
     });
@@ -239,7 +240,8 @@ describe("@m2p/code", () => {
       expect(typst).toContain('#box(fill: rgb("#f1f5f9")');
       expect(typst).toContain("`codePlugin()`");
       expect(typst).toContain('fill: rgb("#f8fafc")');
-      expect(typst).toContain("#show raw.line: it => grid(");
+      expect(typst).toContain("#show raw.line: it =>");
+      expect(typst).toContain("grid(columns:");
       expect(typst).toContain("```ts\nconst x = 42;\nconsole.log(x);\n```");
     });
 
@@ -257,7 +259,8 @@ describe("@m2p/code", () => {
         } as Code,
         ctx,
       );
-      expect(disabledTypst).not.toContain("#show raw.line:");
+      expect(disabledTypst).not.toContain("#(it.number)");
+      expect(disabledTypst).toContain("grid(columns: (1fr,), it.body)");
 
       const falseTypst = plugin.block?.(
         {
@@ -268,7 +271,8 @@ describe("@m2p/code", () => {
         } as Code,
         ctx,
       );
-      expect(falseTypst).not.toContain("#show raw.line:");
+      expect(falseTypst).not.toContain("#(it.number)");
+      expect(falseTypst).toContain("grid(columns: (1fr,), it.body)");
 
       const defaultOffPlugin = codePlugin({ showLineNumbers: false });
       const startTypst = defaultOffPlugin.block?.(
@@ -280,7 +284,8 @@ describe("@m2p/code", () => {
         } as Code,
         ctx,
       );
-      expect(startTypst).toContain("#show raw.line: it => grid(");
+      expect(startTypst).toContain("#show raw.line: it =>");
+      expect(startTypst).toContain("grid(columns:");
       expect(startTypst).toContain("it.number + 14");
     });
 
@@ -296,7 +301,8 @@ describe("@m2p/code", () => {
         { pdfProps: {}, pageProps: { orientation: "portrait" } },
       );
       expect(rotated).toContain("#page(flipped: true, margin: 1.5cm)[");
-      expect(rotated).toContain("#show raw.line: it => grid(");
+      expect(rotated).toContain("#show raw.line: it =>");
+      expect(rotated).toContain("grid(columns:");
 
       const alreadyLandscape = plugin.block?.(
         {
@@ -323,6 +329,29 @@ describe("@m2p/code", () => {
       );
       expect(out).toContain("#block(sticky: true,");
       expect(out).toContain("breakable: false)");
+    });
+
+    test("supports custom lineSpacing uniformly for standard and line-numbered blocks", () => {
+      const standard = codePlugin({ lineSpacing: "0.8em" });
+      const standardOut = standard.block?.(
+        { type: "code", lang: "ts", value: "a\nb" } as Code,
+        {} as any,
+      );
+      expect(standardOut).toContain(
+        "if it.number > 1 { v(0.8em, weak: true) }",
+      );
+      expect(standardOut).toContain("grid(columns: (1fr,), it.body)");
+
+      const numbered = codePlugin({
+        showLineNumbers: true,
+        lineSpacing: "0.5em",
+      });
+      expect(
+        numbered.block?.(
+          { type: "code", lang: "ts", value: "a\nb" } as Code,
+          {} as any,
+        ),
+      ).toContain("if it.number > 1 { v(0.5em, weak: true) }");
     });
   });
 });

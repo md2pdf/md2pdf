@@ -1,5 +1,7 @@
 import type { CacheConfigType } from "@m2d/cache";
+import type { AutoLayoutConfig } from "@m2p/core";
 import type { ChartConfiguration } from "chart.js";
+import type { Code } from "mdast";
 
 export type ChartFallbackMode = "code" | "warn" | "silent";
 export type ChartAlign = "center" | "left" | "right";
@@ -11,6 +13,10 @@ export interface IParsedChartInput {
   width: number;
   /** Resolved logical canvas height in CSS pixels. */
   height: number;
+  /** True when chart data density suggests rotating to landscape. */
+  denseRotate?: boolean;
+  /** True when chart data density suggests resizing to A3 under `"full"` autoLayout. */
+  denseResize?: boolean;
 }
 
 export interface IChartJsPluginOptions {
@@ -66,11 +72,17 @@ export interface IChartJsPluginOptions {
   maxHeight?: string;
 
   /**
-   * Automatically rotate wide landscape charts (`width >= 750` and `height / width <= 0.6`)
-   * to a landscape page (`#page(flipped: true)`) when the current section is portrait.
-   * @default false
+   * Automatically rotate wide or dense charts (`width >= 750 && height / width <= 0.6`,
+   * or dense category/bar charts) to a landscape page (`#page(flipped: true)`) when the current section is portrait.
+   * @default true
    */
   autoRotate?: boolean;
+
+  /**
+   * Unified adaptive layout preset or options (`"rotate" | "fit" | "full" | false | AutoLayoutOptions`).
+   * @default "fit"
+   */
+  autoLayout?: AutoLayoutConfig<Code>;
 
   /**
    * Strategy when chart parsing or rendering fails:

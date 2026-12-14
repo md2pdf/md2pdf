@@ -120,4 +120,44 @@ describe("@m2p/chartjs plugin", () => {
     const typst = plugin.block?.(ast.children[0], ctx);
     expect(typst).toContain("Chart.js diagram failed to render");
   });
+
+  test("auto-rotates and boosts render width for dense 12-category bar charts under default 'fit' autoLayout", async () => {
+    const fakePng = new Uint8Array([137, 80, 78, 71]);
+    const renderer = vi.fn(async () => fakePng);
+    const plugin = chartjsPlugin({
+      renderer,
+      cacheConfig: { cacheMode: "memory" },
+    });
+
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "code",
+          lang: "chartjs",
+          value: JSON.stringify({
+            type: "bar",
+            data: {
+              labels: Array.from({ length: 12 }, (_, i) => `Month ${i + 1}`),
+              datasets: [{ data: Array.from({ length: 12 }, (_, i) => i + 1) }],
+            },
+          }),
+        } satisfies Code,
+      ],
+    };
+
+    const ctx: IPluginContext = {
+      shadowFiles: {},
+      pageProps: { orientation: "portrait" },
+    } as any;
+
+    await plugin.preprocess?.(ast, ctx);
+    expect(renderer).toHaveBeenCalledWith(
+      expect.objectContaining({ width: 1100, height: 480, denseRotate: true }),
+      expect.anything(),
+    );
+
+    const typst = plugin.block?.(ast.children[0], ctx);
+    expect(typst).toContain("#page(flipped: true");
+  });
 });

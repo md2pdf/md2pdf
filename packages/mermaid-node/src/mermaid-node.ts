@@ -6,11 +6,13 @@ import {
 import {
   collectCodeNodesByLang,
   createConcurrencyLimiter,
+  formatDiagramFallback,
   formatTypstDiagramBlock,
   type IInputMDAST,
   type IPlugin,
   type IPluginContext,
   normalizeSvgDimensions,
+  resolveDiagramCacheConfig,
 } from "@m2p/core";
 import {
   type RenderOptions,
@@ -80,6 +82,7 @@ export const mermaidPlugin = (
     maxWidth: "100%",
     maxHeight: "80%",
     autoRotate: true,
+    autoLayout: "fit",
     fallbackMode: "code",
     ...pluginOptions,
   };
@@ -92,23 +95,9 @@ export const mermaidPlugin = (
     options.renderOptions,
   );
 
-  const externalCache = (
-    options.cache && !(options.cache instanceof Map) ? options.cache : undefined
-  ) as Record<string, Promise<string | undefined>> | undefined;
-
-  const cacheConfig: CacheConfigType<string | undefined> =
-    options.cacheConfig?.cacheMode === "memory"
-      ? {
-          cache: externalCache,
-          ...options.cacheConfig,
-          cacheMode: "memory",
-        }
-      : {
-          parallel: true,
-          cache: externalCache,
-          ...options.cacheConfig,
-          cacheMode: options.cacheConfig?.cacheMode ?? "both",
-        };
+  const cacheConfig = resolveDiagramCacheConfig<
+    CacheConfigType<string | undefined>
+  >(options.cache, options.cacheConfig);
 
   const maxAgeMinutes = options.maxAgeMinutes ?? 30 * 24 * 60;
   let cleanupDone = false;
@@ -259,13 +248,7 @@ export const mermaidPlugin = (
     }
 
     if (failedNodes.has(codeNode)) {
-      if (options.fallbackMode === "empty") {
-        return "";
-      }
-      if (options.fallbackMode === "error") {
-        return `[#text(fill: rgb("#b91c1c"))[⚠️ Mermaid diagram failed to render]]\n\n`;
-      }
-      return undefined;
+      return formatDiagramFallback(options.fallbackMode, "Mermaid diagram");
     }
 
     return undefined;

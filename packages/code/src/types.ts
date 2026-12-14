@@ -4,10 +4,7 @@ import type { IPlugin, TypstLength } from "@m2p/core";
  * Built-in preset theme names for `@m2p/code`.
  */
 export type PresetThemeName =
-  | "github-light"
-  | "github-dark"
-  | "monokai"
-  | "executive-print";
+  "github-light" | "github-dark" | "monokai" | "executive-print";
 
 /**
  * Color specification for Typst code block and inline code styling.
@@ -108,10 +105,24 @@ export interface ICodePluginOptions {
   strokeWidth?: TypstLength | number;
 
   /**
-   * Whether long code blocks can break across PDF pages.
-   * @default true
+   * Vertical gap between code lines (applied uniformly to both standard and line-numbered blocks).
+   * @default "1.2em"
+   */
+  lineSpacing?: TypstLength | number;
+
+  /**
+   * Whether code blocks can break across PDF pages.
+   * When omitted, blocks with `<= keepTogetherMaxLines` lines stay together (`breakable: false`)
+   * and longer blocks are breakable (`breakable: true`).
    */
   breakable?: boolean;
+
+  /**
+   * Maximum line count to automatically keep a code block together on a single page
+   * when `breakable` is not explicitly specified.
+   * @default 25
+   */
+  keepTogetherMaxLines?: number;
 
   /**
    * Whether to style `inlineCode` MDAST nodes with a subtle background pill.

@@ -1,4 +1,9 @@
-import type { Code } from "mdast";
+import type { Code, RootContent } from "mdast";
+import {
+  type AutoLayoutConfig,
+  formatTypstAutoPage,
+  normalizeAutoLayoutOptions,
+} from "./auto-layout";
 import { escapeTypstString } from "./escape";
 import type { IInputMDAST } from "./types";
 
@@ -19,7 +24,9 @@ export interface INormalizedSvgDimensions {
 /**
  * Options for formatting a rendered diagram image into Typst markup.
  */
-export interface IDiagramBlockFormatOptions {
+export interface IDiagramBlockFormatOptions<
+  TNode extends RootContent = RootContent,
+> {
   /** Horizontal alignment (`"left" | "center" | "right"`). */
   align?: string;
   /** Maximum Typst width constraint (e.g. `"100%"`). */
@@ -28,6 +35,12 @@ export interface IDiagramBlockFormatOptions {
   maxHeight?: string;
   /** Auto-rotate wide landscape diagrams onto a flipped landscape page. */
   autoRotate?: boolean;
+  /** Unified adaptive layout preset or options (`"rotate" | "fit" | "full" | false | AutoLayoutOptions`). @default "fit" */
+  autoLayout?: AutoLayoutConfig<TNode>;
+  /** Force landscape rotation regardless of aspect ratio (e.g. from Chart.js density inference). */
+  forceRotate?: boolean;
+  /** Force paper resize (e.g. `"a3"`) when `autoLayout` enables `autoResize`. */
+  paper?: string;
 }
 
 /**
@@ -111,22 +124,37 @@ export const collectCodeNodesByLang = (
  * aspect-ratio-aware height handling, `fit: "contain"`, alignment, and optional
  * portrait-to-landscape auto-rotation.
  */
-export const formatTypstDiagramBlock = (
+export const formatTypstDiagramBlock = <
+  TNode extends RootContent = RootContent,
+>(
   virtualPath: string,
-  options: IDiagramBlockFormatOptions,
+  options: IDiagramBlockFormatOptions<TNode>,
   dims?: { aspectRatio?: number; vbWidth?: number },
   orientation?: string,
 ): string => {
   const aspectRatio = dims?.aspectRatio;
   const vbWidth = dims?.vbWidth;
+  const layoutCfg = normalizeAutoLayoutOptions(options.autoLayout, {
+    enabled: true,
+    autoScaleFont: true,
+    autoRotate: options.autoRotate ?? true,
+    autoResize: false,
+  });
+  const allowRotate =
+    layoutCfg.enabled && layoutCfg.autoRotate && options.autoRotate !== false;
   const isWideDiagram = aspectRatio !== undefined && aspectRatio <= 0.85;
   const shouldRotate =
-    options.autoRotate !== false &&
+    allowRotate &&
     orientation !== "landscape" &&
-    vbWidth !== undefined &&
-    aspectRatio !== undefined &&
-    vbWidth >= 750 &&
-    aspectRatio <= 0.6;
+    (Boolean(options.forceRotate) ||
+      (vbWidth !== undefined &&
+        aspectRatio !== undefined &&
+        vbWidth >= 750 &&
+        aspectRatio <= 0.6));
+  const shouldResize =
+    layoutCfg.enabled &&
+    layoutCfg.autoResize &&
+    (Boolean(options.paper) || (vbWidth !== undefined && vbWidth >= 1100));
 
   const args: string[] = [escapeTypstString(virtualPath)];
   if (options.maxWidth) {
@@ -143,8 +171,62 @@ export const formatTypstDiagramBlock = (
   if (options.align && options.align !== "left") {
     markup = `#align(${options.align})[${markup}]`;
   }
-  if (shouldRotate) {
-    markup = `#page(flipped: true, margin: 1.5cm)[\n${markup}\n]`;
+  if (shouldRotate || shouldResize) {
+    return formatTypstAutoPage(markup, {
+      ...(shouldRotate ? { flipped: true } : {}),
+      ...(shouldResize ? { paper: options.paper ?? "a3" } : {}),
+      margin: "1.5cm",
+    });
   }
   return `${markup}\n\n`;
+};
+
+/**
+ * Resolves a plugin's `@m2d/cache`-compatible configuration object from
+ * an optional external `cache` and `cacheConfig`.
+ */
+export const resolveDiagramCacheConfig = <
+  TCacheConfig extends {
+    cacheMode?: string;
+    cache?: Record<string, Promise<unknown>>;
+    parallel?: boolean;
+  },
+>(
+  cache: unknown,
+  cacheConfig?: TCacheConfig,
+): TCacheConfig => {
+  const externalCache = (
+    cache && !(cache instanceof Map) ? cache : undefined
+  ) as Record<string, Promise<unknown>> | undefined;
+
+  if (cacheConfig?.cacheMode === "memory") {
+    return {
+      cache: externalCache,
+      ...cacheConfig,
+      cacheMode: "memory",
+    } as TCacheConfig;
+  }
+
+  return {
+    parallel: true,
+    cache: externalCache,
+    ...cacheConfig,
+    cacheMode: cacheConfig?.cacheMode ?? "both",
+  } as TCacheConfig;
+};
+
+/**
+ * Formats a Typst fallback string when a diagram or chart fails to render.
+ */
+export const formatDiagramFallback = (
+  mode: string | undefined,
+  label: string,
+): string | undefined => {
+  if (mode === "silent" || mode === "empty") {
+    return "";
+  }
+  if (mode === "warn" || mode === "error") {
+    return `[#text(fill: rgb("#b91c1c"))[⚠️ ${label} failed to render]]\n\n`;
+  }
+  return undefined;
 };

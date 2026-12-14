@@ -1,4 +1,6 @@
 import type { CacheConfigType } from "@m2d/cache";
+import type { AutoLayoutConfig } from "@m2p/core";
+import type { Code } from "mdast";
 import type { MermaidConfig } from "mermaid";
 
 export type MermaidFallbackMode = "code" | "warn" | "silent";
@@ -35,6 +37,12 @@ export interface IMermaidPluginOptions {
    * @default true
    */
   autoRotate?: boolean;
+
+  /**
+   * Unified adaptive layout preset or options (`"rotate" | "fit" | "full" | false | AutoLayoutOptions`).
+   * @default "fit"
+   */
+  autoLayout?: AutoLayoutConfig<Code>;
 
   /**
    * Output format embedded into Typst:

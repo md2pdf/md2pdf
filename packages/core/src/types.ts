@@ -23,6 +23,7 @@ import type {
   ThematicBreak,
 } from "mdast";
 import type { Node, Parent } from "unist";
+import type { AutoLayoutConfig } from "./auto-layout";
 
 export type {
   Checkbox,
@@ -120,6 +121,8 @@ export interface ISectionProps {
   columns?: number;
   /** Whether to promote the first H1 heading as document title if title is unset */
   useTitle?: boolean;
+  /** Adaptive layout preset or options for overflowing tables/diagrams (`"rotate" | "fit" | "full" | false | AutoLayoutOptions`). */
+  autoLayout?: AutoLayoutConfig;
   /** Page or section level plugins */
   plugins?: IPlugin[];
 }
@@ -143,12 +146,7 @@ export interface IFontOptions {
 export type DefinitionsScope = "shared" | "section";
 
 export type WasmModuleRef =
-  | string
-  | RequestInfo
-  | URL
-  | Response
-  | BufferSource
-  | WebAssembly.Module;
+  string | RequestInfo | URL | Response | BufferSource | WebAssembly.Module;
 
 export type HeadingLevelKey = "title" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 

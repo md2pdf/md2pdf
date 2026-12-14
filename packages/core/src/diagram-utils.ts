@@ -1,4 +1,5 @@
 import type { Code } from "mdast";
+import { formatTypstAutoPage } from "./auto-layout";
 import { escapeTypstString } from "./escape";
 import type { IInputMDAST } from "./types";
 
@@ -144,7 +145,7 @@ export const formatTypstDiagramBlock = (
     markup = `#align(${options.align})[${markup}]`;
   }
   if (shouldRotate) {
-    markup = `#page(flipped: true, margin: 1.5cm)[\n${markup}\n]`;
+    return formatTypstAutoPage(markup, { flipped: true, margin: "1.5cm" });
   }
   return `${markup}\n\n`;
 };

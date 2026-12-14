@@ -1,3 +1,9 @@
 {
-  "pages": ["overview", "sections-and-layout", "fonts-and-wasm", "api"]
+  "pages": [
+    "overview",
+    "sections-and-layout",
+    "auto-layout",
+    "fonts-and-wasm",
+    "api"
+  ]
 }

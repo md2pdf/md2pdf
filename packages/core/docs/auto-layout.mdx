@@ -1,0 +1,46 @@
+---
+title: Adaptive Auto-Layout
+description: Automatically scale, rotate, or resize overflowing tables and diagrams while keeping headings and captions together.
+---
+
+# Adaptive Auto-Layout
+
+`@m2p/core` and `@m2p/table` support progressive `autoLayout` presets and fine-grained overrides so wide tables and diagrams remain readable without manual page breaks.
+
+## Presets
+
+| Preset | Behavior |
+| :--- | :--- |
+| `false` | Disabled. |
+| `"rotate"` | Orientation-only: rotates overflowing content to landscape (`#page(flipped: true)`) without font scaling or paper resizing. |
+| `"fit"` *(default)* | Scales down font/padding first, then rotates to landscape if still wide. |
+| `"full"` | Scales font, rotates to landscape, and steps up paper size to `"a3"` (`autoResize: true`) for ultra-wide tables. |
+
+## Keeping Headings & Captions Together
+
+When an overflowing table or diagram is wrapped in a landscape or A3 `#page(...)` block:
+
+- **`keepWithPrevious`** *(default `true`)*: Pulls the immediately preceding heading (and optional short lead-in paragraph/blockquote up to 200 chars) onto the same rotated page.
+- **`mergeAdjacent`** *(default `true`)*: Merges consecutive compatible rotated blocks into one landscape page and attaches trailing short `blockquote` or caption (`Note:`, `Source:`) paragraphs.
+
+## Custom Override (`computeSectionProps`)
+
+```typescript
+import { tablePlugin } from "@m2p/table";
+
+const plugin = tablePlugin({
+  autoLayout: {
+    enabled: true,
+    autoRotate: true,
+    autoResize: true,
+    computeSectionProps: ({ columns, suggestedProps }) => ({
+      ...suggestedProps,
+      margin: columns >= 14 ? "1cm" : "1.5cm",
+    }),
+  },
+});
+```
+
+## When to Use ` ```section ` Instead
+
+Use `autoLayout` for individual wide tables or diagrams. When an entire multi-paragraph appendix or multi-chart dashboard should share a custom landscape/A3 layout, delegate it explicitly with a ` ```section ` block.

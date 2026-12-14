@@ -23,6 +23,7 @@ import type {
   ThematicBreak,
 } from "mdast";
 import type { Node, Parent } from "unist";
+import type { AutoLayoutConfig } from "./auto-layout";
 
 export type {
   Checkbox,
@@ -120,6 +121,8 @@ export interface ISectionProps {
   columns?: number;
   /** Whether to promote the first H1 heading as document title if title is unset */
   useTitle?: boolean;
+  /** Adaptive layout preset or options for overflowing tables/diagrams (`"rotate" | "fit" | "full" | false | AutoLayoutOptions`). */
+  autoLayout?: AutoLayoutConfig;
   /** Page or section level plugins */
   plugins?: IPlugin[];
 }

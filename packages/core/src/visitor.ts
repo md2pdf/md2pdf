@@ -12,6 +12,7 @@ import type {
   Text,
 } from "mdast";
 import type { Node, Parent } from "unist";
+import { mergeAutoLayoutTypstChunks } from "./auto-layout";
 import type { HeadingAnchors } from "./definitions";
 import { escapeTypstCode, escapeTypstString, escapeTypstText } from "./escape";
 import type {
@@ -274,9 +275,17 @@ export const createBlockProcessor = (
     depth = 0,
   ): string => {
     if (!parent.children || !Array.isArray(parent.children)) return "";
-    return parent.children
-      .map((child) => processBlockNode(child as RootContent, depth))
-      .join("");
+    const chunks = parent.children.map((child) =>
+      processBlockNode(child as RootContent, depth),
+    );
+    if (depth === 0) {
+      return mergeAutoLayoutTypstChunks(
+        parent.children as RootContent[],
+        chunks,
+        context.pageProps,
+      );
+    }
+    return chunks.join("");
   };
 
   const processBlockNode = (node: RootContent, depth = 0): string => {

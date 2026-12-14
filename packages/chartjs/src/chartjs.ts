@@ -107,6 +107,7 @@ export const chartjsPlugin = (
 
   let counter = 0;
 
+  /** Renders a Chart.js spec via custom renderer or browser Canvas, checking memory cache first. */
   const rawRenderPng = async (
     cacheKey: string,
     parsed: IParsedChartInput,
@@ -228,6 +229,7 @@ export const chartjsPlugin = (
     return undefined;
   };
 
+  /** Performs periodic persistent cache cleanup after Typst compilation. */
   const postprocess = (typstSource: string): string => {
     if (
       (options.cacheConfig?.cacheMode

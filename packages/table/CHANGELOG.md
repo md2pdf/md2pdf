@@ -1,5 +1,16 @@
 # @m2p/table
 
+## 0.2.0
+
+### Minor Changes
+
+- [#7](https://github.com/md2pdf/md2pdf/pull/7) [`a87bc1d`](https://github.com/md2pdf/md2pdf/commit/a87bc1d4c2ab998285832194960a874540666ace) Thanks [@mayank1513](https://github.com/mayank1513)! - Add unified `autoLayout` presets (`"rotate" | "fit" | "full"`), `autoResize` (`paper: "a3"`), `keepWithPrevious` heading/intro grouping, `mergeAdjacent` page merging, `computeSectionProps` support, and smart `keepTogetherMaxLines` (`25`) page-break defaults for `@m2p/code`.
+
+### Patch Changes
+
+- Updated dependencies [[`a87bc1d`](https://github.com/md2pdf/md2pdf/commit/a87bc1d4c2ab998285832194960a874540666ace), [`b576c02`](https://github.com/md2pdf/md2pdf/commit/b576c028e8c8f3e0a364f1028d681be2ef363c3d), [`5e01e78`](https://github.com/md2pdf/md2pdf/commit/5e01e78e2c4add4e705caa2d8ade787173630f8a)]:
+  - @m2p/core@0.4.0
+
 ## 0.1.2
 
 ### Patch Changes

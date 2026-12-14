@@ -42,7 +42,7 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
-    "@m2d/cache": "^0.1.0",
+    "@m2d/cache": "^2.0.0",
     "@m2p/core": "workspace:*"
   },
   "devDependencies": {

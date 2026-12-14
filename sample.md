@@ -69,6 +69,7 @@ A comprehensive living document showcasing standard Markdown, GitHub Flavored Ma
   - [Quarterly Revenue Bar Chart (JSON)](#quarterly-revenue-bar-chart-json)
   - [Latency & Throughput Trend (TOML)](#latency--throughput-trend-toml)
   - [Runtime Resource Breakdown (Doughnut)](#runtime-resource-breakdown-doughnut)
+  - [12-Month Regional Revenue (Dense Auto-Layout Candidate)](#12-month-regional-revenue-dense-auto-layout-candidate)
 
 ---
 
@@ -923,6 +924,42 @@ callback = "compact"
   }
 }
 ```
+
+### 12-Month Regional Revenue (Dense Auto-Layout Candidate)
+
+```chartjs-toml
+type = "bar"
+
+[data]
+labels = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+[[data.datasets]]
+label = "North America"
+data = [42000, 45000, 48000, 51000, 54000, 59000, 62000, 64000, 68000, 72000, 76000, 82000]
+backgroundColor = "#2563eb"
+
+[[data.datasets]]
+label = "Europe"
+data = [28000, 31000, 33000, 35000, 38000, 41000, 43000, 44000, 47000, 51000, 54000, 58000]
+backgroundColor = "#16a34a"
+
+[[data.datasets]]
+label = "APAC"
+data = [19000, 21000, 24000, 26000, 29000, 32000, 35000, 37000, 40000, 44000, 48000, 53000]
+backgroundColor = "#f59e0b"
+
+[options.plugins.title]
+display = true
+text = "12-Month Regional Revenue (36 Bars — Auto-Rotated & Width-Boosted)"
+
+[options.scales.y]
+beginAtZero = true
+
+[options.scales.y.ticks]
+callback = "currency"
+```
+
+> Note: Dense charts (`>= 12` categories or `>= 24` grouped bars) automatically boost render width to `1100px` and rotate to landscape while keeping their heading and caption together.
 
 ---
 

@@ -5,7 +5,10 @@
       2,
       "always",
       [
+        "@app/api",
         "@app/web",
+        "@m2p/chartjs",
+        "@m2p/chartjs-node",
         "@m2p/cli",
         "@m2p/code",
         "@m2p/core",
@@ -26,7 +29,6 @@
         "@m2p/remark-section",
         "@m2p/table",
         "@m2p/tiptap",
-        "mdast2pdf",
         "@tool/scripts",
         "@tool/tsconfig",
         "mdast2pdf"

@@ -4,6 +4,11 @@
     "ignoreDeprecations": "6.0",
     "rootDir": "../../",
     "paths": {
+      "@m2p/chartjs": ["./packages/chartjs/src", "./packages/chartjs/dist"],
+      "@m2p/chartjs-node": [
+        "./packages/chartjs-node/src",
+        "./packages/chartjs-node/dist"
+      ],
       "@m2p/cli": ["./packages/cli/src", "./packages/cli/dist"],
       "@m2p/code": ["./packages/code/src", "./packages/code/dist"],
       "@m2p/core": ["./packages/core/src", "./packages/core/dist"],

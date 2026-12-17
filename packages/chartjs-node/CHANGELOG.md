@@ -1,5 +1,13 @@
 # @m2p/chartjs-node
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [[`770080a`](https://github.com/md2pdf/md2pdf/commit/770080a34981d3aa407c1ea8ff2bffd9aae8339d), [`770080a`](https://github.com/md2pdf/md2pdf/commit/770080a34981d3aa407c1ea8ff2bffd9aae8339d)]:
+  - @m2p/core@0.5.0
+  - @m2p/chartjs@0.3.0
+
 ## 0.1.1
 
 ### Patch Changes

@@ -1,0 +1,81 @@
+[**typst-dsl**](../index.mdx)
+
+***
+
+[typst-dsl](../index.mdx) / TextRun
+
+# Class: TextRun
+
+Defined in: [inline.ts:52](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L52)
+
+Styled inline text run (analogous to `docx.js` `TextRun`).
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new TextRun**(`content`, `options?`): `TextRun`
+
+Defined in: [inline.ts:55](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L55)
+
+#### Parameters
+
+##### content
+
+`string`
+
+##### options?
+
+[`ITextRunOptions`](../interfaces/ITextRunOptions.mdx) = `{}`
+
+#### Returns
+
+`TextRun`
+
+## Properties
+
+### content
+
+> `readonly` **content**: `string`
+
+Defined in: [inline.ts:56](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L56)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"text"` = `"text"`
+
+Defined in: [inline.ts:53](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L53)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`ITextRunOptions`](../interfaces/ITextRunOptions.mdx) = `{}`
+
+Defined in: [inline.ts:57](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L57)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [inline.ts:60](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L60)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

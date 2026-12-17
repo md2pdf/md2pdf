@@ -1,0 +1,81 @@
+[**@m2p/core**](../../../../index.mdx)
+
+***
+
+[@m2p/core](../../../../index.mdx) / [typstDsl](../index.mdx) / NumberedList
+
+# Class: NumberedList
+
+Defined in: [packages/typst-dsl/src/blocks.ts:238](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L238)
+
+Ordered numbered list.
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new NumberedList**(`items`, `options?`): `NumberedList`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:242](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L242)
+
+#### Parameters
+
+##### items
+
+([`TypstChild`](../type-aliases/TypstChild.mdx) \| [`ListItem`](ListItem.mdx))[]
+
+##### options?
+
+[`INumberedListOptions`](../interfaces/INumberedListOptions.mdx) = `{}`
+
+#### Returns
+
+`NumberedList`
+
+## Properties
+
+### items
+
+> `readonly` **items**: [`ListItem`](ListItem.mdx)[]
+
+Defined in: [packages/typst-dsl/src/blocks.ts:240](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L240)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"numberedList"` = `"numberedList"`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:239](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L239)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`INumberedListOptions`](../interfaces/INumberedListOptions.mdx) = `{}`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:244](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L244)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:249](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L249)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

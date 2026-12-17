@@ -1,0 +1,81 @@
+[**@m2p/core**](../../../../index.mdx)
+
+***
+
+[@m2p/core](../../../../index.mdx) / [typstDsl](../index.mdx) / Link
+
+# Class: Link
+
+Defined in: [packages/typst-dsl/src/inline.ts:114](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L114)
+
+Hyperlink or internal `#label` reference.
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new Link**(`target`, `children`): `Link`
+
+Defined in: [packages/typst-dsl/src/inline.ts:116](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L116)
+
+#### Parameters
+
+##### target
+
+`string`
+
+##### children
+
+[`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+#### Returns
+
+`Link`
+
+## Properties
+
+### children
+
+> `readonly` **children**: [`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+Defined in: [packages/typst-dsl/src/inline.ts:118](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L118)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"link"` = `"link"`
+
+Defined in: [packages/typst-dsl/src/inline.ts:115](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L115)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### target
+
+> `readonly` **target**: `string`
+
+Defined in: [packages/typst-dsl/src/inline.ts:117](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L117)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [packages/typst-dsl/src/inline.ts:121](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L121)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

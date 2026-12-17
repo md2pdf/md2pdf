@@ -1,0 +1,81 @@
+[**mdast2pdf**](../../../../index.mdx)
+
+***
+
+[mdast2pdf](../../../../index.mdx) / [typstDsl](../index.mdx) / CodeBlock
+
+# Class: CodeBlock
+
+Defined in: [packages/typst-dsl/src/blocks.ts:465](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L465)
+
+Fenced code block (`#raw(...)` inside an optional styled container).
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new CodeBlock**(`code`, `options?`): `CodeBlock`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:468](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L468)
+
+#### Parameters
+
+##### code
+
+`string`
+
+##### options?
+
+[`ICodeBlockOptions`](../interfaces/ICodeBlockOptions.mdx) = `{}`
+
+#### Returns
+
+`CodeBlock`
+
+## Properties
+
+### code
+
+> `readonly` **code**: `string`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:469](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L469)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"codeBlock"` = `"codeBlock"`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:466](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L466)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`ICodeBlockOptions`](../interfaces/ICodeBlockOptions.mdx) = `{}`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:470](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L470)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:473](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L473)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

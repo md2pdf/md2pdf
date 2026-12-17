@@ -1,0 +1,81 @@
+[**mdast2pdf**](../../../../index.mdx)
+
+***
+
+[mdast2pdf](../../../../index.mdx) / [typstDsl](../index.mdx) / BulletList
+
+# Class: BulletList
+
+Defined in: [packages/typst-dsl/src/blocks.ts:196](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L196)
+
+Unordered bullet list.
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new BulletList**(`items`, `options?`): `BulletList`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:200](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L200)
+
+#### Parameters
+
+##### items
+
+([`TypstChild`](../type-aliases/TypstChild.mdx) \| [`ListItem`](ListItem.mdx))[]
+
+##### options?
+
+[`IListOptions`](../interfaces/IListOptions.mdx) = `{}`
+
+#### Returns
+
+`BulletList`
+
+## Properties
+
+### items
+
+> `readonly` **items**: [`ListItem`](ListItem.mdx)[]
+
+Defined in: [packages/typst-dsl/src/blocks.ts:198](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L198)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"bulletList"` = `"bulletList"`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:197](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L197)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`IListOptions`](../interfaces/IListOptions.mdx) = `{}`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:202](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L202)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:207](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L207)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

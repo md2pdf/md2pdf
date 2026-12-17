@@ -6,7 +6,7 @@
 
 # Function: fetchImageBuffer()
 
-> **fetchImageBuffer**(`url`, `options?`): `Promise`\<\{ `data`: `Uint8Array`; `ext`: `"png"` \| `"jpg"` \| `"gif"` \| `"svg"`; \}\>
+> **fetchImageBuffer**(`url`, `options?`): `Promise`\<\{ `data`: `Uint8Array`; `ext`: `"svg"` \| `"png"` \| `"jpg"` \| `"gif"`; \}\>
 
 Defined in: [image/src/utils.ts:181](https://github.com/md2pdf/md2pdf/blob/main/packages/image/src/utils.ts#L181)
 
@@ -30,4 +30,4 @@ Fetches a remote image over HTTP/HTTPS with timeout and custom headers.
 
 ## Returns
 
-`Promise`\<\{ `data`: `Uint8Array`; `ext`: `"png"` \| `"jpg"` \| `"gif"` \| `"svg"`; \}\>
+`Promise`\<\{ `data`: `Uint8Array`; `ext`: `"svg"` \| `"png"` \| `"jpg"` \| `"gif"`; \}\>

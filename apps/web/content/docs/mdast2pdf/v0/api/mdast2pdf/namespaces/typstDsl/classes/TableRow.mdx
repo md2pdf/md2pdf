@@ -1,0 +1,81 @@
+[**mdast2pdf**](../../../../index.mdx)
+
+***
+
+[mdast2pdf](../../../../index.mdx) / [typstDsl](../index.mdx) / TableRow
+
+# Class: TableRow
+
+Defined in: [packages/typst-dsl/src/table.ts:75](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/table.ts#L75)
+
+Table row grouping cells; marks header rows for `table.header(...)`.
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new TableRow**(`cells`, `options?`): `TableRow`
+
+Defined in: [packages/typst-dsl/src/table.ts:79](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/table.ts#L79)
+
+#### Parameters
+
+##### cells
+
+[`TableCellInput`](../type-aliases/TableCellInput.mdx)[]
+
+##### options?
+
+[`ITableRowOptions`](../interfaces/ITableRowOptions.mdx) = `{}`
+
+#### Returns
+
+`TableRow`
+
+## Properties
+
+### cells
+
+> `readonly` **cells**: [`TableCell`](TableCell.mdx)[]
+
+Defined in: [packages/typst-dsl/src/table.ts:77](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/table.ts#L77)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"tableRow"` = `"tableRow"`
+
+Defined in: [packages/typst-dsl/src/table.ts:76](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/table.ts#L76)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`ITableRowOptions`](../interfaces/ITableRowOptions.mdx) = `{}`
+
+Defined in: [packages/typst-dsl/src/table.ts:81](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/table.ts#L81)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [packages/typst-dsl/src/table.ts:90](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/table.ts#L90)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

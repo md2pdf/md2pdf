@@ -1,0 +1,12 @@
+{
+  "title": "typst-dsl",
+  "description": "Declarative, strongly typed TypeScript DSL for building Typst documents.",
+  "tagLine": "Declarative, strongly typed TypeScript DSL for building Typst documents (a docx.js-style builder for PDF).",
+  "lastModified": "2026-12-17T13:24:34.737Z",
+  "version": "0.1.0",
+  "root": true,
+  "icon": "LibraryBig",
+  "pages": [
+    "v0"
+  ]
+}

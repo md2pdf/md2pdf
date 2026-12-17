@@ -1,0 +1,81 @@
+[**@m2p/core**](../../../../index.mdx)
+
+***
+
+[@m2p/core](../../../../index.mdx) / [typstDsl](../index.mdx) / MathNode
+
+# Class: MathNode
+
+Defined in: [packages/typst-dsl/src/inline.ts:141](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L141)
+
+Typst math expression (`$...$` inline or `$ ... $` display block).
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new MathNode**(`expression`, `options?`): `MathNode`
+
+Defined in: [packages/typst-dsl/src/inline.ts:143](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L143)
+
+#### Parameters
+
+##### expression
+
+`string`
+
+##### options?
+
+[`IMathOptions`](../interfaces/IMathOptions.mdx) = `{}`
+
+#### Returns
+
+`MathNode`
+
+## Properties
+
+### expression
+
+> `readonly` **expression**: `string`
+
+Defined in: [packages/typst-dsl/src/inline.ts:144](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L144)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"math"` = `"math"`
+
+Defined in: [packages/typst-dsl/src/inline.ts:142](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L142)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`IMathOptions`](../interfaces/IMathOptions.mdx) = `{}`
+
+Defined in: [packages/typst-dsl/src/inline.ts:145](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L145)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [packages/typst-dsl/src/inline.ts:148](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L148)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

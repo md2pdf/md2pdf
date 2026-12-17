@@ -83,6 +83,14 @@ function toPdf(
 
 Generates the intermediate Typst markup string without invoking the WASM compiler — ideal when offloading WASM compilation to a Web Worker or inspecting generated Typst source.
 
+### Plugin Ordering
+
+`preprocess` hooks execute **sequentially in the exact order** plugins are listed in `plugins: [...]`, and the first matching plugin wins in `block` / `inline` phases:
+
+- **HTML + Images (common case):** Place `htmlPlugin()` (`@m2p/html` / `@m2p/html-node`) **before** `imagePlugin()` (`@m2p/image` / `@m2p/image-node`) so `<img>` tags and split inline HTML spans are normalized before image resolution runs.
+- **Diagrams / Charts + Images:** Place `@m2p/mermaid` or `@m2p/chartjs` **before** `@m2p/image` when they emit SVG/image nodes consumed by `@m2p/image`.
+- **Custom Overrides:** Place specialized `block`/`inline` plugins before general fallbacks.
+
 ### `warmUpTypstCompiler(options?)` & `createConcurrencyLimiter(concurrency)`
 
 - **`warmUpTypstCompiler`**: Pre-fetches, caches (`CacheStorage` / memory), and initializes the `TypstCompiler` singleton in the background so the first PDF export is near-instant.

@@ -1,0 +1,81 @@
+[**typst-dsl**](../index.mdx)
+
+***
+
+[typst-dsl](../index.mdx) / HorizontalSpace
+
+# Class: HorizontalSpace
+
+Defined in: [inline.ts:189](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L189)
+
+Horizontal spacing (`#h(amount)`). Supports `"1fr"` for flex spacing.
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new HorizontalSpace**(`amount`, `weak?`): `HorizontalSpace`
+
+Defined in: [inline.ts:191](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L191)
+
+#### Parameters
+
+##### amount
+
+[`TypstLength`](../type-aliases/TypstLength.mdx) \| `` `${number}fr` ``
+
+##### weak?
+
+`boolean` = `false`
+
+#### Returns
+
+`HorizontalSpace`
+
+## Properties
+
+### amount
+
+> `readonly` **amount**: [`TypstLength`](../type-aliases/TypstLength.mdx) \| `` `${number}fr` ``
+
+Defined in: [inline.ts:192](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L192)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"hspace"` = `"hspace"`
+
+Defined in: [inline.ts:190](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L190)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### weak
+
+> `readonly` **weak**: `boolean` = `false`
+
+Defined in: [inline.ts:193](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L193)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [inline.ts:196](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L196)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

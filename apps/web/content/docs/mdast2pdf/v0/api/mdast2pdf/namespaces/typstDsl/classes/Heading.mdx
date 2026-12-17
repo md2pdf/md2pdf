@@ -1,0 +1,93 @@
+[**mdast2pdf**](../../../../index.mdx)
+
+***
+
+[mdast2pdf](../../../../index.mdx) / [typstDsl](../index.mdx) / Heading
+
+# Class: Heading
+
+Defined in: [packages/typst-dsl/src/blocks.ts:103](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L103)
+
+Heading block (`#heading(level: ...)[...] <id>`).
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new Heading**(`level`, `children`, `options?`): `Heading`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:106](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L106)
+
+#### Parameters
+
+##### level
+
+`1` \| `2` \| `3` \| `4` \| `5` \| `6`
+
+##### children
+
+[`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+##### options?
+
+[`IHeadingOptions`](../interfaces/IHeadingOptions.mdx) = `{}`
+
+#### Returns
+
+`Heading`
+
+## Properties
+
+### children
+
+> `readonly` **children**: [`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+Defined in: [packages/typst-dsl/src/blocks.ts:108](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L108)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"heading"` = `"heading"`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:104](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L104)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### level
+
+> `readonly` **level**: `1` \| `2` \| `3` \| `4` \| `5` \| `6`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:107](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L107)
+
+***
+
+### options
+
+> `readonly` **options**: [`IHeadingOptions`](../interfaces/IHeadingOptions.mdx) = `{}`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:109](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L109)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:112](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L112)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

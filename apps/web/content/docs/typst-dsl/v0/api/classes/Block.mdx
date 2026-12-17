@@ -1,0 +1,81 @@
+[**typst-dsl**](../index.mdx)
+
+***
+
+[typst-dsl](../index.mdx) / Block
+
+# Class: Block
+
+Defined in: [blocks.ts:323](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L323)
+
+Generic `#block(...)` layout container.
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new Block**(`children`, `options?`): `Block`
+
+Defined in: [blocks.ts:326](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L326)
+
+#### Parameters
+
+##### children
+
+[`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+##### options?
+
+[`IBlockOptions`](../interfaces/IBlockOptions.mdx) = `{}`
+
+#### Returns
+
+`Block`
+
+## Properties
+
+### children
+
+> `readonly` **children**: [`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+Defined in: [blocks.ts:327](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L327)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"block"` = `"block"`
+
+Defined in: [blocks.ts:324](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L324)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`IBlockOptions`](../interfaces/IBlockOptions.mdx) = `{}`
+
+Defined in: [blocks.ts:328](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L328)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [blocks.ts:331](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L331)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

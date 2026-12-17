@@ -1,0 +1,69 @@
+[**typst-dsl**](../index.mdx)
+
+***
+
+[typst-dsl](../index.mdx) / PageNumber
+
+# Class: PageNumber
+
+Defined in: [inline.ts:211](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L211)
+
+Current page number (`#context counter(page).display()`).
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new PageNumber**(`total?`): `PageNumber`
+
+Defined in: [inline.ts:213](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L213)
+
+#### Parameters
+
+##### total?
+
+`boolean` = `false`
+
+#### Returns
+
+`PageNumber`
+
+## Properties
+
+### kind
+
+> `readonly` **kind**: `"pageNumber"` = `"pageNumber"`
+
+Defined in: [inline.ts:212](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L212)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### total
+
+> `readonly` **total**: `boolean` = `false`
+
+Defined in: [inline.ts:213](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L213)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [inline.ts:214](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L214)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

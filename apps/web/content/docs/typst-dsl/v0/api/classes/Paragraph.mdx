@@ -1,0 +1,81 @@
+[**typst-dsl**](../index.mdx)
+
+***
+
+[typst-dsl](../index.mdx) / Paragraph
+
+# Class: Paragraph
+
+Defined in: [blocks.ts:39](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L39)
+
+Paragraph block with optional alignment and paragraph spacing.
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new Paragraph**(`children`, `options?`): `Paragraph`
+
+Defined in: [blocks.ts:42](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L42)
+
+#### Parameters
+
+##### children
+
+[`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+##### options?
+
+[`IParagraphOptions`](../interfaces/IParagraphOptions.mdx) = `{}`
+
+#### Returns
+
+`Paragraph`
+
+## Properties
+
+### children
+
+> `readonly` **children**: [`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+Defined in: [blocks.ts:43](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L43)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"paragraph"` = `"paragraph"`
+
+Defined in: [blocks.ts:40](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L40)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`IParagraphOptions`](../interfaces/IParagraphOptions.mdx) = `{}`
+
+Defined in: [blocks.ts:44](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L44)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [blocks.ts:47](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L47)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

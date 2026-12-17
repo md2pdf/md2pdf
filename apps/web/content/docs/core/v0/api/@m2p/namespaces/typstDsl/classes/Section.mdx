@@ -1,0 +1,83 @@
+[**@m2p/core**](../../../../index.mdx)
+
+***
+
+[@m2p/core](../../../../index.mdx) / [typstDsl](../index.mdx) / Section
+
+# Class: Section
+
+Defined in: [packages/typst-dsl/src/document.ts:99](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/document.ts#L99)
+
+Document section (`#set page(...)`) supporting orientation, margins, headers/footers, and page numbering.
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new Section**(`options?`): `Section`
+
+Defined in: [packages/typst-dsl/src/document.ts:102](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/document.ts#L102)
+
+#### Parameters
+
+##### options?
+
+[`ISectionOptions`](../interfaces/ISectionOptions.mdx) = `{}`
+
+#### Returns
+
+`Section`
+
+## Properties
+
+### kind
+
+> `readonly` **kind**: `"section"` = `"section"`
+
+Defined in: [packages/typst-dsl/src/document.ts:100](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/document.ts#L100)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`ISectionOptions`](../interfaces/ISectionOptions.mdx) = `{}`
+
+Defined in: [packages/typst-dsl/src/document.ts:102](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/document.ts#L102)
+
+## Methods
+
+### toPageDirective()
+
+> **toPageDirective**(): `string`
+
+Defined in: [packages/typst-dsl/src/document.ts:107](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/document.ts#L107)
+
+Generates the `#set page(...)` directive for this section.
+
+#### Returns
+
+`string`
+
+***
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [packages/typst-dsl/src/document.ts:166](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/document.ts#L166)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

@@ -1,0 +1,81 @@
+[**@m2p/core**](../../../../index.mdx)
+
+***
+
+[@m2p/core](../../../../index.mdx) / [typstDsl](../index.mdx) / TableCell
+
+# Class: TableCell
+
+Defined in: [packages/typst-dsl/src/table.ts:33](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/table.ts#L33)
+
+Table cell (`table.cell(...)` when styled/spanned, or `[...]` when plain).
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new TableCell**(`children`, `options?`): `TableCell`
+
+Defined in: [packages/typst-dsl/src/table.ts:36](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/table.ts#L36)
+
+#### Parameters
+
+##### children
+
+[`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+##### options?
+
+[`ITableCellOptions`](../interfaces/ITableCellOptions.mdx) = `{}`
+
+#### Returns
+
+`TableCell`
+
+## Properties
+
+### children
+
+> `readonly` **children**: [`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+Defined in: [packages/typst-dsl/src/table.ts:37](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/table.ts#L37)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"tableCell"` = `"tableCell"`
+
+Defined in: [packages/typst-dsl/src/table.ts:34](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/table.ts#L34)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`ITableCellOptions`](../interfaces/ITableCellOptions.mdx) = `{}`
+
+Defined in: [packages/typst-dsl/src/table.ts:38](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/table.ts#L38)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [packages/typst-dsl/src/table.ts:41](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/table.ts#L41)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

@@ -1,0 +1,69 @@
+[**@m2p/core**](../../../../index.mdx)
+
+***
+
+[@m2p/core](../../../../index.mdx) / [typstDsl](../index.mdx) / Document
+
+# Class: Document
+
+Defined in: [packages/typst-dsl/src/document.ts:220](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/document.ts#L220)
+
+Top-level Typst document container (`#set document(...)`, typography rules, and sections).
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new Document**(`options`): `Document`
+
+Defined in: [packages/typst-dsl/src/document.ts:223](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/document.ts#L223)
+
+#### Parameters
+
+##### options
+
+[`IDocumentOptions`](../interfaces/IDocumentOptions.mdx)
+
+#### Returns
+
+`Document`
+
+## Properties
+
+### kind
+
+> `readonly` **kind**: `"document"` = `"document"`
+
+Defined in: [packages/typst-dsl/src/document.ts:221](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/document.ts#L221)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`IDocumentOptions`](../interfaces/IDocumentOptions.mdx)
+
+Defined in: [packages/typst-dsl/src/document.ts:223](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/document.ts#L223)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [packages/typst-dsl/src/document.ts:225](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/document.ts#L225)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

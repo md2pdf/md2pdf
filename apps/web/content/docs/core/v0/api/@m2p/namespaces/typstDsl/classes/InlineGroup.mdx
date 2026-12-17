@@ -1,0 +1,69 @@
+[**@m2p/core**](../../../../index.mdx)
+
+***
+
+[@m2p/core](../../../../index.mdx) / [typstDsl](../index.mdx) / InlineGroup
+
+# Class: InlineGroup
+
+Defined in: [packages/typst-dsl/src/inline.ts:241](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L241)
+
+Groups multiple inline children without extra wrapping.
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new InlineGroup**(`children`): `InlineGroup`
+
+Defined in: [packages/typst-dsl/src/inline.ts:243](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L243)
+
+#### Parameters
+
+##### children
+
+[`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+#### Returns
+
+`InlineGroup`
+
+## Properties
+
+### children
+
+> `readonly` **children**: [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+Defined in: [packages/typst-dsl/src/inline.ts:243](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L243)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"inlineGroup"` = `"inlineGroup"`
+
+Defined in: [packages/typst-dsl/src/inline.ts:242](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L242)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [packages/typst-dsl/src/inline.ts:244](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/inline.ts#L244)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

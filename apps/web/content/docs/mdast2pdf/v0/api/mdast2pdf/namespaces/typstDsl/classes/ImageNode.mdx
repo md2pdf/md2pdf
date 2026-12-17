@@ -1,0 +1,81 @@
+[**mdast2pdf**](../../../../index.mdx)
+
+***
+
+[mdast2pdf](../../../../index.mdx) / [typstDsl](../index.mdx) / ImageNode
+
+# Class: ImageNode
+
+Defined in: [packages/typst-dsl/src/blocks.ts:527](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L527)
+
+Image element (`#image("path", ...)`).
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new ImageNode**(`src`, `options?`): `ImageNode`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:530](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L530)
+
+#### Parameters
+
+##### src
+
+`string`
+
+##### options?
+
+[`IImageOptions`](../interfaces/IImageOptions.mdx) = `{}`
+
+#### Returns
+
+`ImageNode`
+
+## Properties
+
+### kind
+
+> `readonly` **kind**: `"image"` = `"image"`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:528](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L528)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`IImageOptions`](../interfaces/IImageOptions.mdx) = `{}`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:532](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L532)
+
+***
+
+### src
+
+> `readonly` **src**: `string`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:531](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L531)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:535](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L535)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

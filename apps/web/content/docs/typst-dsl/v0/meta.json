@@ -1,0 +1,8 @@
+{
+  "title": "Version 0.1.0",
+  "description": "Declarative, strongly typed TypeScript DSL for building Typst documents (a docx.js-style builder for PDF).",
+  "pages": [
+    "overview",
+    "api"
+  ]
+}

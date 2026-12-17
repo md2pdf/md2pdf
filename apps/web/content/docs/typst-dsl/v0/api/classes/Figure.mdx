@@ -1,0 +1,81 @@
+[**typst-dsl**](../index.mdx)
+
+***
+
+[typst-dsl](../index.mdx) / Figure
+
+# Class: Figure
+
+Defined in: [blocks.ts:565](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L565)
+
+Figure wrapper (`#figure(..., caption: [...]) <id>`).
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new Figure**(`body`, `options?`): `Figure`
+
+Defined in: [blocks.ts:568](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L568)
+
+#### Parameters
+
+##### body
+
+[`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+##### options?
+
+[`IFigureOptions`](../interfaces/IFigureOptions.mdx) = `{}`
+
+#### Returns
+
+`Figure`
+
+## Properties
+
+### body
+
+> `readonly` **body**: [`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+Defined in: [blocks.ts:569](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L569)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"figure"` = `"figure"`
+
+Defined in: [blocks.ts:566](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L566)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`IFigureOptions`](../interfaces/IFigureOptions.mdx) = `{}`
+
+Defined in: [blocks.ts:570](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L570)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [blocks.ts:573](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L573)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

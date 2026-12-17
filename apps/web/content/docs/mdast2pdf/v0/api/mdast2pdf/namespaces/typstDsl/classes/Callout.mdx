@@ -1,0 +1,93 @@
+[**mdast2pdf**](../../../../index.mdx)
+
+***
+
+[mdast2pdf](../../../../index.mdx) / [typstDsl](../index.mdx) / Callout
+
+# Class: Callout
+
+Defined in: [packages/typst-dsl/src/blocks.ts:417](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L417)
+
+Admonition / GFM callout block (`note`, `tip`, `important`, `warning`, `caution`).
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new Callout**(`variant`, `children`, `options?`): `Callout`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:420](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L420)
+
+#### Parameters
+
+##### variant
+
+[`CalloutVariant`](../type-aliases/CalloutVariant.mdx)
+
+##### children
+
+[`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+##### options?
+
+[`ICalloutOptions`](../interfaces/ICalloutOptions.mdx) = `{}`
+
+#### Returns
+
+`Callout`
+
+## Properties
+
+### children
+
+> `readonly` **children**: [`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+Defined in: [packages/typst-dsl/src/blocks.ts:422](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L422)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"callout"` = `"callout"`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:418](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L418)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`ICalloutOptions`](../interfaces/ICalloutOptions.mdx) = `{}`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:423](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L423)
+
+***
+
+### variant
+
+> `readonly` **variant**: [`CalloutVariant`](../type-aliases/CalloutVariant.mdx)
+
+Defined in: [packages/typst-dsl/src/blocks.ts:421](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L421)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [packages/typst-dsl/src/blocks.ts:426](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L426)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

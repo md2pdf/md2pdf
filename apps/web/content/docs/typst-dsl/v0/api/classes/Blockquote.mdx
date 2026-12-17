@@ -1,0 +1,81 @@
+[**typst-dsl**](../index.mdx)
+
+***
+
+[typst-dsl](../index.mdx) / Blockquote
+
+# Class: Blockquote
+
+Defined in: [blocks.ts:367](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L367)
+
+Styled blockquote container (`#block(left: 3pt + accent, ...)`).
+
+## Implements
+
+- [`ITypstNode`](../interfaces/ITypstNode.mdx)
+
+## Constructors
+
+### Constructor
+
+> **new Blockquote**(`children`, `options?`): `Blockquote`
+
+Defined in: [blocks.ts:370](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L370)
+
+#### Parameters
+
+##### children
+
+[`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+##### options?
+
+[`IBlockquoteOptions`](../interfaces/IBlockquoteOptions.mdx) = `{}`
+
+#### Returns
+
+`Blockquote`
+
+## Properties
+
+### children
+
+> `readonly` **children**: [`TypstChild`](../type-aliases/TypstChild.mdx) \| [`TypstChild`](../type-aliases/TypstChild.mdx)[]
+
+Defined in: [blocks.ts:371](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L371)
+
+***
+
+### kind
+
+> `readonly` **kind**: `"blockquote"` = `"blockquote"`
+
+Defined in: [blocks.ts:368](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L368)
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`kind`](../interfaces/ITypstNode.mdx#kind)
+
+***
+
+### options
+
+> `readonly` **options**: [`IBlockquoteOptions`](../interfaces/IBlockquoteOptions.mdx) = `{}`
+
+Defined in: [blocks.ts:372](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L372)
+
+## Methods
+
+### toTypst()
+
+> **toTypst**(): `string`
+
+Defined in: [blocks.ts:375](https://github.com/md2pdf/md2pdf/blob/main/packages/typst-dsl/src/blocks.ts#L375)
+
+#### Returns
+
+`string`
+
+#### Implementation of
+
+[`ITypstNode`](../interfaces/ITypstNode.mdx).[`toTypst`](../interfaces/ITypstNode.mdx#totypst)

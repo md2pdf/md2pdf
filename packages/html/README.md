@@ -86,6 +86,8 @@ const pdfBuffer = await toPdf(
 
 ---
 
+> **Plugin Ordering:** Place `htmlPlugin()` **before** `imagePlugin()` (e.g., `plugins: [htmlPlugin(), imagePlugin()]`) so `<img>` tags and split inline HTML spans are preprocessed before image resolution runs.
+
 ## 📜 API Reference
 
 ### `htmlPlugin(options?)`

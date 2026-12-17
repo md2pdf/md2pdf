@@ -72,7 +72,7 @@ export interface IChartJsPluginOptions {
   maxHeight?: string;
 
   /**
-   * Automatically rotate wide or dense charts (`width >= 750 && height / width <= 0.6`,
+   * Automatically rotate wide or dense charts (`width >= 900 && height / width <= 0.5`,
    * or dense category/bar charts) to a landscape page (`#page(flipped: true)`) when the current section is portrait.
    * @default true
    */

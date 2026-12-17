@@ -49,19 +49,19 @@ export interface ICodePluginOptions {
    * Whether to display line numbers in a left gutter column.
    * @default false
    */
-  showLineNumbers?: boolean;
+  lineNumbers?: boolean;
 
   /**
-   * Starting line number when `showLineNumbers` is enabled.
+   * Starting line number when `lineNumbers` is enabled.
    * @default 1
    */
   gutterStart?: number;
 
   /**
    * Whether to render a language header badge above code blocks when a language is specified.
-   * @default true
+   * @default false
    */
-  showLanguageBadge?: boolean;
+  languageBadge?: boolean;
 
   /**
    * Optional mapping of raw MDAST language identifiers to display labels in the header badge
@@ -71,7 +71,7 @@ export interface ICodePluginOptions {
 
   /**
    * Languages to skip (case-insensitive) so downstream plugins or core fallback can handle them.
-   * @default ["mermaid", "mmd", "mindmap"]
+   * @default []
    */
   excludeLangs?: string[];
 

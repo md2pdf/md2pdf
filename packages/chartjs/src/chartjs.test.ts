@@ -62,7 +62,7 @@ data = [100, 200, 350]
 });
 
 describe("@m2p/chartjs plugin", () => {
-  test("renders via custom renderer and emits Typst #image", async () => {
+  test("renders via custom renderer into paragraph -> image with imageBuffer", async () => {
     const fakePng = new Uint8Array([137, 80, 78, 71]);
     const renderer = vi.fn(async () => fakePng);
     const plugin = chartjsPlugin({
@@ -92,10 +92,14 @@ describe("@m2p/chartjs plugin", () => {
 
     await plugin.preprocess?.(ast, ctx);
     expect(renderer).toHaveBeenCalledTimes(1);
-    expect(ctx.shadowFiles?.["/chartjs/chart_0.png"]).toEqual(fakePng);
-
-    const typst = plugin.block?.(ast.children[0], ctx);
-    expect(typst).toContain('#image("/chartjs/chart_0.png"');
+    const para = ast.children[0] as any;
+    expect(para.type).toBe("paragraph");
+    const img = para.children[0];
+    expect(img.type).toBe("image");
+    expect(img.url).toMatch(/^chartjs:\/\/chart-\d+\.png$/);
+    expect(img.data.imageBuffer).toEqual(fakePng);
+    expect(img.data.isDiagram).toBe(true);
+    expect(img.data.vbWidth).toBe(600);
   });
 
   test("supports fallbackMode warn on invalid config", async () => {
@@ -117,11 +121,14 @@ describe("@m2p/chartjs plugin", () => {
 
     const ctx: IPluginContext = { shadowFiles: {} } as any;
     await plugin.preprocess?.(ast, ctx);
-    const typst = plugin.block?.(ast.children[0], ctx);
-    expect(typst).toContain("Chart.js diagram failed to render");
+    const para = ast.children[0] as any;
+    expect(para.type).toBe("paragraph");
+    expect(para.children[0].value).toContain(
+      "Chart.js diagram could not be rendered",
+    );
   });
 
-  test("auto-rotates and boosts render width for dense 12-category bar charts under default 'fit' autoLayout", async () => {
+  test("marks forceRotate and boosts render width for dense 12-category bar charts under default 'fit' autoLayout", async () => {
     const fakePng = new Uint8Array([137, 80, 78, 71]);
     const renderer = vi.fn(async () => fakePng);
     const plugin = chartjsPlugin({
@@ -157,7 +164,8 @@ describe("@m2p/chartjs plugin", () => {
       expect.anything(),
     );
 
-    const typst = plugin.block?.(ast.children[0], ctx);
-    expect(typst).toContain("#page(flipped: true");
+    const img = (ast.children[0] as any).children[0];
+    expect(img.data.forceRotate).toBe(true);
+    expect(img.data.vbWidth).toBe(1100);
   });
 });

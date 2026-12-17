@@ -20,7 +20,9 @@ import {
   PRESETS,
   TARGETS,
 } from "./constants";
+import { DEFAULT_DEMO_PLUGIN_OPTIONS } from "./plugin-options-panel";
 import type {
+  DemoPluginOptions,
   ExecutionMode,
   FontPreset,
   HeaderFooterMode,
@@ -355,6 +357,13 @@ export const usePdfDemo = () => {
 
   // Cache state
   const [enableIdbCache, setEnableIdbCache] = useState(true);
+  const [pluginOptions, setPluginOptions] = useState<DemoPluginOptions>(
+    DEFAULT_DEMO_PLUGIN_OPTIONS,
+  );
+  const resetPluginOptions = useCallback(
+    () => setPluginOptions(DEFAULT_DEMO_PLUGIN_OPTIONS),
+    [],
+  );
   const [authToken, setAuthToken] = useState<string | null>(null);
   const [authState, setAuthState] = useState<GitHubAuthState>({
     authenticated: false,
@@ -634,6 +643,9 @@ export const usePdfDemo = () => {
             h1: { fill: headingFill },
             h2: { fill: headingFill },
           },
+          blockquote: {
+            breakable: pluginOptions.blockquote.breakable,
+          },
           shadowFiles,
         } as IPdfProps;
 
@@ -643,9 +655,25 @@ export const usePdfDemo = () => {
           frontmatter: enabledPlugins.frontmatter ? {} : false,
           math: enabledPlugins.math && !useWasmMath ? {} : false,
           table: enabledPlugins.table
-            ? ({ autoLayout: autoLayoutTables } as Record<string, unknown>)
+            ? ({
+                autoLayout: autoLayoutTables,
+                headerFill: pluginOptions.table.headerFill,
+                ...(pluginOptions.table.striped
+                  ? { zebraFill: pluginOptions.table.zebraFill }
+                  : {}),
+              } as Record<string, unknown>)
             : false,
-          code: enabledPlugins.code ? {} : false,
+          code: enabledPlugins.code
+            ? ({
+                theme: pluginOptions.code.theme,
+                lineNumbers: pluginOptions.code.lineNumbers,
+                languageBadge: pluginOptions.code.languageBadge,
+                gutterStart: pluginOptions.code.gutterStart,
+                fontSize: pluginOptions.code.fontSize,
+                tabSize: pluginOptions.code.tabSize,
+                breakable: pluginOptions.code.breakable,
+              } as Record<string, unknown>)
+            : false,
           list: enabledPlugins.list ? {} : false,
           emoji: enabledPlugins.emoji ? {} : false,
           html: enabledPlugins.html ? {} : false,
@@ -653,18 +681,31 @@ export const usePdfDemo = () => {
             ? ({
                 format: mermaidFormat,
                 autoRotate: autoOrientMermaid,
+                align: pluginOptions.mermaid.align,
+                maxWidth: pluginOptions.mermaid.maxWidth,
+                transparent: pluginOptions.mermaid.transparent,
                 cacheConfig: { cacheMode },
               } as Record<string, unknown>)
             : false,
           chartjs: enabledPlugins.chartjs
             ? ({
+                align: pluginOptions.chartjs.align,
+                dpi: pluginOptions.chartjs.dpi,
+                denseRotate: pluginOptions.chartjs.denseRotate,
+                denseResize: pluginOptions.chartjs.denseResize,
+                backgroundColor: pluginOptions.chartjs.backgroundColor,
                 cacheConfig: { cacheMode },
               } as Record<string, unknown>)
             : false,
           image: enabledPlugins.image
-            ? {
+            ? ({
+                align: pluginOptions.image.align,
+                fit: pluginOptions.image.fit,
+                maxWidth: pluginOptions.image.maxWidth,
+                maxHeight: pluginOptions.image.maxHeight,
+                errorMode: pluginOptions.image.errorMode,
                 cacheConfig: { cacheMode },
-              }
+              } as Record<string, unknown>)
             : false,
         }) as IPlugin[];
 
@@ -824,6 +865,7 @@ export const usePdfDemo = () => {
     columns,
     enableIdbCache,
     enabledPlugins,
+    pluginOptions,
     authToken,
   ]);
 
@@ -925,6 +967,9 @@ export const usePdfDemo = () => {
     setHeaderFooterMode,
     enableIdbCache,
     setEnableIdbCache,
+    pluginOptions,
+    setPluginOptions,
+    resetPluginOptions,
     cacheVersion,
     compiling,
     pdfBlob,

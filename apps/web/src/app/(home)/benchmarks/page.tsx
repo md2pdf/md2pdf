@@ -3,9 +3,24 @@ import { BenchmarksDemo } from "@/components/benchmarks-demo";
 import { Footer } from "@/components/footer";
 
 export const metadata: Metadata = {
-  title: "Live Benchmarks & Engine Matrix | md2pdf",
+  title: "Live Benchmarks & Engine Matrix",
   description:
     "Benchmark @m2p/math (tex2typst) vs @m2p/math-wasm (mitex-wasm), cold vs warm IndexedDB cache, @m2p/core toTypst vs toPdf, and Client WASM vs Server Node.js.",
+  alternates: {
+    canonical: "/benchmarks/",
+  },
+  openGraph: {
+    url: "/benchmarks/",
+    title: "Live Benchmarks & Engine Matrix",
+    description:
+      "Benchmark @m2p/math (tex2typst) vs @m2p/math-wasm (mitex-wasm), cold vs warm IndexedDB cache, @m2p/core toTypst vs toPdf, and Client WASM vs Server Node.js.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Live Benchmarks & Engine Matrix",
+    description:
+      "Benchmark @m2p/math (tex2typst) vs @m2p/math-wasm (mitex-wasm), cold vs warm IndexedDB cache, @m2p/core toTypst vs toPdf, and Client WASM vs Server Node.js.",
+  },
 };
 
 export default function BenchmarksPage() {

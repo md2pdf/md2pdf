@@ -97,12 +97,13 @@ describe("@m2p/code", () => {
       expect(out).toContain("radius: 4pt");
       expect(out).toContain("width: 100%");
       expect(out).toContain("breakable: false");
-      expect(out).toContain("[TS]");
+      expect(out).not.toContain("[TS]");
       expect(out).toContain("```ts\nconst a = 1;\n```");
     });
 
-    test("supports langAliases and disabling language badge", () => {
+    test("supports langAliases and enabling language badge", () => {
       const aliased = codePlugin({
+        languageBadge: true,
         langAliases: { ts: "TypeScript" },
       });
       const outAliased = aliased.block?.(
@@ -111,13 +112,19 @@ describe("@m2p/code", () => {
       );
       expect(outAliased).toContain("[TypeScript]");
 
-      const noBadge = codePlugin({ showLanguageBadge: false });
-      const outNoBadge = noBadge.block?.(
+      const withBadge = codePlugin({ languageBadge: true });
+      const outWithBadge = withBadge.block?.(
         makeCodeNode("let x = 1;", "ts"),
         {} as any,
       );
-      expect(outNoBadge).not.toContain("[TS]");
-      expect(outNoBadge).toContain("inset: 10pt");
+      expect(outWithBadge).toContain("[TS]");
+
+      const withLineNums = codePlugin({ lineNumbers: true });
+      const outLineNums = withLineNums.block?.(
+        makeCodeNode("let x = 1;", "ts"),
+        {} as any,
+      );
+      expect(outLineNums).toContain("columns:");
     });
 
     test("renders without header when lang is omitted", () => {
@@ -127,8 +134,8 @@ describe("@m2p/code", () => {
       expect(out).toContain("```\nplain text\n```");
     });
 
-    test("renders line numbers with gutterStart when showLineNumbers is true", () => {
-      const plugin = codePlugin({ showLineNumbers: true, gutterStart: 10 });
+    test("renders line numbers with gutterStart when lineNumbers is true", () => {
+      const plugin = codePlugin({ lineNumbers: true, gutterStart: 10 });
       const code = Array.from({ length: 5 }, (_, i) => `line ${i}`).join("\n");
       const out = plugin.block?.(makeCodeNode(code, "js"), {} as any);
 
@@ -139,13 +146,13 @@ describe("@m2p/code", () => {
     });
 
     test("uses it.number directly when gutterStart is 1", () => {
-      const plugin = codePlugin({ showLineNumbers: true });
+      const plugin = codePlugin({ lineNumbers: true });
       const out = plugin.block?.(makeCodeNode("a\nb", "py"), {} as any);
       expect(out).toContain("[#(it.number)]");
     });
 
-    test("skips excluded languages by default (mermaid, mmd, mindmap)", () => {
-      const plugin = codePlugin();
+    test("skips excluded languages when excludeLangs is configured", () => {
+      const plugin = codePlugin({ excludeLangs: ["mermaid", "mindmap"] });
       expect(
         plugin.block?.(makeCodeNode("graph TD; A-->B;", "mermaid"), {} as any),
       ).toBeUndefined();
@@ -232,7 +239,7 @@ describe("@m2p/code", () => {
         {},
         {
           plugins: [
-            codePlugin({ theme: "executive-print", showLineNumbers: true }),
+            codePlugin({ theme: "executive-print", lineNumbers: true }),
           ],
         },
       );
@@ -249,7 +256,7 @@ describe("@m2p/code", () => {
       const ctx = {} as Parameters<
         NonNullable<ReturnType<typeof codePlugin>["block"]>
       >[1];
-      const plugin = codePlugin({ showLineNumbers: true });
+      const plugin = codePlugin({ lineNumbers: true });
       const disabledTypst = plugin.block?.(
         {
           type: "code",
@@ -274,7 +281,7 @@ describe("@m2p/code", () => {
       expect(falseTypst).not.toContain("#(it.number)");
       expect(falseTypst).toContain("grid(columns: (1fr,), it.body)");
 
-      const defaultOffPlugin = codePlugin({ showLineNumbers: false });
+      const defaultOffPlugin = codePlugin({ lineNumbers: false });
       const startTypst = defaultOffPlugin.block?.(
         {
           type: "code",
@@ -317,7 +324,7 @@ describe("@m2p/code", () => {
     });
 
     test("keeps language header sticky and supports unbreakable meta flag", () => {
-      const plugin = codePlugin();
+      const plugin = codePlugin({ languageBadge: true });
       const out = plugin.block?.(
         {
           type: "code",
@@ -343,7 +350,7 @@ describe("@m2p/code", () => {
       expect(standardOut).toContain("grid(columns: (1fr,), it.body)");
 
       const numbered = codePlugin({
-        showLineNumbers: true,
+        lineNumbers: true,
         lineSpacing: "0.5em",
       });
       expect(

@@ -31,7 +31,8 @@
         "@m2p/tiptap",
         "@tool/scripts",
         "@tool/tsconfig",
-        "mdast2pdf"
+        "mdast2pdf",
+        "typst-dsl"
       ]
     ]
   }

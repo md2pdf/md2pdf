@@ -453,7 +453,6 @@ export function CachePill({
                       className="flex items-center gap-2 rounded-md border border-border/50 bg-background/60 px-2 py-1.5"
                     >
                       {entry.thumbUrl ? (
-                        // biome-ignore lint/performance/noImgElement: blob URL thumbnail preview
                         <img
                           src={entry.thumbUrl}
                           alt=""

@@ -27,7 +27,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2pdf/md2pdf",
+    "url": "https://github.com/md2pdf/md2pdf.git",
     "directory": "packages/remark-pdf"
   },
   "bugs": "https://github.com/md2pdf/md2pdf/issues",
@@ -87,26 +87,19 @@
     }
   ],
   "keywords": [
-    "@m2p/remark-pdf",
-    "remark-pdf",
-    "remark-plugin",
-    "markdown-to-pdf",
-    "mdast-to-pdf",
-    "typst",
-    "pdf",
-    "pdf-generation",
+    "unified",
     "mdast",
     "unist",
-    "remark",
-    "unified",
-    "wasm",
-    "webassembly",
-    "document-generator",
-    "typescript",
-    "open-source",
+    "markdown",
+    "pdf",
+    "typst",
     "md2pdf",
     "mdast2pdf",
     "m2p",
-    "mayank1513"
+    "typescript",
+    "remark",
+    "remark-plugin",
+    "markdown-to-pdf",
+    "converter"
   ]
 }

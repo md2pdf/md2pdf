@@ -27,7 +27,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2pdf/md2pdf",
+    "url": "https://github.com/md2pdf/md2pdf.git",
     "directory": "packages/mermaid-node"
   },
   "bugs": "https://github.com/md2pdf/md2pdf/issues",
@@ -68,20 +68,20 @@
     }
   ],
   "keywords": [
-    "@m2p/mermaid-node",
-    "mermaid",
-    "mermaid-node",
-    "diagram",
-    "svg",
-    "typst",
+    "unified",
+    "mdast",
+    "unist",
+    "markdown",
     "pdf",
+    "typst",
     "md2pdf",
     "mdast2pdf",
-    "markdown",
-    "plugin",
-    "node",
-    "beautiful-mermaid",
-    "turboforge"
+    "m2p",
+    "typescript",
+    "mermaid",
+    "diagrams",
+    "nodejs",
+    "svg"
   ],
   "dependencies": {
     "@m2d/cache": "^2.0.0",

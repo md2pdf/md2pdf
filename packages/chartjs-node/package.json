@@ -27,7 +27,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2pdf/md2pdf",
+    "url": "https://github.com/md2pdf/md2pdf.git",
     "directory": "packages/chartjs-node"
   },
   "bugs": "https://github.com/md2pdf/md2pdf/issues",
@@ -68,22 +68,20 @@
     }
   ],
   "keywords": [
-    "@m2p/chartjs-node",
-    "md2pdf",
-    "mdast2pdf",
+    "unified",
     "mdast",
+    "unist",
     "markdown",
     "pdf",
     "typst",
+    "md2pdf",
+    "mdast2pdf",
+    "m2p",
+    "typescript",
     "chartjs",
-    "chart.js",
     "charts",
-    "data-visualization",
-    "node",
-    "napi-rs-canvas",
-    "toml",
-    "json",
-    "turboforge"
+    "nodejs",
+    "canvas"
   ],
   "dependencies": {
     "@m2d/cache": "^2.0.0",

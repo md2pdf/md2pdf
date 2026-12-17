@@ -53,7 +53,8 @@
       ],
       "@m2p/table": ["./packages/table/src", "./packages/table/dist"],
       "@m2p/tiptap": ["./packages/tiptap/src", "./packages/tiptap/dist"],
-      "mdast2pdf": ["./packages/mdast2pdf/src", "./packages/mdast2pdf/dist"]
+      "mdast2pdf": ["./packages/mdast2pdf/src", "./packages/mdast2pdf/dist"],
+      "typst-dsl": ["./packages/typst-dsl/src", "./packages/typst-dsl/dist"]
     }
   }
 }

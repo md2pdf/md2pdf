@@ -6,6 +6,7 @@ import {
   type TypstLength,
 } from "@m2p/core";
 import type { Code, InlineCode, RootContent } from "mdast";
+import { formatLength } from "typst-dsl";
 import type { Node } from "unist";
 import { formatTypstColor, resolveTheme } from "./themes";
 import type { CodePluginFactory, ICodePluginOptions } from "./types";
@@ -20,10 +21,10 @@ export const defaultCodeOptions: Required<
   >
 > & { breakable?: boolean } = {
   theme: "github-light",
-  showLineNumbers: false,
+  lineNumbers: false,
   gutterStart: 1,
-  showLanguageBadge: true,
-  excludeLangs: ["mermaid", "mmd", "mindmap"],
+  languageBadge: false,
+  excludeLangs: [],
   fontSize: "9pt",
   radius: "4pt",
   inset: "10pt",
@@ -34,9 +35,6 @@ export const defaultCodeOptions: Required<
   highlightInline: true,
   tabSize: 2,
 };
-
-const normalizeLength = (value: TypstLength | number): string =>
-  typeof value === "number" ? `${value}pt` : value;
 
 const isZeroLength = (value: TypstLength | number): boolean =>
   value === 0 || /^0(\.0+)?(pt|in|mm|cm)?$/i.test(String(value).trim());
@@ -90,10 +88,10 @@ export const codePlugin: CodePluginFactory = (
   );
   const inlineTextColor = formatTypstColor(theme.inlineText ?? theme.text);
 
-  const fontSize = normalizeLength(options.fontSize);
-  const radius = normalizeLength(options.radius);
-  const inset = normalizeLength(options.inset);
-  const strokeWidth = normalizeLength(options.strokeWidth);
+  const fontSize = formatLength(options.fontSize);
+  const radius = formatLength(options.radius);
+  const inset = formatLength(options.inset);
+  const strokeWidth = formatLength(options.strokeWidth);
   const hasStroke = Boolean(borderColor) && !isZeroLength(options.strokeWidth);
   const strokeExpr = hasStroke ? `${strokeWidth} + ${borderColor}` : "none";
 
@@ -116,11 +114,11 @@ export const codePlugin: CodePluginFactory = (
       );
     const enableLineNumbers =
       /\b(?:showLineNumbers|lineNumbers|lines)(?:=true)?\b/i.test(meta);
-    const showLineNumbers = disableLineNumbers
+    const lineNumbers = disableLineNumbers
       ? false
       : enableLineNumbers
         ? true
-        : options.showLineNumbers;
+        : options.lineNumbers;
 
     const startMatch = meta.match(/\b(?:gutterStart|start)=(\d+)\b/i);
     const gutterStart = startMatch
@@ -157,14 +155,14 @@ export const codePlugin: CodePluginFactory = (
     if (options.fontFamily) {
       textProps.push(`font: ${escapeTypstString(options.fontFamily)}`);
     }
-    const resolvedLineSpacing = normalizeLength(options.lineSpacing);
+    const resolvedLineSpacing = formatLength(options.lineSpacing);
     bodyDirectives.push(
       `#set text(${textProps.join(", ")})`,
       "#show raw: set block(above: 0pt, below: 0pt)",
     );
 
     const spacingPrefix = `if it.number > 1 { v(${resolvedLineSpacing}, weak: true) }; `;
-    if (showLineNumbers) {
+    if (lineNumbers) {
       const start = Math.max(0, Math.floor(gutterStart));
       const maxLineNum = start + lineCount - 1;
       const digits = String(Math.max(1, maxLineNum)).length;
@@ -182,7 +180,7 @@ export const codePlugin: CodePluginFactory = (
     }
 
     const bodyContent = `${bodyDirectives.join("\n")}\n${fenced}`;
-    const showBadge = options.showLanguageBadge && rawLang.length > 0;
+    const showBadge = options.languageBadge && rawLang.length > 0;
 
     let renderedBlock: string;
     if (showBadge) {

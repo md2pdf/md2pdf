@@ -27,7 +27,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2pdf/md2pdf",
+    "url": "https://github.com/md2pdf/md2pdf.git",
     "directory": "packages/image-node"
   },
   "bugs": "https://github.com/md2pdf/md2pdf/issues",
@@ -68,17 +68,20 @@
     }
   ],
   "keywords": [
-    "@m2p/image-node",
-    "md2pdf",
+    "unified",
     "mdast",
-    "typst",
+    "unist",
+    "markdown",
     "pdf",
+    "typst",
+    "md2pdf",
+    "mdast2pdf",
+    "m2p",
+    "typescript",
     "image",
     "sharp",
     "nodejs",
-    "webp",
-    "avif",
-    "turboforge"
+    "svg"
   ],
   "dependencies": {
     "@m2p/core": "workspace:*",

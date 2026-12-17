@@ -6,12 +6,8 @@ import {
 import {
   collectCodeNodesByLang,
   createConcurrencyLimiter,
-  formatDiagramFallback,
-  formatTypstDiagramBlock,
   type IInputMDAST,
   type IPlugin,
-  type IPluginContext,
-  normalizeSvgDimensions,
   resolveDiagramCacheConfig,
 } from "@m2p/core";
 import {
@@ -22,7 +18,6 @@ import {
 
 export { THEMES };
 
-import type { Code, RootContent } from "mdast";
 import { inlineSvgCssVariables, normalizeSequenceDiagram } from "./svg-utils";
 import type { IMermaidNodePluginOptions, MermaidTheme } from "./types";
 
@@ -102,14 +97,6 @@ export const mermaidPlugin = (
   const maxAgeMinutes = options.maxAgeMinutes ?? 30 * 24 * 60;
   let cleanupDone = false;
 
-  const diagramMap = new WeakMap<Code, string>();
-  const diagramDimsMap = new WeakMap<
-    Code,
-    { aspectRatio?: number; vbWidth?: number }
-  >();
-  const failedNodes = new WeakSet<Code>();
-  let counter = 0;
-
   /** Stores a rendered SVG in the caller's in-memory `Map` cache when provided. */
   const setMemoryCache = (code: string, svg: string): void => {
     if (options.cache instanceof Map) {
@@ -167,21 +154,30 @@ export const mermaidPlugin = (
     shouldCache: (res) => Boolean(res?.trim()?.length),
   });
 
-  /** Pre-renders all Mermaid blocks concurrently into virtual SVG shadow files. */
-  const preprocess = async (
-    astInputs: IInputMDAST,
-    context: IPluginContext,
-  ): Promise<void> => {
-    if (!context.shadowFiles) {
-      context.shadowFiles = {};
-    }
-    const shadowFiles = context.shadowFiles;
+  /** Pre-renders Mermaid diagrams into `svg` AST nodes for `@m2p/image`. */
+  const preprocess = async (astInputs: IInputMDAST): Promise<void> => {
     const codeNodes = collectCodeNodesByLang(astInputs, MERMAID_LANG_RE);
 
     const limit = createConcurrencyLimiter(options.concurrency ?? 4);
     await Promise.all(
       codeNodes.map((node) =>
         limit(async () => {
+          const applyFailureFallback = () => {
+            if (options.fallbackMode === "error") {
+              Object.assign(node, {
+                type: "paragraph",
+                children: [
+                  {
+                    type: "text",
+                    value: "[⚠️ Mermaid diagram could not be rendered]",
+                  },
+                ],
+              });
+            } else if (options.fallbackMode === "empty") {
+              Object.assign(node, { type: "paragraph", children: [] });
+            }
+          };
+
           let value = node.value || "";
 
           if (
@@ -201,57 +197,35 @@ export const mermaidPlugin = (
           try {
             const svg = await renderSvg(value);
             if (svg?.trim()) {
-              const {
-                svg: normalizedSvg,
-                aspectRatio,
-                vbWidth,
-              } = normalizeSvgDimensions(svg);
-              const virtualPath = `/mermaid/diagram_${counter++}.svg`;
-              shadowFiles[virtualPath] = new TextEncoder().encode(
-                normalizedSvg,
-              );
-              diagramMap.set(node, virtualPath);
-              diagramDimsMap.set(node, { aspectRatio, vbWidth });
+              Object.assign(node, {
+                type: "paragraph",
+                children: [
+                  {
+                    type: "svg",
+                    value: svg,
+                    data: {
+                      ...(node.data as Record<string, unknown> | undefined),
+                      mermaid: value,
+                      isDiagram: true,
+                      format: "svg",
+                      align: options.align,
+                      maxWidth: options.maxWidth,
+                      maxHeight: options.maxHeight,
+                      autoRotate: options.autoRotate,
+                      autoLayout: options.autoLayout,
+                    },
+                  },
+                ],
+              });
               return;
             }
-            failedNodes.add(node);
+            applyFailureFallback();
           } catch {
-            failedNodes.add(node);
+            applyFailureFallback();
           }
         }),
       ),
     );
-  };
-
-  /** Emits Typst `#image(...)` or fallback markup for rendered Mermaid blocks. */
-  const block = (
-    node: RootContent,
-    context?: IPluginContext,
-  ): string | undefined => {
-    if (
-      node.type !== "code" ||
-      !MERMAID_LANG_RE.test((node as Code).lang ?? "")
-    ) {
-      return undefined;
-    }
-
-    const codeNode = node as Code;
-    const virtualPath = diagramMap.get(codeNode);
-
-    if (virtualPath) {
-      return formatTypstDiagramBlock(
-        virtualPath,
-        options,
-        diagramDimsMap.get(codeNode),
-        context?.pageProps?.orientation,
-      );
-    }
-
-    if (failedNodes.has(codeNode)) {
-      return formatDiagramFallback(options.fallbackMode, "Mermaid diagram");
-    }
-
-    return undefined;
   };
 
   const postprocess = (typstSource: string): string => {
@@ -270,7 +244,6 @@ export const mermaidPlugin = (
   return {
     name: "@m2p/mermaid-node",
     preprocess,
-    block,
     postprocess,
   };
 };

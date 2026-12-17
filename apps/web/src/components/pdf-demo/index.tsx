@@ -4,6 +4,7 @@ import { Sparkles } from "lucide-react";
 import { ActionBar } from "./action-bar";
 import { DemoToolbar } from "./demo-toolbar";
 import { DocumentStats } from "./document-stats";
+import { PluginOptionsPanel } from "./plugin-options-panel";
 import { PluginPipeline } from "./plugin-pipeline";
 import { PreviewPanel } from "./preview-panel";
 import { usePdfDemo } from "./use-pdf-demo";
@@ -61,6 +62,9 @@ export function PdfDemo() {
     setHeaderFooterMode,
     enableIdbCache,
     setEnableIdbCache,
+    pluginOptions,
+    setPluginOptions,
+    resetPluginOptions,
     cacheVersion,
     compiling,
     pdfBlob,
@@ -117,6 +121,31 @@ export function PdfDemo() {
         }
         onToggleCoverPage={() => setCoverPage((v) => !v)}
         onToggleInfoBox={() => setInfoBox((v) => !v)}
+      />
+
+      <PluginOptionsPanel
+        options={pluginOptions}
+        enabledPlugins={enabledPlugins}
+        paper={paper}
+        orientation={orientation}
+        margin={margin}
+        columns={columns}
+        autoLayoutTables={autoLayoutTables}
+        autoOrientMermaid={autoOrientMermaid}
+        mermaidFormat={mermaidFormat}
+        coverPage={coverPage}
+        infoBox={infoBox}
+        onChange={setPluginOptions}
+        onChangePaper={setPaper}
+        onChangeOrientation={setOrientation}
+        onChangeMargin={setMargin}
+        onChangeColumns={setColumns}
+        onToggleAutoLayoutTables={setAutoLayoutTables}
+        onToggleAutoOrientMermaid={setAutoOrientMermaid}
+        onChangeMermaidFormat={setMermaidFormat}
+        onToggleCoverPage={() => setCoverPage((v) => !v)}
+        onToggleInfoBox={() => setInfoBox((v) => !v)}
+        onReset={resetPluginOptions}
       />
 
       {/* Main Demo Container */}

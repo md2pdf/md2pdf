@@ -15,7 +15,6 @@ export function baseOptions(): BaseLayoutProps {
     links: [
       { text: "Documentation", url: "/docs" },
       { text: "Playground", url: "/playground" },
-      { text: "Multi-Section", url: "/multi-section" },
       { text: "Benchmarks", url: "/benchmarks" },
       { text: "Blog", url: "/blog" },
     ],

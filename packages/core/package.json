@@ -27,7 +27,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2pdf/md2pdf",
+    "url": "https://github.com/md2pdf/md2pdf.git",
     "directory": "packages/core"
   },
   "bugs": "https://github.com/md2pdf/md2pdf/issues",
@@ -67,35 +67,26 @@
     }
   ],
   "keywords": [
-    "@m2p/core",
+    "unified",
+    "mdast",
+    "unist",
+    "markdown",
+    "pdf",
+    "typst",
     "md2pdf",
     "mdast2pdf",
-    "mdast",
-    "markdown",
-    "typst",
-    "pdf",
-    "pdf-generation",
-    "markdown-to-pdf",
-    "mdast-to-pdf",
+    "m2p",
+    "typescript",
     "wasm",
     "webassembly",
-    "generative-ai",
-    "remark",
-    "unified",
-    "document-generator",
-    "typescript",
-    "open-source",
-    "renderer",
-    "plugin-system",
-    "tables",
-    "math",
-    "syntax-highlighting",
-    "turboforge"
+    "markdown-to-pdf",
+    "mdast-to-pdf"
   ],
   "dependencies": {
     "@m2d/mdast": "^2.1.1",
     "@myriaddreamin/typst-ts-renderer": "^0.7.0",
     "@myriaddreamin/typst-ts-web-compiler": "^0.7.0",
-    "@myriaddreamin/typst.ts": "^0.7.0"
+    "@myriaddreamin/typst.ts": "^0.7.0",
+    "typst-dsl": "workspace:*"
   }
 }

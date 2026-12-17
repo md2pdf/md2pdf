@@ -26,6 +26,11 @@ import { unified } from "unified";
 import icon from "@/app/icon.png";
 import { CachePill } from "@/components/cache-pill";
 import {
+  DEFAULT_DEMO_PLUGIN_OPTIONS,
+  PluginOptionsPanel,
+} from "@/components/pdf-demo/plugin-options-panel";
+import type { DemoPluginOptions } from "@/components/pdf-demo/types";
+import {
   ARCHITECTURE_PRESET,
   DIAGRAMS_PRESET,
   MATH_PRESET,
@@ -98,6 +103,16 @@ export function PdfPlayground() {
     "portrait",
   );
   const [columns, setColumns] = useState(1);
+  const [mermaidFormat, setMermaidFormat] = useState<"png" | "svg">("png");
+  const [autoLayoutTables, setAutoLayoutTables] = useState(true);
+  const [autoOrientMermaid, setAutoOrientMermaid] = useState(true);
+  const [pluginOptions, setPluginOptions] = useState<DemoPluginOptions>(
+    DEFAULT_DEMO_PLUGIN_OPTIONS,
+  );
+  const resetPluginOptions = useCallback(
+    () => setPluginOptions(DEFAULT_DEMO_PLUGIN_OPTIONS),
+    [],
+  );
   const [coverPage, setCoverPage] = useState(false);
   const [infoBox, setInfoBox] = useState(false);
   const [enableIdbCache, setEnableIdbCache] = useState(true);
@@ -180,30 +195,56 @@ export function PdfPlayground() {
               !enabledPlugins.math || mathEngine === "mitex-wasm"
                 ? (false as const)
                 : {},
-            table: enabledPlugins.table ? {} : (false as const),
-            code: enabledPlugins.code ? {} : (false as const),
+            table: enabledPlugins.table
+              ? {
+                  autoLayout: autoLayoutTables,
+                  headerFill: pluginOptions.table.headerFill,
+                  ...(pluginOptions.table.striped
+                    ? { zebraFill: pluginOptions.table.zebraFill }
+                    : {}),
+                }
+              : (false as const),
+            code: enabledPlugins.code
+              ? {
+                  theme: pluginOptions.code.theme,
+                  lineNumbers: pluginOptions.code.lineNumbers,
+                  languageBadge: pluginOptions.code.languageBadge,
+                  gutterStart: pluginOptions.code.gutterStart,
+                  fontSize: pluginOptions.code.fontSize,
+                  tabSize: pluginOptions.code.tabSize,
+                  breakable: pluginOptions.code.breakable,
+                }
+              : (false as const),
             list: enabledPlugins.list ? {} : (false as const),
             emoji: enabledPlugins.emoji ? {} : (false as const),
             html: enabledPlugins.html ? {} : (false as const),
             image: enabledPlugins.image
               ? {
-                  maxWidth: "100%",
-                  align: "center" as const,
-                  errorMode: "warn" as const,
+                  maxWidth: pluginOptions.image.maxWidth,
+                  maxHeight: pluginOptions.image.maxHeight,
+                  align: pluginOptions.image.align,
+                  fit: pluginOptions.image.fit,
+                  errorMode: pluginOptions.image.errorMode,
                   cacheConfig: { cacheMode: cacheMode as "both" | "memory" },
                 }
               : (false as const),
             mermaid: enabledPlugins.mermaid
               ? {
-                  align: "center" as const,
-                  maxWidth: "100%",
-                  maxHeight: "80%",
+                  format: mermaidFormat,
+                  autoRotate: autoOrientMermaid,
+                  align: pluginOptions.mermaid.align,
+                  maxWidth: pluginOptions.mermaid.maxWidth,
+                  transparent: pluginOptions.mermaid.transparent,
                   cacheConfig: { cacheMode: cacheMode as "both" | "memory" },
                 }
               : (false as const),
             chartjs: enabledPlugins.chartjs
               ? {
-                  align: "center" as const,
+                  align: pluginOptions.chartjs.align,
+                  dpi: pluginOptions.chartjs.dpi,
+                  denseRotate: pluginOptions.chartjs.denseRotate,
+                  denseResize: pluginOptions.chartjs.denseResize,
+                  backgroundColor: pluginOptions.chartjs.backgroundColor,
                   maxWidth: "100%",
                   maxHeight: "80%",
                   cacheConfig: { cacheMode: cacheMode as "both" | "memory" },
@@ -214,7 +255,10 @@ export function PdfPlayground() {
 
           bytes = (await md2pdf(
             source,
-            { font: { assets: ["text", "emoji"] } },
+            {
+              font: { assets: ["text", "emoji"] },
+              blockquote: { breakable: pluginOptions.blockquote.breakable },
+            },
             {
               paper,
               margin,
@@ -257,6 +301,10 @@ export function PdfPlayground() {
       infoBox,
       enableIdbCache,
       enabledPlugins,
+      mermaidFormat,
+      autoLayoutTables,
+      autoOrientMermaid,
+      pluginOptions,
     ],
   );
 
@@ -344,10 +392,10 @@ const blob = await md2pdf(
   ]);
 
   return (
-    <div className="flex flex-col min-h-screen bg-background text-foreground">
+    <div className="flex flex-col min-h-screen overflow-x-hidden bg-background text-foreground">
       {/* Top Navbar */}
-      <header className="h-14 border-b border-border/80 bg-background/95 backdrop-blur-md px-4 flex items-center justify-between gap-3 shrink-0 z-20">
-        <div className="flex items-center gap-3 overflow-x-auto">
+      <header className="min-h-14 border-b border-border/80 bg-background/95 backdrop-blur-md px-4 py-2 flex flex-wrap items-center justify-between gap-2 shrink-0 z-20">
+        <div className="flex flex-wrap items-center gap-3 min-w-0">
           <Link
             href="/"
             className="flex items-center gap-2 hover:opacity-80 transition-opacity shrink-0"
@@ -514,9 +562,9 @@ const blob = await md2pdf(
       )}
 
       {/* Split Workspace */}
-      <main className="flex-1 flex flex-col lg:flex-row overflow-hidden">
+      <main className="flex-1 flex flex-col lg:flex-row min-w-0 overflow-hidden">
         {/* Left Pane */}
-        <section className="w-full lg:w-1/2 flex flex-col border-r border-border/80 bg-card overflow-hidden">
+        <section className="w-full lg:w-1/2 min-w-0 flex flex-col border-r border-border/80 bg-card overflow-hidden">
           <div className="flex flex-wrap items-center justify-between px-3 py-2 border-b border-border/60 bg-muted/40 gap-2 shrink-0">
             <div className="inline-flex items-center p-0.5 rounded-lg bg-muted border border-border/60 text-xs">
               {(
@@ -567,6 +615,30 @@ const blob = await md2pdf(
 
             {viewMode === "plugins" && (
               <div className="space-y-6">
+                <PluginOptionsPanel
+                  options={pluginOptions}
+                  enabledPlugins={enabledPlugins}
+                  paper={paper}
+                  orientation={orientation}
+                  margin={margin}
+                  columns={columns}
+                  autoLayoutTables={autoLayoutTables}
+                  autoOrientMermaid={autoOrientMermaid}
+                  mermaidFormat={mermaidFormat}
+                  coverPage={coverPage}
+                  infoBox={infoBox}
+                  onChange={setPluginOptions}
+                  onChangePaper={setPaper}
+                  onChangeOrientation={setOrientation}
+                  onChangeMargin={setMargin}
+                  onChangeColumns={setColumns}
+                  onToggleAutoLayoutTables={setAutoLayoutTables}
+                  onToggleAutoOrientMermaid={setAutoOrientMermaid}
+                  onChangeMermaidFormat={setMermaidFormat}
+                  onToggleCoverPage={() => setCoverPage((v) => !v)}
+                  onToggleInfoBox={() => setInfoBox((v) => !v)}
+                  onReset={resetPluginOptions}
+                />
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <label className="text-xs space-y-1">
                     <span className="text-muted-foreground">Paper</span>
@@ -669,7 +741,7 @@ const blob = await md2pdf(
         </section>
 
         {/* Right Pane: PDF Preview */}
-        <section className="w-full lg:w-1/2 flex flex-col bg-muted/20 overflow-hidden min-h-[540px]">
+        <section className="w-full lg:w-1/2 min-w-0 flex flex-col bg-muted/20 overflow-hidden min-h-[540px]">
           {pdfUrl ? (
             <iframe
               src={pdfUrl}

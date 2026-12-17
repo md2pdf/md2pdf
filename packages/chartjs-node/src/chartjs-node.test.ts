@@ -46,13 +46,13 @@ describe("@m2p/chartjs-node", () => {
 
     await plugin.preprocess?.(ast, ctx);
 
-    const png = ctx.shadowFiles?.["/chartjs/chart_0.png"];
+    const img = (ast.children[0] as any).children[0];
+    expect(img.type).toBe("image");
+    expect(img.url).toMatch(/^chartjs:\/\/chart-\d+\.png$/);
+    const png: Uint8Array | undefined = img.data?.imageBuffer;
     expect(png).toBeInstanceOf(Uint8Array);
     expect(png?.length).toBeGreaterThan(500);
     expect(Array.from(png?.slice(0, 4) ?? [])).toEqual(PNG_MAGIC);
-
-    const typst = plugin.block?.(ast.children[0], ctx);
-    expect(typst).toContain('#image("/chartjs/chart_0.png"');
   });
 
   test("renders TOML chartjs block to valid PNG bytes in Node.js", async () => {
@@ -94,7 +94,9 @@ callback = "compact"
     } as any;
 
     await plugin.preprocess?.(ast, ctx);
-    const png = ctx.shadowFiles?.["/chartjs/chart_0.png"];
+    const img = (ast.children[0] as any).children[0];
+    expect(img.type).toBe("image");
+    const png: Uint8Array | undefined = img.data?.imageBuffer;
     expect(png).toBeInstanceOf(Uint8Array);
     expect(png?.length).toBeGreaterThan(500);
     expect(Array.from(png?.slice(0, 4) ?? [])).toEqual(PNG_MAGIC);

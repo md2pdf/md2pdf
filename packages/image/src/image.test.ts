@@ -638,4 +638,80 @@ describe("@m2p/image plugin integration", () => {
     const typst = plugin.postprocess?.("#document()", context);
     expect(typst).toBe("#document()");
   });
+
+  test("handles pre-rendered Uint8Array imageBuffer without base64 decoding", async () => {
+    const pngBytes = decodeDataUrl(TINY_PNG_DATA_URL)?.data;
+    expect(pngBytes).toBeInstanceOf(Uint8Array);
+
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "image",
+              url: "chartjs://chart-1.png",
+              alt: "Chart",
+              data: {
+                imageBuffer: pngBytes,
+                isDiagram: true,
+                vbWidth: 1200,
+                aspectRatio: 400 / 1200,
+                autoRotate: true,
+                align: "center",
+                maxWidth: "100%",
+                maxHeight: "80%",
+              },
+            } as any,
+          ],
+        },
+      ],
+    };
+
+    const plugin = imagePlugin({ cacheConfig: { cacheMode: "memory" } });
+    const context: any = { pageProps: { orientation: "portrait" } };
+    const typst = await toTypst(ast, context, { plugins: [plugin] });
+
+    const keys = Object.keys(context.shadowFiles);
+    expect(keys.length).toBe(1);
+    expect(keys[0]).toMatch(/^\/images\/img_\d+\.png$/);
+    expect(context.shadowFiles[keys[0]]).toBe(pngBytes);
+    expect(typst).toContain("#page(flipped: true, margin: 1.5cm)[");
+    expect(typst).toContain(`#align(center)[#image("${keys[0]}"`);
+  });
+
+  test("renders svg AST nodes directly into shadowFiles and emits #image block", async () => {
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "svg",
+              value:
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="1200" height="400"><rect width="1200" height="400" /></svg>',
+              data: {
+                align: "center",
+                maxWidth: "100%",
+                maxHeight: "80%",
+                autoRotate: true,
+              },
+            } as any,
+          ],
+        },
+      ],
+    };
+
+    const plugin = imagePlugin({ cacheConfig: { cacheMode: "memory" } });
+    const context: any = { pageProps: { orientation: "portrait" } };
+    const typst = await toTypst(ast, context, { plugins: [plugin] });
+
+    const keys = Object.keys(context.shadowFiles);
+    expect(keys.length).toBe(1);
+    expect(keys[0]).toMatch(/^\/images\/img_\d+\.svg$/);
+    expect(typst).toContain("#page(flipped: true, margin: 1.5cm)[");
+    expect(typst).toContain(`#align(center)[#image("${keys[0]}"`);
+  });
 });

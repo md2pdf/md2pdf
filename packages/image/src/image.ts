@@ -4,14 +4,18 @@ import {
   simpleCleanup,
 } from "@m2d/cache";
 import {
+  type AutoLayoutConfig,
   escapeTypstString,
   escapeTypstText,
+  formatTypstDiagramBlock,
   type IInputMDAST,
   type Image,
   type ImageReference,
   type IPlugin,
   type IPluginContext,
+  normalizeSvgDimensions,
 } from "@m2p/core";
+import type { Code } from "mdast";
 import type { Node } from "unist";
 import type {
   IImagePluginOptions,
@@ -31,6 +35,26 @@ const NAMESPACE = "m2p-img";
 const NEGATIVE_CACHE_TTL_MS = 5 * 60 * 1000;
 const negativeUrlCache = new Map<string, number>();
 
+interface ISvgAstNode {
+  type: "svg";
+  value: string | Promise<string | { svg: string } | undefined>;
+  data?: Record<string, unknown>;
+}
+
+interface ISvgVirtualInfo {
+  virtualPath: string;
+  aspectRatio?: number;
+  vbWidth?: number;
+}
+
+interface IPreprocessState {
+  shadowFiles: Record<string, Uint8Array>;
+  imageMap: Map<string, string>;
+  svgVirtualMap: WeakMap<object, ISvgVirtualInfo>;
+  pngRasterCache: Map<string, Uint8Array>;
+  nextPath: (ext: string) => string;
+}
+
 const shouldCacheImage = (
   res: ResolvedImageData | ImageErrorData | undefined,
 ): boolean => {
@@ -39,6 +63,286 @@ const shouldCacheImage = (
   if (!("data" in res) || !res.data || res.data.length === 0) return false;
   return true;
 };
+
+const isResolvableUrl = (url: string, hasCustomResolver: boolean): boolean =>
+  url.startsWith("http://") ||
+  url.startsWith("https://") ||
+  url.startsWith("data:") ||
+  hasCustomResolver;
+
+/** Rasterizes an SVG string into PNG bytes in browser environments. */
+const svgToPngBytes = async (
+  svg: string,
+  vbWidth?: number,
+  vbHeight?: number,
+  scale = 2,
+): Promise<Uint8Array | null> => {
+  if (
+    typeof document === "undefined" ||
+    typeof globalThis.Image === "undefined" ||
+    !vbWidth ||
+    !vbHeight
+  ) {
+    return null;
+  }
+
+  try {
+    const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+    const img = new globalThis.Image();
+    const loaded = await new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => resolve(false), 1500);
+      img.onload = () => {
+        clearTimeout(timer);
+        resolve(true);
+      };
+      img.onerror = () => {
+        clearTimeout(timer);
+        resolve(false);
+      };
+      img.src = dataUrl;
+    });
+    if (!loaded) return null;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(vbWidth * scale));
+    canvas.height = Math.max(1, Math.round(vbHeight * scale));
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+
+    ctx.scale(scale, scale);
+    ctx.drawImage(img, 0, 0, vbWidth, vbHeight);
+
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), "image/png"),
+    );
+    if (!blob) return null;
+    return new Uint8Array(await blob.arrayBuffer());
+  } catch {
+    return null;
+  }
+};
+
+/** Walks an AST subtree to register `imageBuffer` shadow files and collect `svg` nodes. */
+const collectExtraImageNodes = (
+  node: unknown,
+  state: IPreprocessState,
+  svgNodes: ISvgAstNode[],
+): void => {
+  if (!node || typeof node !== "object") return;
+  const n = node as {
+    type?: string;
+    url?: string;
+    data?: Record<string, unknown>;
+    children?: unknown[];
+  };
+
+  if (
+    n.type === "image" &&
+    n.data?.["imageBuffer"] instanceof Uint8Array &&
+    n.data["imageBuffer"].byteLength > 0 &&
+    typeof n.url === "string" &&
+    !state.imageMap.has(n.url)
+  ) {
+    const ext = String(n.data["imageType"] ?? "png");
+    const virtualPath = state.nextPath(ext);
+    state.shadowFiles[virtualPath] = n.data["imageBuffer"];
+    state.imageMap.set(n.url, virtualPath);
+  } else if (n.type === "svg") {
+    svgNodes.push(n as unknown as ISvgAstNode);
+  }
+
+  if (Array.isArray(n.children)) {
+    for (const child of n.children) {
+      collectExtraImageNodes(child, state, svgNodes);
+    }
+  }
+};
+
+/** Resolves an `svg` node, rasterizes to PNG when targeted, and registers it in `shadowFiles`. */
+const registerSvgNode = async (
+  svgNode: ISvgAstNode,
+  state: IPreprocessState,
+): Promise<void> => {
+  const rawVal =
+    typeof svgNode.value === "string" ? svgNode.value : await svgNode.value;
+  const svgStr = typeof rawVal === "string" ? rawVal : (rawVal?.svg ?? "");
+  if (!svgStr.trim()) return;
+
+  const normalized = normalizeSvgDimensions(svgStr);
+  const targetFormat =
+    (svgNode.data?.["format"] as "svg" | "png" | undefined) ??
+    (typeof document !== "undefined" ? "png" : "svg");
+
+  if (targetFormat === "png") {
+    const pngScale = Number(svgNode.data?.["scale"] ?? 2);
+    const pngKey = `${pngScale}:${normalized.svg}`;
+    const cachedPng = state.pngRasterCache.get(pngKey);
+    const pngBytes =
+      cachedPng ??
+      (await svgToPngBytes(
+        normalized.svg,
+        normalized.vbWidth,
+        normalized.vbHeight,
+        pngScale,
+      ));
+    if (pngBytes) {
+      if (!cachedPng) state.pngRasterCache.set(pngKey, pngBytes);
+      const virtualPath = state.nextPath("png");
+      state.shadowFiles[virtualPath] = pngBytes;
+      state.svgVirtualMap.set(svgNode, {
+        virtualPath,
+        aspectRatio: normalized.aspectRatio,
+        vbWidth: normalized.vbWidth,
+      });
+      return;
+    }
+  }
+
+  const virtualPath = state.nextPath("svg");
+  state.shadowFiles[virtualPath] = new TextEncoder().encode(normalized.svg);
+  state.svgVirtualMap.set(svgNode, {
+    virtualPath,
+    aspectRatio: normalized.aspectRatio,
+    vbWidth: normalized.vbWidth,
+  });
+};
+
+const createDefaultResolver = (options: IImagePluginOptions): ImageResolver => {
+  return async (src, opt, node) => {
+    if (options.cache instanceof Map && options.cache.has(src)) {
+      const cached = options.cache.get(src);
+      if (cached) return cached;
+    }
+
+    if (opt.imageResolver) {
+      const res = await opt.imageResolver(src, opt, node);
+      if (options.cache instanceof Map && "data" in res) {
+        options.cache.set(src, res);
+      }
+      return res;
+    }
+
+    if (src.startsWith("data:image/")) {
+      const decoded = decodeDataUrl(src);
+      if (!decoded) {
+        return {
+          isError: true,
+          errorReason: `Failed to decode base64 data URL: ${src.slice(0, 30)}...`,
+        };
+      }
+      const res: ResolvedImageData = { data: decoded.data, ext: decoded.ext };
+      if (options.cache instanceof Map) options.cache.set(src, res);
+      return res;
+    }
+
+    if (src.startsWith("http://") || src.startsWith("https://")) {
+      const failedAt = negativeUrlCache.get(src);
+      if (
+        failedAt !== undefined &&
+        Date.now() - failedAt < NEGATIVE_CACHE_TTL_MS
+      ) {
+        return {
+          isError: true,
+          errorReason: "Cached failure for unreachable image URL",
+        };
+      }
+      try {
+        const fetched = await fetchImageBuffer(src, {
+          timeout: opt.timeout,
+          headers: opt.headers,
+        });
+        const res: ResolvedImageData = { data: fetched.data, ext: fetched.ext };
+        if (options.cache instanceof Map) options.cache.set(src, res);
+        return res;
+      } catch (err) {
+        negativeUrlCache.set(src, Date.now());
+        return {
+          isError: true,
+          errorReason: err instanceof Error ? err.message : String(err),
+        };
+      }
+    }
+
+    return { isError: true, errorReason: `Unsupported URL protocol: ${src}` };
+  };
+};
+
+const extractUnderlyingError = (error: unknown): unknown => {
+  if (
+    error &&
+    typeof error === "object" &&
+    "errors" in error &&
+    Array.isArray((error as { errors?: unknown[] }).errors)
+  ) {
+    const errs = (error as { errors: unknown[] }).errors;
+    return (
+      errs.find(
+        (e) => e instanceof Error && !e.message.includes("IndexedDB"),
+      ) ||
+      errs[0] ||
+      error
+    );
+  }
+  return error;
+};
+
+const resolvePlaceholderBuffer = async (
+  placeholder: string,
+  timeout?: number,
+  headers?: Record<string, string>,
+): Promise<{ data: Uint8Array; ext: "png" | "jpg" | "gif" | "svg" } | null> => {
+  if (placeholder.startsWith("data:image/")) {
+    return decodeDataUrl(placeholder);
+  }
+  if (placeholder.startsWith("http://") || placeholder.startsWith("https://")) {
+    return fetchImageBuffer(placeholder, { timeout, headers });
+  }
+  return null;
+};
+
+const formatTypstImageMarkup = (
+  src: string,
+  cleanAlt: string | null | undefined,
+  width: string | undefined,
+  height: string | undefined,
+  options: IImagePluginOptions,
+  effectiveMaxWidth: string | undefined,
+  isHeaderFooter: boolean,
+): string => {
+  const args: string[] = [escapeTypstString(src)];
+  if (cleanAlt) args.push(`alt: ${escapeTypstString(cleanAlt)}`);
+
+  const w = width || (isHeaderFooter ? undefined : effectiveMaxWidth);
+  if (w) args.push(`width: ${w}`);
+
+  const h =
+    height ||
+    (isHeaderFooter && !w ? "18pt" : w ? options.maxHeight : undefined);
+  if (h) args.push(`height: ${h}`);
+
+  const fit = options.fit || (w && h ? "contain" : undefined);
+  if (fit) args.push(`fit: "${fit}"`);
+
+  const markup = `#image(${args.join(", ")})`;
+  return options.align ? `#align(${options.align})[${markup}]` : markup;
+};
+
+const buildDiagramFormatOptions = (
+  nodeData: Record<string, unknown> | undefined,
+  options: IImagePluginOptions,
+) => ({
+  align:
+    (nodeData?.["align"] as "center" | "left" | "right" | undefined) ??
+    options.align ??
+    "center",
+  maxWidth: (nodeData?.["maxWidth"] as string | undefined) ?? options.maxWidth,
+  maxHeight:
+    (nodeData?.["maxHeight"] as string | undefined) ?? options.maxHeight,
+  autoRotate: nodeData?.["autoRotate"] as boolean | undefined,
+  autoLayout: nodeData?.["autoLayout"] as AutoLayoutConfig<Code> | undefined,
+  forceRotate: nodeData?.["forceRotate"] as boolean | undefined,
+  paper: nodeData?.["paper"] as string | undefined,
+});
 
 const defaultOptions: IImagePluginOptions = {
   errorMode: "warn",
@@ -64,99 +368,32 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
 
   const maxAgeMinutes = options.maxAgeMinutes ?? 7 * 24 * 60;
   let cleanupDone = false;
+  let imageCounter = 0;
 
   const failedUrls = new Set<string>();
   const imageMap = new Map<string, string>();
+  const svgVirtualMap = new WeakMap<object, ISvgVirtualInfo>();
+  const pngRasterCache = new Map<string, Uint8Array>();
 
-  let imageCounter = 0;
+  const cachedResolver = createPersistentCache(
+    createDefaultResolver(options),
+    NAMESPACE,
+    { ...cacheConfig, shouldCache: shouldCacheImage },
+  );
 
-  const defaultResolver: ImageResolver = async (src, opt, node) => {
-    if (options.cache instanceof Map && options.cache.has(src)) {
-      const cached = options.cache.get(src);
-      if (cached) return cached;
-    }
-
-    if (opt.imageResolver) {
-      const res = await opt.imageResolver(src, opt, node);
-      if (options.cache instanceof Map && "data" in res) {
-        options.cache.set(src, res);
-      }
-      return res;
-    }
-
-    if (src.startsWith("data:image/")) {
-      const decoded = decodeDataUrl(src);
-      if (!decoded) {
-        return {
-          isError: true,
-          errorReason: `Failed to decode base64 data URL: ${src.slice(0, 30)}...`,
-        };
-      }
-      const res: ResolvedImageData = {
-        data: decoded.data,
-        ext: decoded.ext,
-      };
-      if (options.cache instanceof Map) {
-        options.cache.set(src, res);
-      }
-      return res;
-    }
-
-    if (src.startsWith("http://") || src.startsWith("https://")) {
-      const failedAt = negativeUrlCache.get(src);
-      if (
-        failedAt !== undefined &&
-        Date.now() - failedAt < NEGATIVE_CACHE_TTL_MS
-      ) {
-        return {
-          isError: true,
-          errorReason: "Cached failure for unreachable image URL",
-        };
-      }
-      try {
-        const fetched = await fetchImageBuffer(src, {
-          timeout: opt.timeout,
-          headers: opt.headers,
-        });
-        const res: ResolvedImageData = {
-          data: fetched.data,
-          ext: fetched.ext,
-        };
-        if (options.cache instanceof Map) {
-          options.cache.set(src, res);
-        }
-        return res;
-      } catch (err) {
-        negativeUrlCache.set(src, Date.now());
-        return {
-          isError: true,
-          errorReason: err instanceof Error ? err.message : String(err),
-        };
-      }
-    }
-
-    return {
-      isError: true,
-      errorReason: `Unsupported URL protocol: ${src}`,
-    };
-  };
-
-  const cachedResolver = createPersistentCache(defaultResolver, NAMESPACE, {
-    ...cacheConfig,
-    shouldCache: shouldCacheImage,
-  });
-
-  /**
-   * Traverses all ASTs to download, decode, and register shadow files before compilation.
-   */
   const preprocess = async (
     astInputs: IInputMDAST,
     context: IPluginContext,
   ): Promise<void> => {
-    if (!context.shadowFiles) {
-      context.shadowFiles = {};
-    }
-    const shadowFiles = context.shadowFiles;
+    if (!context.shadowFiles) context.shadowFiles = {};
+    const state: IPreprocessState = {
+      shadowFiles: context.shadowFiles,
+      imageMap,
+      svgVirtualMap,
+      pngRasterCache,
+      nextPath: (ext) => `/images/img_${imageCounter++}.${ext}`,
+    };
+
     if (context.pdfProps) {
       Object.defineProperty(context.pdfProps, "__m2pImageMap", {
         value: imageMap,
@@ -165,6 +402,17 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
         writable: true,
       });
     }
+
+    const svgNodes: ISvgAstNode[] = [];
+    const astSections = Array.isArray(astInputs)
+      ? astInputs
+      : [{ ast: astInputs }];
+    for (const sec of astSections) {
+      collectExtraImageNodes(sec.ast, state, svgNodes);
+    }
+    await Promise.all(
+      svgNodes.map((svgNode) => registerSvgNode(svgNode, state)),
+    );
 
     const { targets: urls, definitions: astDefinitions } = collectImageUrls(
       astInputs,
@@ -187,38 +435,26 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
       }
     }
 
-    // Resolve unique URLs concurrently
     const uniqueItems = new Map<string, Image | ImageReference>();
     for (const item of urls) {
-      if (!uniqueItems.has(item.url)) {
-        uniqueItems.set(item.url, item.node);
-      }
+      if (!uniqueItems.has(item.url)) uniqueItems.set(item.url, item.node);
     }
-
-    const isResolvable = (url: string): boolean =>
-      url.startsWith("http://") ||
-      url.startsWith("https://") ||
-      url.startsWith("data:") ||
-      Boolean(options.imageResolver);
 
     await Promise.all(
       Array.from(uniqueItems.entries())
-        .filter(([src]) => isResolvable(src))
+        .filter(([src]) => isResolvableUrl(src, Boolean(options.imageResolver)))
         .map(async ([src, node]) => {
-          // Skip if already mapped
           if (imageMap.has(src)) return;
 
           try {
             const resolved = await cachedResolver(src, options, node);
             if (resolved && !("isError" in resolved)) {
               const virtualPath =
-                resolved.virtualPath ||
-                `/images/img_${imageCounter++}.${resolved.ext}`;
-              shadowFiles[virtualPath] = resolved.data;
+                resolved.virtualPath || state.nextPath(resolved.ext);
+              state.shadowFiles[virtualPath] = resolved.data;
               imageMap.set(src, virtualPath);
               return;
             }
-
             if (resolved && "isError" in resolved && resolved.isError) {
               throw (
                 resolved.error ||
@@ -231,48 +467,20 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
               negativeUrlCache.set(src, Date.now());
             }
 
-            let underlyingError: unknown = error;
-            if (
-              error &&
-              typeof error === "object" &&
-              "errors" in error &&
-              Array.isArray((error as { errors?: unknown[] }).errors)
-            ) {
-              const errs = (error as { errors: unknown[] }).errors;
-              const nonIdb = errs.find(
-                (e) => e instanceof Error && !e.message.includes("IndexedDB"),
-              );
-              underlyingError = nonIdb || errs[0] || error;
-            }
-
-            if (options.errorMode === "throw") {
-              throw underlyingError;
-            }
+            const underlyingError = extractUnderlyingError(error);
+            if (options.errorMode === "throw") throw underlyingError;
 
             if (options.errorMode === "placeholder") {
               if (options.placeholder) {
                 try {
-                  let placeholderData: {
-                    data: Uint8Array;
-                    ext: "png" | "jpg" | "gif" | "svg";
-                  } | null = null;
-                  if (options.placeholder.startsWith("data:image/")) {
-                    placeholderData = decodeDataUrl(options.placeholder);
-                  } else if (
-                    options.placeholder.startsWith("http://") ||
-                    options.placeholder.startsWith("https://")
-                  ) {
-                    placeholderData = await fetchImageBuffer(
-                      options.placeholder,
-                      {
-                        timeout: options.timeout,
-                        headers: options.headers,
-                      },
-                    );
-                  }
+                  const placeholderData = await resolvePlaceholderBuffer(
+                    options.placeholder,
+                    options.timeout,
+                    options.headers,
+                  );
                   if (placeholderData) {
-                    const virtualPath = `/images/img_${imageCounter++}.${placeholderData.ext}`;
-                    shadowFiles[virtualPath] = placeholderData.data;
+                    const virtualPath = state.nextPath(placeholderData.ext);
+                    state.shadowFiles[virtualPath] = placeholderData.data;
                     imageMap.set(src, virtualPath);
                     return;
                   }
@@ -280,10 +488,8 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
                   // Fall back to 1x1 transparent GIF below
                 }
               }
-
-              // Fallback 1x1 transparent GIF
-              const virtualPath = `/images/img_${imageCounter++}.gif`;
-              shadowFiles[virtualPath] = TRANSPARENT_1X1_GIF;
+              const virtualPath = state.nextPath("gif");
+              state.shadowFiles[virtualPath] = TRANSPARENT_1X1_GIF;
               imageMap.set(src, virtualPath);
             }
           }
@@ -291,10 +497,19 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
     );
   };
 
-  /**
-   * Translates MDAST image and imageReference nodes into Typst #image(...) markup.
-   */
   const inline = (node: Node, context: IPluginContext): string | undefined => {
+    if (node.type === "svg") {
+      const svgInfo = svgVirtualMap.get(node);
+      if (!svgInfo) return undefined;
+      const nodeData = (node as { data?: Record<string, unknown> }).data;
+      return formatTypstDiagramBlock(
+        svgInfo.virtualPath,
+        buildDiagramFormatOptions(nodeData, options),
+        { aspectRatio: svgInfo.aspectRatio, vbWidth: svgInfo.vbWidth },
+        context?.pageProps?.orientation,
+      ).trimEnd();
+    }
+
     if (node.type !== "image" && node.type !== "imageReference") {
       return undefined;
     }
@@ -319,7 +534,6 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
     }
 
     const { cleanAlt, width, height } = parseImageDimensions(rawAlt, nodeData);
-
     const resolvedPath = imageMap.get(rawUrl);
     const effectiveMaxWidth =
       options.maxWidth && options.maxWidth !== "100%"
@@ -327,38 +541,29 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
         : undefined;
 
     if (resolvedPath) {
-      const args: string[] = [escapeTypstString(resolvedPath)];
-
-      if (cleanAlt) {
-        args.push(`alt: ${escapeTypstString(cleanAlt)}`);
+      if (nodeData?.["isDiagram"]) {
+        return formatTypstDiagramBlock(
+          resolvedPath,
+          buildDiagramFormatOptions(nodeData, options),
+          {
+            aspectRatio: nodeData["aspectRatio"] as number | undefined,
+            vbWidth: nodeData["vbWidth"] as number | undefined,
+          },
+          context?.pageProps?.orientation,
+        ).trimEnd();
       }
 
-      const isHeaderFooter = Boolean(nodeData?.["isHeaderFooter"]);
-      const w = width || (isHeaderFooter ? undefined : effectiveMaxWidth);
-      if (w) {
-        args.push(`width: ${w}`);
-      }
-
-      const h =
-        height ||
-        (isHeaderFooter && !w ? "18pt" : w ? options.maxHeight : undefined);
-      if (h) {
-        args.push(`height: ${h}`);
-      }
-
-      const fit = options.fit || (w && h ? "contain" : undefined);
-      if (fit) {
-        args.push(`fit: "${fit}"`);
-      }
-
-      let markup = `#image(${args.join(", ")})`;
-      if (options.align) {
-        markup = `#align(${options.align})[${markup}]`;
-      }
-      return markup;
+      return formatTypstImageMarkup(
+        resolvedPath,
+        cleanAlt,
+        width,
+        height,
+        options,
+        effectiveMaxWidth,
+        Boolean(nodeData?.["isHeaderFooter"]),
+      );
     }
 
-    // Local filesystem image path relative to project (if not marked as failed)
     if (
       !failedUrls.has(rawUrl) &&
       rawUrl &&
@@ -366,30 +571,19 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
       !rawUrl.startsWith("https://") &&
       !rawUrl.startsWith("data:")
     ) {
-      const args: string[] = [escapeTypstString(rawUrl)];
-      if (cleanAlt) {
-        args.push(`alt: ${escapeTypstString(cleanAlt)}`);
-      }
-      const w = width || effectiveMaxWidth;
-      if (w) args.push(`width: ${w}`);
-      const h = height || (w ? options.maxHeight : undefined);
-      if (h) args.push(`height: ${h}`);
-      const fit = options.fit || (w && h ? "contain" : undefined);
-      if (fit) args.push(`fit: "${fit}"`);
-
-      let markup = `#image(${args.join(", ")})`;
-      if (options.align) {
-        markup = `#align(${options.align})[${markup}]`;
-      }
-      return markup;
+      return formatTypstImageMarkup(
+        rawUrl,
+        cleanAlt,
+        width,
+        height,
+        options,
+        effectiveMaxWidth,
+        false,
+      );
     }
 
-    // Handling failed or unmapped images
-    if (options.errorMode === "silent") {
-      return "";
-    }
+    if (options.errorMode === "silent") return "";
 
-    // Default "warn" fallback
     const label = cleanAlt || rawUrl || "Image";
     if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) {
       return `#link(${escapeTypstString(rawUrl)})[#text(fill: rgb("#2563eb"))[🖼 ${escapeTypstText(label)}]]`;
@@ -405,10 +599,5 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
     return typstSource;
   };
 
-  return {
-    name: "@m2p/image",
-    preprocess,
-    inline,
-    postprocess,
-  };
+  return { name: "@m2p/image", preprocess, inline, postprocess };
 };

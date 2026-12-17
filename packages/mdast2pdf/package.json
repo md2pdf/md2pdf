@@ -87,7 +87,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2pdf/md2pdf",
+    "url": "https://github.com/md2pdf/md2pdf.git",
     "directory": "packages/mdast2pdf"
   },
   "bugs": "https://github.com/md2pdf/md2pdf/issues",
@@ -168,17 +168,19 @@
     }
   ],
   "keywords": [
-    "mdast2pdf",
-    "md2pdf",
-    "mdast-to-pdf",
-    "markdown-to-pdf",
-    "mdast",
-    "markdown",
-    "typst",
-    "pdf",
-    "wasm",
-    "remark",
     "unified",
-    "typescript"
+    "mdast",
+    "unist",
+    "markdown",
+    "pdf",
+    "typst",
+    "md2pdf",
+    "mdast2pdf",
+    "m2p",
+    "typescript",
+    "mdast-to-pdf",
+    "plugins",
+    "wasm",
+    "converter"
   ]
 }

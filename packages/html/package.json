@@ -27,7 +27,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2pdf/md2pdf",
+    "url": "https://github.com/md2pdf/md2pdf.git",
     "directory": "packages/html"
   },
   "bugs": "https://github.com/md2pdf/md2pdf/issues",
@@ -72,16 +72,18 @@
     }
   ],
   "keywords": [
-    "@m2p/html",
+    "unified",
+    "mdast",
+    "unist",
+    "markdown",
+    "pdf",
+    "typst",
     "md2pdf",
     "mdast2pdf",
+    "m2p",
+    "typescript",
     "html",
-    "html-in-markdown",
-    "typst",
-    "pdf",
-    "mdast",
-    "markdown",
-    "domparser",
-    "turboforge"
+    "dom",
+    "sanitization"
   ]
 }

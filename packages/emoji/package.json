@@ -27,7 +27,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2pdf/md2pdf",
+    "url": "https://github.com/md2pdf/md2pdf.git",
     "directory": "packages/emoji"
   },
   "bugs": "https://github.com/md2pdf/md2pdf/issues",
@@ -70,33 +70,18 @@
     }
   ],
   "keywords": [
-    "@m2p/emoji",
-    "emoji",
-    "emoji-plugin",
-    "emoji-support",
-    "shortcode",
-    "unicode",
-    "text-processing",
-    "markdown-to-pdf",
-    "mdast-to-pdf",
+    "unified",
     "mdast",
+    "unist",
     "markdown",
+    "pdf",
+    "typst",
     "md2pdf",
     "mdast2pdf",
-    "typst",
-    "pdf",
-    "plugin",
-    "converter",
-    "document-generator",
-    "document-generation",
-    "remark",
-    "unified",
-    "typescript",
-    "open-source",
-    "customizable",
-    "rich-text",
     "m2p",
-    "mayank1513",
-    "turboforge"
+    "typescript",
+    "emoji",
+    "unicode",
+    "twemoji"
   ]
 }

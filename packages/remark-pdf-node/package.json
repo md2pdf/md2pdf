@@ -27,7 +27,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2pdf/md2pdf",
+    "url": "https://github.com/md2pdf/md2pdf.git",
     "directory": "packages/remark-pdf-node"
   },
   "bugs": "https://github.com/md2pdf/md2pdf/issues",
@@ -90,20 +90,19 @@
     }
   ],
   "keywords": [
-    "@m2p/remark-pdf-node",
-    "@md2pdf/remark-pdf-node",
-    "@mdast2pdf/remark-pdf-node",
-    "remark",
+    "unified",
+    "mdast",
+    "unist",
+    "markdown",
     "pdf",
     "typst",
-    "unified",
-    "markdown",
-    "node",
-    "image-node",
-    "mermaid-node",
-    "html-node",
-    "mdast2pdf",
     "md2pdf",
-    "turboforge"
+    "mdast2pdf",
+    "m2p",
+    "typescript",
+    "remark",
+    "remark-plugin",
+    "nodejs",
+    "markdown-to-pdf"
   ]
 }

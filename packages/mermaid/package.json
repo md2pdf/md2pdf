@@ -27,7 +27,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/md2pdf/md2pdf",
+    "url": "https://github.com/md2pdf/md2pdf.git",
     "directory": "packages/mermaid"
   },
   "bugs": "https://github.com/md2pdf/md2pdf/issues",
@@ -72,20 +72,19 @@
     }
   ],
   "keywords": [
-    "@m2p/mermaid",
-    "md2pdf",
-    "mdast2pdf",
+    "unified",
     "mdast",
+    "unist",
     "markdown",
     "pdf",
     "typst",
+    "md2pdf",
+    "mdast2pdf",
+    "m2p",
+    "typescript",
     "mermaid",
     "diagrams",
     "flowchart",
-    "sequence-diagram",
-    "svg",
-    "pdf-generation",
-    "remark",
-    "turboforge"
+    "svg"
   ]
 }

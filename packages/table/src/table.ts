@@ -9,6 +9,7 @@ import {
   type TableRow,
   type TypstLength,
 } from "@m2p/core";
+import { formatColor } from "typst-dsl";
 
 /**
  * Horizontal alignment values supported by Typst tables.
@@ -139,17 +140,6 @@ export const defaultTableOptions = {
 };
 
 /**
- * Converts a CSS/hex color or Typst color expression into a valid Typst color expression.
- */
-const formatTypstColor = (color: string): string => {
-  const trimmed = color.trim();
-  if (trimmed.startsWith("#")) {
-    return `rgb("${trimmed}")`;
-  }
-  return trimmed;
-};
-
-/**
  * Normalizes a stroke option into a Typst `stroke` argument value.
  */
 const formatTypstStroke = (
@@ -164,7 +154,7 @@ const formatTypstStroke = (
     if (trimmed === "none") return "none";
     // Convert bare hex colors (e.g. "#cbd5e1" or "0.5pt + #cbd5e1") into rgb("...")
     return trimmed.replace(/(?<!")#[0-9a-fA-F]{3,8}\b/g, (hex) =>
-      formatTypstColor(hex),
+      formatColor(hex),
     );
   }
 
@@ -174,7 +164,7 @@ const formatTypstStroke = (
         ? `${stroke.thickness}pt`
         : stroke.thickness
       : undefined;
-  const color = stroke.color ? formatTypstColor(stroke.color) : undefined;
+  const color = stroke.color ? formatColor(stroke.color) : undefined;
 
   if (thickness && color) return `${thickness} + ${color}`;
   return thickness ?? color;
@@ -220,17 +210,15 @@ const buildFillExpression = (
   zebraFill: ITablePluginOptions["zebraFill"],
 ): string | undefined => {
   const headerColor =
-    headerFill && headerFill !== "none"
-      ? formatTypstColor(headerFill)
-      : undefined;
+    headerFill && headerFill !== "none" ? formatColor(headerFill) : undefined;
 
   const zebraColor =
     zebraFill === true
-      ? formatTypstColor(DEFAULT_ZEBRA_FILL)
+      ? formatColor(DEFAULT_ZEBRA_FILL)
       : typeof zebraFill === "string" &&
           zebraFill.trim() &&
           zebraFill.trim() !== "none"
-        ? formatTypstColor(zebraFill)
+        ? formatColor(zebraFill)
         : undefined;
 
   if (headerColor && zebraColor) {

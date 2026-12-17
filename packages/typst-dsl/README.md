@@ -50,7 +50,6 @@ $ npm install typst-dsl
 $ yarn add typst-dsl
 ```
 
-
 ## License
 
 This library is licensed under the MIT open-source license.

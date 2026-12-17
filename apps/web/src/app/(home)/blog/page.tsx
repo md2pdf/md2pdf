@@ -61,9 +61,24 @@ const POSTS: BlogPostItem[] = [
 export const dynamic = "force-static";
 
 export const metadata: Metadata = {
-  title: "Engineering Blog | md2pdf",
+  title: "Engineering Blog",
   description:
     "Architecture deep-dives on md2pdf, Typst WebAssembly compilation, Mermaid auto-rotation, Tiptap PDF export, and multi-tier WASM caching.",
+  alternates: {
+    canonical: "/blog/",
+  },
+  openGraph: {
+    url: "/blog/",
+    title: "Engineering Blog",
+    description:
+      "Architecture deep-dives on md2pdf, Typst WebAssembly compilation, Mermaid auto-rotation, Tiptap PDF export, and multi-tier WASM caching.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Engineering Blog",
+    description:
+      "Architecture deep-dives on md2pdf, Typst WebAssembly compilation, Mermaid auto-rotation, Tiptap PDF export, and multi-tier WASM caching.",
+  },
 };
 
 function PostGrid({ items }: { items: BlogPostItem[] }) {

@@ -8,13 +8,25 @@ import { PackageGrid } from "../../components/package-grid";
 import { TechnicalPreview } from "../../components/technical-preview";
 
 export const metadata: Metadata = {
-  title: "md2pdf - Universal Markdown-to-PDF Engine via WebAssembly",
+  title: "md2pdf — Universal Markdown-to-PDF Engine via WebAssembly",
   description:
     "Zero headless Chrome. Compile Markdown into publication-ready, paginated PDFs with Typst WASM and a pluggable AST pipeline.",
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
-    title: "md2pdf - Universal Markdown-to-PDF Engine via WebAssembly",
+    url: "/",
+    title: "md2pdf — Universal Markdown-to-PDF Engine via WebAssembly",
     description:
       "Zero headless Chrome. Compile Markdown into publication-ready, paginated PDFs with Typst WASM and a pluggable AST pipeline.",
+    images: ["/logo.png"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "md2pdf — Universal Markdown-to-PDF Engine via WebAssembly",
+    description:
+      "Zero headless Chrome. Compile Markdown into publication-ready, paginated PDFs with Typst WASM and a pluggable AST pipeline.",
+    images: ["/logo.png"],
   },
 };
 

@@ -113,11 +113,27 @@ export async function generateMetadata(
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
+  const canonicalUrl = page.url.endsWith("/") ? page.url : `${page.url}/`;
+  const imageUrl = getPageImage(page).url;
+
   return {
     title: page.data.title,
     description: page.data.description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
-      images: getPageImage(page).url,
+      type: "article",
+      url: canonicalUrl,
+      title: page.data.title,
+      description: page.data.description,
+      images: imageUrl,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: page.data.title,
+      description: page.data.description,
+      images: [imageUrl],
     },
   };
 }

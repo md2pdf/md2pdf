@@ -32,7 +32,7 @@ export interface IMermaidPluginOptions {
   maxHeight?: string;
 
   /**
-   * Automatically rotate wide landscape diagrams (`width >= 750` and `height / width <= 0.6`)
+   * Automatically rotate wide landscape diagrams (`width >= 900` and `height / width <= 0.5`)
    * to a landscape page (`#page(flipped: true)`) when the current section is portrait.
    * @default true
    */

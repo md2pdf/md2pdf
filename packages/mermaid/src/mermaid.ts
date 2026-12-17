@@ -6,15 +6,10 @@ import {
 import {
   collectCodeNodesByLang,
   createConcurrencyLimiter,
-  formatDiagramFallback,
-  formatTypstDiagramBlock,
   type IInputMDAST,
   type IPlugin,
-  type IPluginContext,
-  normalizeSvgDimensions,
   resolveDiagramCacheConfig,
 } from "@m2p/core";
-import type { Code, RootContent } from "mdast";
 import mermaid, { type MermaidConfig } from "mermaid";
 import { defaultMermaidFixer } from "./fixer";
 import type { IMermaidPluginOptions } from "./types";
@@ -68,68 +63,6 @@ export const mermaidPlugin = (
 
   const maxAgeMinutes = options.maxAgeMinutes ?? 30 * 24 * 60;
   let cleanupDone = false;
-
-  const diagramMap = new WeakMap<Code, string>();
-  const diagramDimsMap = new WeakMap<
-    Code,
-    { aspectRatio?: number; vbWidth?: number }
-  >();
-  const pngCache = new Map<string, Uint8Array>();
-  const failedNodes = new WeakSet<Code>();
-
-  let counter = 0;
-
-  /** Rasterizes an SVG string into PNG bytes in browser environments. */
-  const svgToPngBytes = async (
-    svg: string,
-    vbWidth?: number,
-    vbHeight?: number,
-    scale = 2,
-  ): Promise<Uint8Array | null> => {
-    if (
-      typeof document === "undefined" ||
-      typeof Image === "undefined" ||
-      !vbWidth ||
-      !vbHeight
-    ) {
-      return null;
-    }
-
-    try {
-      const dataUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
-      const img = new Image();
-      const loaded = await new Promise<boolean>((resolve) => {
-        const timer = setTimeout(() => resolve(false), 1500);
-        img.onload = () => {
-          clearTimeout(timer);
-          resolve(true);
-        };
-        img.onerror = () => {
-          clearTimeout(timer);
-          resolve(false);
-        };
-        img.src = dataUrl;
-      });
-      if (!loaded) return null;
-
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(vbWidth * scale));
-      canvas.height = Math.max(1, Math.round(vbHeight * scale));
-      const ctx = canvas.getContext("2d");
-      if (!ctx) return null;
-
-      ctx.scale(scale, scale);
-      ctx.drawImage(img, 0, 0, vbWidth, vbHeight);
-
-      const blob = await new Promise<Blob | null>((resolve) =>
-        canvas.toBlob((b) => resolve(b), "image/png"),
-      );
-      if (!blob) return null;
-      return new Uint8Array(await blob.arrayBuffer());
-    } catch {
-      return null;
-    }
-  };
 
   const rawRenderSvg = async (code: string): Promise<string | undefined> => {
     if (options.cache instanceof Map && options.cache.has(code)) {
@@ -193,41 +126,33 @@ export const mermaidPlugin = (
     shouldCache: (res) => Boolean(res?.trim()?.length),
   });
 
-  /** Pre-renders all Mermaid diagrams concurrently into virtual SVG or PNG shadow files. */
-  const preprocess = async (
-    astInputs: IInputMDAST,
-    context: IPluginContext,
-  ): Promise<void> => {
-    if (!context.shadowFiles) {
-      context.shadowFiles = {};
-    }
-    const shadowFiles = context.shadowFiles;
-
+  /** Pre-renders Mermaid diagrams into `svg` AST nodes for `@m2p/image`. */
+  const preprocess = async (astInputs: IInputMDAST): Promise<void> => {
     const codeNodes = collectCodeNodesByLang(
       astInputs,
       /^(mermaid|mmd|mindmap)$/i,
     );
 
-    /** Registers a rendered diagram asset and its intrinsic dimensions in shadowFiles. */
-    const registerDiagram = (
-      node: Code,
-      ext: "png" | "svg",
-      bytes: Uint8Array,
-      normalized: { aspectRatio?: number; vbWidth?: number },
-    ) => {
-      const virtualPath = `/mermaid/diagram_${counter++}.${ext}`;
-      shadowFiles[virtualPath] = bytes;
-      diagramMap.set(node, virtualPath);
-      diagramDimsMap.set(node, {
-        aspectRatio: normalized.aspectRatio,
-        vbWidth: normalized.vbWidth,
-      });
-    };
-
     const limit = createConcurrencyLimiter(options.concurrency ?? 4);
     await Promise.all(
       codeNodes.map((node) =>
         limit(async () => {
+          const applyFailureFallback = () => {
+            if (options.fallbackMode === "warn") {
+              Object.assign(node, {
+                type: "paragraph",
+                children: [
+                  {
+                    type: "text",
+                    value: "[⚠️ Mermaid diagram could not be rendered]",
+                  },
+                ],
+              });
+            } else if (options.fallbackMode === "silent") {
+              Object.assign(node, { type: "paragraph", children: [] });
+            }
+          };
+
           let value = node.value || "";
 
           // Add missing mindmap prefix if needed
@@ -246,79 +171,40 @@ export const mermaidPlugin = (
           try {
             const svg = await renderSvg(value);
             if (svg?.trim()) {
-              const normalized = normalizeSvgDimensions(svg);
-              const targetFormat =
-                options.format ??
-                (typeof document !== "undefined" && !options.renderer
-                  ? "png"
-                  : "svg");
-
-              if (targetFormat === "png") {
-                const pngScale = options.scale ?? 2;
-                const pngKey = `${pngScale}:${normalized.svg}`;
-                const cachedPng = pngCache.get(pngKey);
-                const pngBytes =
-                  cachedPng ??
-                  (await svgToPngBytes(
-                    normalized.svg,
-                    normalized.vbWidth,
-                    normalized.vbHeight,
-                    pngScale,
-                  ));
-                if (pngBytes) {
-                  if (!cachedPng) pngCache.set(pngKey, pngBytes);
-                  registerDiagram(node, "png", pngBytes, normalized);
-                  return;
-                }
-              }
-
-              registerDiagram(
-                node,
-                "svg",
-                new TextEncoder().encode(normalized.svg),
-                normalized,
-              );
+              Object.assign(node, {
+                type: "paragraph",
+                children: [
+                  {
+                    type: "svg",
+                    value: svg,
+                    data: {
+                      ...(node.data as Record<string, unknown> | undefined),
+                      mermaid: value,
+                      isDiagram: true,
+                      format:
+                        options.format ??
+                        (typeof document !== "undefined" && !options.renderer
+                          ? "png"
+                          : "svg"),
+                      scale: options.scale,
+                      align: options.align,
+                      maxWidth: options.maxWidth,
+                      maxHeight: options.maxHeight,
+                      autoRotate: options.autoRotate,
+                      autoLayout: options.autoLayout,
+                    },
+                  },
+                ],
+              });
               return;
             }
-            failedNodes.add(node);
+            applyFailureFallback();
           } catch {
-            failedNodes.add(node);
+            applyFailureFallback();
           }
         }),
       ),
     );
-  };
-
-  /** Emits Typst `#image(...)` or fallback markup for rendered Mermaid blocks. */
-  const block = (
-    node: RootContent,
-    context?: IPluginContext,
-  ): string | undefined => {
-    if (
-      node.type !== "code" ||
-      !/(mermaid|mmd|mindmap)/i.test((node as Code).lang ?? "")
-    ) {
-      return undefined;
-    }
-
-    const codeNode = node as Code;
-    const virtualPath = diagramMap.get(codeNode);
-
-    if (virtualPath) {
-      return formatTypstDiagramBlock(
-        virtualPath,
-        options,
-        diagramDimsMap.get(codeNode),
-        context?.pageProps?.orientation,
-      );
-    }
-
-    // Handle failure modes
-    if (failedNodes.has(codeNode)) {
-      return formatDiagramFallback(options.fallbackMode, "Mermaid diagram");
-    }
-
-    return undefined;
   };
 
   const postprocess = (typstSource: string): string => {
@@ -337,7 +223,6 @@ export const mermaidPlugin = (
   return {
     name: "@m2p/mermaid",
     preprocess,
-    block,
     postprocess,
   };
 };

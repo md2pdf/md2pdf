@@ -1,3 +1,4 @@
+import { formatColor } from "typst-dsl";
 import { compileTypstToPdf } from "./compiler";
 import { collectHeadingAnchors, getDefinitions } from "./definitions";
 import { escapeTypstString } from "./escape";
@@ -36,11 +37,6 @@ const DEFAULT_HEADING_STYLES: Record<
   4: { size: "11.5pt", fill: "#334155", weight: "bold" },
   5: { size: "10.5pt", fill: "#334155", weight: "bold" },
   6: { size: "10pt", fill: "#475569", weight: "bold" },
-};
-
-const formatColorExpr = (color: string): string => {
-  const trimmed = color.trim();
-  return trimmed.startsWith("#") ? `rgb("${trimmed}")` : trimmed;
 };
 
 /**
@@ -98,7 +94,7 @@ const buildDocumentPrelude = (pdfProps: IPdfProps): string => {
         : headingOverrides[key];
 
     const size = override?.size ?? base.size;
-    const fill = formatColorExpr(override?.fill ?? base.fill);
+    const fill = formatColor(override?.fill ?? base.fill);
     const weight = override?.weight ?? base.weight;
     const weightExpr =
       typeof weight === "number" ? String(weight) : `"${weight}"`;
@@ -224,22 +220,18 @@ const collectUniquePlugins = (
 };
 
 /**
- * Runs plugin `preprocess` hooks sequentially for `@m2p/html` and concurrently for all others.
+ * Runs plugin `preprocess` hooks sequentially in user-provided plugin order.
  */
 const runPluginPreprocess = async (
   target: IInputMDAST,
   context: IPluginContext,
   rootPlugins: IPlugin[],
-  htmlPreprocessPlugin?: IPlugin,
 ): Promise<void> => {
-  if (htmlPreprocessPlugin?.preprocess) {
-    await htmlPreprocessPlugin.preprocess(target, context);
+  for (const plugin of rootPlugins) {
+    if (plugin.preprocess) {
+      await plugin.preprocess(target, context);
+    }
   }
-  await Promise.all(
-    rootPlugins
-      .filter((p) => p !== htmlPreprocessPlugin && p.preprocess)
-      .map((p) => p.preprocess?.(target, context)),
-  );
 };
 
 /**
@@ -271,27 +263,13 @@ export const toTypst = async (
     collectHeaderFooterRoots(sec.props?.footerAst, headerFooterRoots);
   }
 
-  const htmlPreprocessPlugin = rootPlugins.find(
-    (p) => p.name === "@m2p/html" && p.preprocess,
-  );
-
-  await runPluginPreprocess(
-    astInputs,
-    context,
-    rootPlugins,
-    htmlPreprocessPlugin,
-  );
+  await runPluginPreprocess(astInputs, context, rootPlugins);
   for (const hfRoot of headerFooterRoots) {
     (hfRoot as { data?: Record<string, unknown> }).data = {
       ...(hfRoot as { data?: Record<string, unknown> }).data,
       isHeaderFooter: true,
     };
-    await runPluginPreprocess(
-      hfRoot,
-      context,
-      rootPlugins,
-      htmlPreprocessPlugin,
-    );
+    await runPluginPreprocess(hfRoot, context, rootPlugins);
   }
 
   if (context.shadowFiles) {

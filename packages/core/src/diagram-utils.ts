@@ -1,10 +1,10 @@
 import type { Code, RootContent } from "mdast";
+import { formatColor, image } from "typst-dsl";
 import {
   type AutoLayoutConfig,
   formatTypstAutoPage,
   normalizeAutoLayoutOptions,
 } from "./auto-layout";
-import { escapeTypstString } from "./escape";
 import type { IInputMDAST } from "./types";
 
 /**
@@ -149,28 +149,31 @@ export const formatTypstDiagramBlock = <
     (Boolean(options.forceRotate) ||
       (vbWidth !== undefined &&
         aspectRatio !== undefined &&
-        vbWidth >= 750 &&
-        aspectRatio <= 0.6));
+        vbWidth >= 900 &&
+        aspectRatio <= 0.5));
   const shouldResize =
     layoutCfg.enabled &&
     layoutCfg.autoResize &&
     (Boolean(options.paper) || (vbWidth !== undefined && vbWidth >= 1100));
 
-  const args: string[] = [escapeTypstString(virtualPath)];
-  if (options.maxWidth) {
-    args.push(`width: ${options.maxWidth}`);
-  }
-  if (options.maxHeight && !isWideDiagram) {
-    args.push(`height: ${options.maxHeight}`);
-    if (options.maxWidth) {
-      args.push('fit: "contain"');
-    }
-  }
+  const fitMode =
+    options.maxHeight && !isWideDiagram && options.maxWidth
+      ? ("contain" as const)
+      : undefined;
 
-  let markup = `#image(${args.join(", ")})`;
-  if (options.align && options.align !== "left") {
-    markup = `#align(${options.align})[${markup}]`;
-  }
+  const markup = image(virtualPath, {
+    width: options.maxWidth as `${number}pt` | `${number}%` | undefined,
+    height:
+      options.maxHeight && !isWideDiagram
+        ? (options.maxHeight as `${number}pt` | `${number}%`)
+        : undefined,
+    fit: fitMode,
+    align:
+      options.align && options.align !== "left"
+        ? (options.align as "center" | "right")
+        : undefined,
+  }).toTypst();
+
   if (shouldRotate || shouldResize) {
     return formatTypstAutoPage(markup, {
       ...(shouldRotate ? { flipped: true } : {}),
@@ -226,7 +229,7 @@ export const formatDiagramFallback = (
     return "";
   }
   if (mode === "warn" || mode === "error") {
-    return `[#text(fill: rgb("#b91c1c"))[⚠️ ${label} failed to render]]\n\n`;
+    return `[#text(fill: ${formatColor("#b91c1c")})[⚠️ ${label} failed to render]]\n\n`;
   }
   return undefined;
 };

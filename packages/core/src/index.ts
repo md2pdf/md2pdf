@@ -1,4 +1,7 @@
 // Public Compiler & API Primitives
+
+// Plugin Authoring Helpers
+export * as typstDsl from "typst-dsl";
 export * from "./auto-layout";
 export {
   BACKUP_TYPST_WASM_CDN,
@@ -25,7 +28,6 @@ export {
   normalizeSvgDimensions,
   resolveDiagramCacheConfig,
 } from "./diagram-utils";
-// Plugin Authoring Helpers
 export {
   escapeTypstCode,
   escapeTypstString,

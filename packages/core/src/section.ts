@@ -1,4 +1,5 @@
 import type { Root, RootContent } from "mdast";
+import { formatColor, formatLength } from "typst-dsl";
 import {
   collectHeadingAnchors,
   getDefinitions,
@@ -144,17 +145,6 @@ export const compileHeaderTypst = (
   return formatConditionals(defaultTarget, firstTarget, evenTarget);
 };
 
-const formatTypstLength = (val: string | number): string =>
-  typeof val === "number" ? `${val}pt` : val;
-
-const formatTypstColor = (val: string): string => {
-  const trimmed = val.trim();
-  if (trimmed.startsWith("#")) {
-    return `rgb("${trimmed}")`;
-  }
-  return trimmed;
-};
-
 /**
  * Builds localized Typst `#set page(...)` directives for a section.
  */
@@ -179,10 +169,10 @@ export const buildSectionPageDirectives = (
 
   const sizeParts: string[] = [];
   if (props.width !== undefined) {
-    sizeParts.push(`width: ${formatTypstLength(props.width)}`);
+    sizeParts.push(`width: ${formatLength(props.width)}`);
   }
   if (props.height !== undefined) {
-    sizeParts.push(`height: ${formatTypstLength(props.height)}`);
+    sizeParts.push(`height: ${formatLength(props.height)}`);
   }
   if (props.width === undefined && props.height === undefined) {
     const paper = props.paper || "a4";
@@ -192,7 +182,7 @@ export const buildSectionPageDirectives = (
   let pageDirectives = `${sizeParts.join(", ")}, flipped: ${flipped}, margin: ${marginStr}`;
 
   if (props.fill !== undefined) {
-    pageDirectives += `, fill: ${formatTypstColor(props.fill)}`;
+    pageDirectives += `, fill: ${formatColor(props.fill)}`;
   }
 
   if (props.numbering !== undefined) {
@@ -203,11 +193,11 @@ export const buildSectionPageDirectives = (
   }
 
   if (props.headerAscent !== undefined) {
-    pageDirectives += `, header-ascent: ${formatTypstLength(props.headerAscent)}`;
+    pageDirectives += `, header-ascent: ${formatLength(props.headerAscent)}`;
   }
 
   if (props.footerDescent !== undefined) {
-    pageDirectives += `, footer-descent: ${formatTypstLength(props.footerDescent)}`;
+    pageDirectives += `, footer-descent: ${formatLength(props.footerDescent)}`;
   }
 
   if (props.headerTypst === false || props.headerAst === false) {

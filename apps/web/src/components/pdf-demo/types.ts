@@ -54,3 +54,42 @@ export interface TimingResult {
   sizeKb: number;
   pages: number;
 }
+
+export interface DemoPluginOptions {
+  blockquote: {
+    breakable: boolean;
+  };
+  code: {
+    theme: string;
+    lineNumbers: boolean;
+    languageBadge: boolean;
+    gutterStart: number;
+    fontSize: string;
+    tabSize: number;
+    breakable: boolean;
+  };
+  table: {
+    headerFill: string;
+    striped: boolean;
+    zebraFill: string;
+  };
+  image: {
+    align: "center" | "left" | "right";
+    fit: "contain" | "cover" | "stretch";
+    maxWidth: string;
+    maxHeight: string;
+    errorMode: "warn" | "silent" | "placeholder" | "throw";
+  };
+  mermaid: {
+    align: "center" | "left" | "right";
+    maxWidth: string;
+    transparent: boolean;
+  };
+  chartjs: {
+    align: "center" | "left" | "right";
+    dpi: number;
+    denseRotate: boolean;
+    denseResize: boolean;
+    backgroundColor: string;
+  };
+}

@@ -6,15 +6,12 @@ import {
 import {
   collectCodeNodesByLang,
   createConcurrencyLimiter,
-  formatDiagramFallback,
-  formatTypstDiagramBlock,
   type IInputMDAST,
+  type Image,
   type IPlugin,
-  type IPluginContext,
   resolveDiagramCacheConfig,
 } from "@m2p/core";
 import Chart from "chart.js/auto";
-import type { Code, RootContent } from "mdast";
 import { CHART_LANG_RE, clampScale, prepareChartInput } from "./parser";
 import type { IChartJsPluginOptions, IParsedChartInput } from "./types";
 
@@ -86,18 +83,6 @@ export const chartjsPlugin = (
   const maxAgeMinutes = options.maxAgeMinutes ?? 30 * 24 * 60;
   let cleanupDone = false;
 
-  const chartMap = new WeakMap<Code, string>();
-  const chartDimsMap = new WeakMap<
-    Code,
-    {
-      aspectRatio?: number;
-      vbWidth?: number;
-      denseRotate?: boolean;
-      denseResize?: boolean;
-    }
-  >();
-  const failedNodes = new WeakSet<Code>();
-
   let counter = 0;
 
   /** Renders a Chart.js spec via custom renderer or browser Canvas, checking memory cache first. */
@@ -136,21 +121,30 @@ export const chartjsPlugin = (
     },
   );
 
-  /** Pre-renders all Chart.js blocks concurrently into virtual PNG shadow files. */
-  const preprocess = async (
-    astInputs: IInputMDAST,
-    context: IPluginContext,
-  ): Promise<void> => {
-    if (!context.shadowFiles) {
-      context.shadowFiles = {};
-    }
-    const shadowFiles = context.shadowFiles;
+  /** Pre-renders Chart.js blocks into PNG `imageBuffer` nodes for `@m2p/image`. */
+  const preprocess = async (astInputs: IInputMDAST): Promise<void> => {
     const codeNodes = collectCodeNodesByLang(astInputs, CHART_LANG_RE);
 
     const limit = createConcurrencyLimiter(options.concurrency ?? 4);
     await Promise.all(
       codeNodes.map((node) =>
         limit(async () => {
+          const applyFailureFallback = () => {
+            if (options.fallbackMode === "warn") {
+              Object.assign(node, {
+                type: "paragraph",
+                children: [
+                  {
+                    type: "text",
+                    value: "[⚠️ Chart.js diagram could not be rendered]",
+                  },
+                ],
+              });
+            } else if (options.fallbackMode === "silent") {
+              Object.assign(node, { type: "paragraph", children: [] });
+            }
+          };
+
           try {
             const parsed = prepareChartInput(
               node.value || "",
@@ -167,60 +161,50 @@ export const chartjsPlugin = (
             });
             const bytes = await cachedRenderPng(payload);
             if (bytes?.length) {
-              const virtualPath = `/chartjs/chart_${counter++}.png`;
-              shadowFiles[virtualPath] = bytes;
-              chartMap.set(node, virtualPath);
-              chartDimsMap.set(node, {
-                aspectRatio: parsed.height / parsed.width,
-                vbWidth: parsed.width,
-                denseRotate: parsed.denseRotate,
-                denseResize: parsed.denseResize,
+              const titleText = (
+                parsed.config.options as
+                  | { plugins?: { title?: { text?: string | string[] } } }
+                  | undefined
+              )?.plugins?.title?.text;
+              const alt =
+                typeof titleText === "string"
+                  ? titleText
+                  : Array.isArray(titleText)
+                    ? titleText.join(" ")
+                    : "Chart";
+              const imageNode: Image = {
+                type: "image",
+                url: `chartjs://chart-${counter++}.png`,
+                alt,
+                data: {
+                  ...(node.data as Record<string, unknown> | undefined),
+                  imageBuffer: bytes,
+                  imageType: "png",
+                  isDiagram: true,
+                  vbWidth: parsed.width,
+                  aspectRatio: parsed.height / parsed.width,
+                  forceRotate: parsed.denseRotate,
+                  paper: parsed.denseResize ? "a3" : undefined,
+                  align: options.align,
+                  maxWidth: options.maxWidth,
+                  maxHeight: options.maxHeight,
+                  autoRotate: options.autoRotate,
+                  autoLayout: options.autoLayout,
+                } as Image["data"],
+              };
+              Object.assign(node, {
+                type: "paragraph",
+                children: [imageNode],
               });
               return;
             }
-            failedNodes.add(node);
+            applyFailureFallback();
           } catch {
-            failedNodes.add(node);
+            applyFailureFallback();
           }
         }),
       ),
     );
-  };
-
-  /** Emits Typst `#image(...)` or fallback markup for rendered Chart.js blocks. */
-  const block = (
-    node: RootContent,
-    context?: IPluginContext,
-  ): string | undefined => {
-    if (
-      node.type !== "code" ||
-      !CHART_LANG_RE.test((node as Code).lang ?? "")
-    ) {
-      return undefined;
-    }
-
-    const codeNode = node as Code;
-    const virtualPath = chartMap.get(codeNode);
-
-    if (virtualPath) {
-      const dims = chartDimsMap.get(codeNode);
-      return formatTypstDiagramBlock(
-        virtualPath,
-        {
-          ...options,
-          forceRotate: dims?.denseRotate,
-          paper: dims?.denseResize ? "a3" : undefined,
-        },
-        dims,
-        context?.pageProps?.orientation,
-      );
-    }
-
-    if (failedNodes.has(codeNode)) {
-      return formatDiagramFallback(options.fallbackMode, "Chart.js diagram");
-    }
-
-    return undefined;
   };
 
   /** Performs periodic persistent cache cleanup after Typst compilation. */
@@ -240,7 +224,6 @@ export const chartjsPlugin = (
   return {
     name: "@m2p/chartjs",
     preprocess,
-    block,
     postprocess,
   };
 };

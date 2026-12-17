@@ -1,8 +1,9 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: Use of any is ok for test files */
 
 import { toTypst } from "@m2p/core";
-import type { Code, Root } from "mdast";
+import type { Code, Paragraph, Root } from "mdast";
 import { describe, expect, it, vi } from "vitest";
+import { imagePlugin } from "../../image/src";
 import {
   mermaidNodePlugin,
   mermaidPlugin,
@@ -15,7 +16,7 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const plugin = mermaidPlugin();
     expect(plugin.name).toBe("@m2p/mermaid-node");
     expect(typeof plugin.preprocess).toBe("function");
-    expect(typeof plugin.block).toBe("function");
+    expect(plugin.block).toBeUndefined();
     expect(typeof plugin.postprocess).toBe("function");
     expect(mermaidNodePlugin).toBe(mermaidPlugin);
     expect(nodeMermaidPlugin).toBe(mermaidPlugin);
@@ -38,16 +39,16 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
       ],
     };
 
-    const context: any = { shadowFiles: {} };
+    const context: any = {};
     await plugin.preprocess?.(ast, context);
 
-    expect(Object.keys(context.shadowFiles).length).toBe(0);
-    expect(plugin.block?.(ast.children[0] as Code, context)).toBeUndefined();
-    expect(plugin.block?.(ast.children[1] as any, context)).toBeUndefined();
+    expect(ast.children[0].type).toBe("code");
+    expect(ast.children[1].type).toBe("paragraph");
   });
 
-  it("renders a valid Mermaid flowchart to SVG, populates shadowFiles, and emits #align/#image", async () => {
+  it("renders a valid Mermaid flowchart to paragraph -> svg and emits #align/#image via imagePlugin", async () => {
     const plugin = mermaidPlugin();
+    const imgPlugin = imagePlugin({ cacheConfig: { cacheMode: "memory" } });
     const mermaidCode: Code = {
       type: "code",
       lang: "mermaid",
@@ -61,19 +62,23 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const context: any = {};
     await plugin.preprocess?.(ast, context);
 
-    expect(context.shadowFiles).toBeDefined();
+    const pNode = ast.children[0] as Paragraph;
+    expect(pNode.type).toBe("paragraph");
+    const svgNode = pNode.children[0] as any;
+    expect(svgNode.type).toBe("svg");
+
+    expect(svgNode.value).toContain("<svg");
+    expect(svgNode.value).not.toContain("var(--_text)");
+    expect(svgNode.value).not.toContain("var(--_node-fill)");
+
+    await imgPlugin.preprocess?.(ast, context);
     const keys = Object.keys(context.shadowFiles);
     expect(keys.length).toBe(1);
-    expect(keys[0]).toMatch(/^\/mermaid\/diagram_\d+\.svg$/);
+    expect(keys[0]).toMatch(/^\/images\/img_\d+\.svg$/);
 
-    const svgString = new TextDecoder().decode(context.shadowFiles[keys[0]]);
-    expect(svgString).toContain("<svg");
-    expect(svgString).not.toContain("var(--_text)");
-    expect(svgString).not.toContain("var(--_node-fill)");
-
-    const typstBlock = plugin.block?.(mermaidCode, context);
-    expect(typstBlock).toBeDefined();
-    expect(typstBlock).toContain(
+    const typstInline = imgPlugin.inline?.(svgNode, context);
+    expect(typstInline).toBeDefined();
+    expect(typstInline).toContain(
       `#align(center)[#image("${keys[0]}", width: 100%, height: 80%, fit: "contain")]`,
     );
   });
@@ -93,11 +98,11 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const context: any = {};
     await plugin.preprocess?.(ast, context);
 
-    const keys = Object.keys(context.shadowFiles);
-    expect(keys.length).toBe(1);
-    expect(plugin.block?.(mmdNode, context)).toContain(
-      "#align(center)[#image(",
-    );
+    const pNode = ast.children[0] as Paragraph;
+    expect(pNode.type).toBe("paragraph");
+    const svgNode = pNode.children[0] as any;
+    expect(svgNode.type).toBe("svg");
+    expect(svgNode.value).toContain("<svg");
   });
 
   it("auto-prefixes mindmap blocks and supports custom renderer", async () => {
@@ -120,40 +125,52 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     await plugin.preprocess?.(ast, context);
 
     expect(renderer).toHaveBeenCalledTimes(1);
-    const keys = Object.keys(context.shadowFiles);
-    expect(keys.length).toBe(1);
-    expect(plugin.block?.(mindmapNode, context)).toContain(
-      "#align(center)[#image(",
-    );
+    const pNode = ast.children[0] as Paragraph;
+    expect(pNode.type).toBe("paragraph");
+    const svgNode = pNode.children[0] as any;
+    expect(svgNode.type).toBe("svg");
+    expect(svgNode.value).toContain("Mindmap");
   });
 
-  it("respects align, maxWidth, and maxHeight options", async () => {
-    const node: Code = {
-      type: "code",
-      lang: "mermaid",
-      value: "graph TD\n  A --> B\n  B --> C\n  C --> D",
-    };
-    const ast: Root = { type: "root", children: [node] };
+  it("respects align, maxWidth, and maxHeight options via imagePlugin", async () => {
+    const mkAst = (): Root => ({
+      type: "root",
+      children: [
+        {
+          type: "code",
+          lang: "mermaid",
+          value: "graph TD\n  A --> B\n  B --> C\n  C --> D",
+        },
+      ],
+    });
 
     const pluginLeft = mermaidPlugin({
       align: "left",
       maxWidth: "80%",
       maxHeight: "300pt",
     });
+    const imgLeft = imagePlugin({ cacheConfig: { cacheMode: "memory" } });
+    const astLeft = mkAst();
     const ctxLeft: any = {};
-    await pluginLeft.preprocess?.(ast, ctxLeft);
-    const typstLeft = pluginLeft.block?.(node, ctxLeft);
+    await pluginLeft.preprocess?.(astLeft, ctxLeft);
+    await imgLeft.preprocess?.(astLeft, ctxLeft);
+    const svgLeft = (astLeft.children[0] as Paragraph).children[0] as any;
+    const typstLeft = imgLeft.inline?.(svgLeft, ctxLeft);
 
     expect(typstLeft).toBeDefined();
     expect(typstLeft).not.toContain("#align(");
-    expect(typstLeft).toContain('#image("/mermaid/diagram_');
+    expect(typstLeft).toContain('#image("/images/img_');
     expect(typstLeft).toContain("width: 80%");
     expect(typstLeft).toContain("height: 300pt");
 
     const pluginRight = mermaidPlugin({ align: "right", maxWidth: "400pt" });
+    const imgRight = imagePlugin({ cacheConfig: { cacheMode: "memory" } });
+    const astRight = mkAst();
     const ctxRight: any = {};
-    await pluginRight.preprocess?.(ast, ctxRight);
-    const typstRight = pluginRight.block?.(node, ctxRight);
+    await pluginRight.preprocess?.(astRight, ctxRight);
+    await imgRight.preprocess?.(astRight, ctxRight);
+    const svgRight = (astRight.children[0] as Paragraph).children[0] as any;
+    const typstRight = imgRight.inline?.(svgRight, ctxRight);
 
     expect(typstRight).toContain("#align(right)[#image(");
     expect(typstRight).toContain("width: 400pt");
@@ -172,9 +189,8 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const context: any = {};
     await plugin.preprocess?.(ast, context);
 
-    const keys = Object.keys(context.shadowFiles);
-    expect(keys.length).toBe(1);
-    const svg = new TextDecoder().decode(context.shadowFiles[keys[0]]);
+    const pNode = ast.children[0] as Paragraph;
+    const svg = (pNode.children[0] as any).value as string;
     expect(svg).toContain("<svg");
     expect(svg).not.toContain('viewBox="0 0 0 0"');
     expect(svg).toContain("Server API");
@@ -192,8 +208,8 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const context: any = {};
     await plugin.preprocess?.(ast, context);
 
-    const keys = Object.keys(context.shadowFiles);
-    const svg = new TextDecoder().decode(context.shadowFiles[keys[0]]);
+    const pNode = ast.children[0] as Paragraph;
+    const svg = (pNode.children[0] as any).value as string;
     expect(svg).toContain('data-shape="state-start"');
     expect(svg).toContain('data-shape="state-end"');
     expect(svg).toContain('stroke-width="1"');
@@ -216,8 +232,8 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const context: any = {};
     await darkPlugin.preprocess?.(ast, context);
 
-    const keys = Object.keys(context.shadowFiles);
-    const svg = new TextDecoder().decode(context.shadowFiles[keys[0]]);
+    const svg = ((ast.children[0] as Paragraph).children[0] as any)
+      .value as string;
     expect(svg).toContain("<svg");
     expect(svg).toContain("Fira Code");
     expect(svg).toContain("background");
@@ -252,7 +268,8 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
 
     expect(renderer).toHaveBeenCalledTimes(1);
     expect(cache.size).toBe(1);
-    expect(Object.keys(context.shadowFiles).length).toBe(2);
+    expect((ast.children[0] as Paragraph).type).toBe("paragraph");
+    expect((ast.children[1] as Paragraph).type).toBe("paragraph");
   });
 
   it("recovers via fixMermaid when initial render fails", async () => {
@@ -269,43 +286,49 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const context: any = {};
     await plugin.preprocess?.(ast, context);
 
-    const keys = Object.keys(context.shadowFiles);
-    expect(keys.length).toBe(1);
-    const svg = new TextDecoder().decode(context.shadowFiles[keys[0]]);
+    const pNode = ast.children[0] as Paragraph;
+    expect(pNode.type).toBe("paragraph");
+    const svg = (pNode.children[0] as any).value as string;
     expect(svg).toContain("<svg");
   });
 
   it("handles fallbackMode: 'code', 'empty', and 'error' on render failure", async () => {
-    const brokenNode: Code = {
-      type: "code",
-      lang: "mermaid",
-      value: "invalid-mermaid-syntax",
-    };
-    const ast: Root = { type: "root", children: [brokenNode] };
+    const mkBrokenAst = (): Root => ({
+      type: "root",
+      children: [
+        {
+          type: "code",
+          lang: "mermaid",
+          value: "invalid-mermaid-syntax",
+        },
+      ],
+    });
 
-    // "code" fallback (default) returns undefined so core renders standard code block
+    // "code" fallback (default) leaves node as code so core/codePlugin renders it
     const codePlugin = mermaidPlugin({ fallbackMode: "code" });
-    const ctxCode: any = {};
-    await codePlugin.preprocess?.(ast, ctxCode);
-    expect(Object.keys(ctxCode.shadowFiles).length).toBe(0);
-    expect(codePlugin.block?.(brokenNode, ctxCode)).toBeUndefined();
+    const astCode = mkBrokenAst();
+    await codePlugin.preprocess?.(astCode, {} as any);
+    expect(astCode.children[0].type).toBe("code");
 
-    // "empty" fallback drops the diagram
+    // "empty" fallback drops the diagram content (empty paragraph)
     const emptyPlugin = mermaidPlugin({ fallbackMode: "empty" });
-    const ctxEmpty: any = {};
-    await emptyPlugin.preprocess?.(ast, ctxEmpty);
-    expect(emptyPlugin.block?.(brokenNode, ctxEmpty)).toBe("");
+    const astEmpty = mkBrokenAst();
+    await emptyPlugin.preprocess?.(astEmpty, {} as any);
+    expect((astEmpty.children[0] as Paragraph).type).toBe("paragraph");
+    expect((astEmpty.children[0] as Paragraph).children).toHaveLength(0);
 
-    // "error" fallback emits styled Typst error callout
+    // "error" fallback emits styled error text node
     const errorPlugin = mermaidPlugin({ fallbackMode: "error" });
-    const ctxError: any = {};
-    await errorPlugin.preprocess?.(ast, ctxError);
-    expect(errorPlugin.block?.(brokenNode, ctxError)).toContain(
-      "Mermaid diagram failed to render",
+    const astError = mkBrokenAst();
+    await errorPlugin.preprocess?.(astError, {} as any);
+    const errP = astError.children[0] as Paragraph;
+    expect(errP.type).toBe("paragraph");
+    expect((errP.children[0] as any).value).toContain(
+      "⚠️ Mermaid diagram could not be rendered",
     );
   });
 
-  it("supports multi-section SectionNode Root and integrates with toTypst", async () => {
+  it("supports multi-section SectionNode Root and integrates with toTypst via imagePlugin", async () => {
     const ast1: Root = {
       type: "root",
       children: [
@@ -330,13 +353,16 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
       } as unknown as Root,
       pdfProps,
       {
-        plugins: [mermaidPlugin()],
+        plugins: [
+          mermaidPlugin(),
+          imagePlugin({ cacheConfig: { cacheMode: "memory" } }),
+        ],
       },
     );
 
     expect(Object.keys(pdfProps.shadowFiles).length).toBe(2);
-    expect(typst).toContain('#align(center)[#image("/mermaid/diagram_0.svg"');
-    expect(typst).toContain('#align(center)[#image("/mermaid/diagram_1.svg"');
+    expect(typst).toContain('#align(center)[#image("/images/img_0.svg"');
+    expect(typst).toContain('#align(center)[#image("/images/img_1.svg"');
   });
 
   it("auto-rotates wide diagrams and omits height for wide SVGs while using fit: contain for tall ones", async () => {
@@ -360,22 +386,30 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
           ? '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" width="100%"></svg>'
           : '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"></svg>',
     });
+    const imgPlugin = imagePlugin({ cacheConfig: { cacheMode: "memory" } });
 
     const ctx: any = { pageProps: { orientation: "portrait" } };
     await plugin.preprocess?.(ast, ctx);
+    await imgPlugin.preprocess?.(ast, ctx);
 
     const wideSvg = new TextDecoder().decode(
-      ctx.shadowFiles["/mermaid/diagram_0.svg"],
+      ctx.shadowFiles["/images/img_0.svg"],
     );
     expect(wideSvg).toContain('width="1200"');
     expect(wideSvg).toContain('height="400"');
     expect(wideSvg).not.toContain('width="100%"');
 
-    const wideTypst = plugin.block?.(wideNode, ctx);
+    const wideTypst = imgPlugin.inline?.(
+      (ast.children[0] as Paragraph).children[0] as any,
+      ctx,
+    );
     expect(wideTypst).toContain("#page(flipped: true, margin: 1.5cm)[");
     expect(wideTypst).not.toContain("height:");
 
-    const tallTypst = plugin.block?.(tallNode, ctx);
+    const tallTypst = imgPlugin.inline?.(
+      (ast.children[1] as Paragraph).children[0] as any,
+      ctx,
+    );
     expect(tallTypst).not.toContain("#page(flipped: true");
     expect(tallTypst).toContain('width: 100%, height: 80%, fit: "contain"');
   });

@@ -1,5 +1,12 @@
 # @m2p/emoji
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies [[`770080a`](https://github.com/md2pdf/md2pdf/commit/770080a34981d3aa407c1ea8ff2bffd9aae8339d), [`770080a`](https://github.com/md2pdf/md2pdf/commit/770080a34981d3aa407c1ea8ff2bffd9aae8339d)]:
+  - @m2p/core@0.5.0
+
 ## 0.1.3
 
 ### Patch Changes

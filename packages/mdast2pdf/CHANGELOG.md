@@ -1,5 +1,27 @@
 # mdast2pdf
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [[`770080a`](https://github.com/md2pdf/md2pdf/commit/770080a34981d3aa407c1ea8ff2bffd9aae8339d), [`770080a`](https://github.com/md2pdf/md2pdf/commit/770080a34981d3aa407c1ea8ff2bffd9aae8339d)]:
+  - @m2p/core@0.5.0
+  - @m2p/code@0.4.0
+  - @m2p/image@0.2.0
+  - @m2p/mermaid@0.2.0
+  - @m2p/mermaid-node@0.4.0
+  - @m2p/chartjs@0.3.0
+  - @m2p/table@0.2.1
+  - @m2p/html@0.1.4
+  - @m2p/chartjs-node@0.1.2
+  - @m2p/emoji@0.1.4
+  - @m2p/frontmatter@0.1.4
+  - @m2p/html-node@0.1.4
+  - @m2p/image-node@0.1.4
+  - @m2p/list@0.1.4
+  - @m2p/math@0.1.4
+  - @m2p/math-wasm@0.1.5
+
 ## 0.2.1
 
 ### Patch Changes

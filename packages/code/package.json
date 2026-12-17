@@ -42,7 +42,8 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
-    "@m2p/core": "workspace:*"
+    "@m2p/core": "workspace:*",
+    "typst-dsl": "workspace:*"
   },
   "devDependencies": {
     "@types/mdast": "^4.0.4",

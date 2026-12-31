@@ -1,5 +1,19 @@
 # @m2p/core
 
+## 0.7.0
+
+### Minor Changes
+
+- [#12](https://github.com/md2pdf/md2pdf/pull/12) [`076de6a`](https://github.com/md2pdf/md2pdf/commit/076de6aaa631de983fef666ff1b67bf1decb6146) Thanks [@mayank1513](https://github.com/mayank1513)! - Add opt-in `autoDropMargins`, `autoDropHeader`, and `autoDropFooter` options (all default `false`) to `AutoLayoutOptions` for reclaiming space on rotated/resized overflow pages.
+
+- [#12](https://github.com/md2pdf/md2pdf/pull/12) [`80a7b95`](https://github.com/md2pdf/md2pdf/commit/80a7b9568ce8d766e7cb310e1abf578f34c38d21) Thanks [@mayank1513](https://github.com/mayank1513)! - Support `thematicBreak: "none"` to omit Markdown thematic breaks (`---`) from generated Typst/PDF output, and lower the default header/footer font size to `7pt`.
+
+### Patch Changes
+
+- [#12](https://github.com/md2pdf/md2pdf/pull/12) [`9946f38`](https://github.com/md2pdf/md2pdf/commit/9946f38b7af80abf894ebb064aef6cd9216d0475) Thanks [@mayank1513](https://github.com/mayank1513)! - Replace `@myriaddreamin/typst.ts`'s `loadFonts` (which unconditionally calls `new Function(...)`) with a CSP-safe `beforeBuild` hook so browser PDF compilation works under strict CSP without `'unsafe-eval'`.
+
+- [#12](https://github.com/md2pdf/md2pdf/pull/12) [`076de6a`](https://github.com/md2pdf/md2pdf/commit/076de6aaa631de983fef666ff1b67bf1decb6146) Thanks [@mayank1513](https://github.com/mayank1513)! - Extract median SVG `font-size` for smarter landscape rotation on dense wide diagrams, prevent upscaling small SVGs past natural size (`vbWidth * 0.75pt`), and apply `height: maxHeight ?? "80%"` with `fit: "contain"` on rotated/resized pages so headings, diagrams, and captions stay on the same page without vertical clipping.
+
 ## 0.6.0
 
 ### Minor Changes

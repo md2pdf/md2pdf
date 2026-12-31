@@ -1,5 +1,13 @@
 # @m2p/image
 
+## 0.2.2
+
+### Patch Changes
+
+- [#12](https://github.com/md2pdf/md2pdf/pull/12) [`076de6a`](https://github.com/md2pdf/md2pdf/commit/076de6aaa631de983fef666ff1b67bf1decb6146) Thanks [@mayank1513](https://github.com/mayank1513)! - Extract median SVG `font-size` for smarter landscape rotation on dense wide diagrams, prevent upscaling small SVGs past natural size (`vbWidth * 0.75pt`), and apply `height: maxHeight ?? "80%"` with `fit: "contain"` on rotated/resized pages so headings, diagrams, and captions stay on the same page without vertical clipping.
+- Updated dependencies [[`076de6a`](https://github.com/md2pdf/md2pdf/commit/076de6aaa631de983fef666ff1b67bf1decb6146), [`9946f38`](https://github.com/md2pdf/md2pdf/commit/9946f38b7af80abf894ebb064aef6cd9216d0475), [`076de6a`](https://github.com/md2pdf/md2pdf/commit/076de6aaa631de983fef666ff1b67bf1decb6146), [`80a7b95`](https://github.com/md2pdf/md2pdf/commit/80a7b9568ce8d766e7cb310e1abf578f34c38d21)]:
+  - @m2p/core@0.7.0
+
 ## 0.2.1
 
 ### Patch Changes

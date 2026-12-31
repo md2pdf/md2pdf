@@ -1,5 +1,13 @@
 # @m2p/table
 
+## 0.2.3
+
+### Patch Changes
+
+- [#12](https://github.com/md2pdf/md2pdf/pull/12) [`1ca60d8`](https://github.com/md2pdf/md2pdf/commit/1ca60d810727b56815f1811bde763b6c6bc625cb) Thanks [@mayank1513](https://github.com/mayank1513)! - Render tables inside document headers and footers as borderless, unshaded, zero-inset layout tables while preserving Markdown column alignments.
+- Updated dependencies [[`076de6a`](https://github.com/md2pdf/md2pdf/commit/076de6aaa631de983fef666ff1b67bf1decb6146), [`9946f38`](https://github.com/md2pdf/md2pdf/commit/9946f38b7af80abf894ebb064aef6cd9216d0475), [`076de6a`](https://github.com/md2pdf/md2pdf/commit/076de6aaa631de983fef666ff1b67bf1decb6146), [`80a7b95`](https://github.com/md2pdf/md2pdf/commit/80a7b9568ce8d766e7cb310e1abf578f34c38d21)]:
+  - @m2p/core@0.7.0
+
 ## 0.2.2
 
 ### Patch Changes

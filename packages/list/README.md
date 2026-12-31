@@ -96,6 +96,8 @@ Creates an `@m2p/core` plugin that intercepts `list` MDAST nodes in the `block` 
 | `bulletMarker`  | `string \| string[]` | `["•", "◦", "▪"]`                                               | Bullet marker(s) for unordered lists; arrays cycle by nesting depth.                            |
 | `enumNumbering` | `string \| string[]` | `"1."`                                                          | Typst numbering pattern(s) for ordered lists (e.g. `"1."`, `"a)"`); arrays cycle by depth.      |
 | `taskSymbols`   | `ITaskSymbols`       | `{ checked: '#text(fill: rgb("#16a34a"))[☑]', unchecked: "☐" }` | Custom Typst markup or symbols for GFM task list checkboxes (`checked` and `unchecked` states). |
+| `indent`        | `string`             | `undefined`                                                     | Base list indentation passed to Typst `#list(indent: ...)` / `#enum(indent: ...)`.              |
+| `bodyIndent`    | `string`             | `undefined`                                                     | Space between marker/number and item body passed to Typst `body-indent`.                        |
 
 ### Exported Constants
 

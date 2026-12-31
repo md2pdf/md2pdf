@@ -19,6 +19,8 @@ export interface IAutoLayoutPageSpec {
   flipped?: boolean;
   paper?: string;
   margin?: string;
+  header?: string | false;
+  footer?: string | false;
 }
 
 export interface AutoLayoutOptions<TNode extends RootContent = RootContent> {
@@ -30,6 +32,12 @@ export interface AutoLayoutOptions<TNode extends RootContent = RootContent> {
   autoRotate?: boolean;
   /** Step up paper size (e.g. `"a3"`) when landscape still overflows. @default false */
   autoResize?: boolean;
+  /** Reduce page margins on auto-rotated/resized overflow pages (`true` = `"0.5cm"`, or explicit Typst length). @default false */
+  autoDropMargins?: boolean | string;
+  /** Suppress the page header on auto-rotated/resized overflow pages (`header: none`). @default false */
+  autoDropHeader?: boolean;
+  /** Suppress the page footer on auto-rotated/resized overflow pages (`footer: none`). @default false */
+  autoDropFooter?: boolean;
   /** Minimum columns before font scaling activates (tables). @default 7 */
   scaleThreshold?: number;
   /** Minimum columns before landscape rotation activates (tables). @default 10 */
@@ -70,6 +78,9 @@ export const normalizeAutoLayoutOptions = <TNode extends RootContent>(
     | "autoScaleFont"
     | "autoRotate"
     | "autoResize"
+    | "autoDropMargins"
+    | "autoDropHeader"
+    | "autoDropFooter"
     | "scaleThreshold"
     | "rotateThreshold"
     | "resizeThreshold"
@@ -83,6 +94,9 @@ export const normalizeAutoLayoutOptions = <TNode extends RootContent>(
     autoScaleFont: defaults?.autoScaleFont ?? true,
     autoRotate: defaults?.autoRotate ?? true,
     autoResize: defaults?.autoResize ?? false,
+    autoDropMargins: defaults?.autoDropMargins ?? false,
+    autoDropHeader: defaults?.autoDropHeader ?? false,
+    autoDropFooter: defaults?.autoDropFooter ?? false,
     scaleThreshold: defaults?.scaleThreshold ?? DEFAULT_SCALE_THRESHOLD,
     rotateThreshold: defaults?.rotateThreshold ?? DEFAULT_ROTATE_THRESHOLD,
     resizeThreshold: defaults?.resizeThreshold ?? DEFAULT_RESIZE_THRESHOLD,
@@ -136,6 +150,9 @@ export const normalizeAutoLayoutOptions = <TNode extends RootContent>(
     autoScaleFont: config.autoScaleFont ?? base.autoScaleFont,
     autoRotate: config.autoRotate ?? base.autoRotate,
     autoResize: config.autoResize ?? base.autoResize,
+    autoDropMargins: config.autoDropMargins ?? base.autoDropMargins,
+    autoDropHeader: config.autoDropHeader ?? base.autoDropHeader,
+    autoDropFooter: config.autoDropFooter ?? base.autoDropFooter,
     scaleThreshold: config.scaleThreshold ?? base.scaleThreshold,
     rotateThreshold: config.rotateThreshold ?? base.rotateThreshold,
     resizeThreshold: config.resizeThreshold ?? base.resizeThreshold,
@@ -153,6 +170,8 @@ export const formatTypstAutoPage = (
   spec: IAutoLayoutPageSpec,
 ): string => {
   const args: string[] = [];
+  if (spec.header === false) args.push("header: none");
+  if (spec.footer === false) args.push("footer: none");
   if (spec.paper) args.push(`paper: "${spec.paper}"`);
   if (spec.flipped) args.push("flipped: true");
   args.push(`margin: ${spec.margin ?? "1.5cm"}`);

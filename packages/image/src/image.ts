@@ -45,6 +45,7 @@ interface ISvgVirtualInfo {
   virtualPath: string;
   aspectRatio?: number;
   vbWidth?: number;
+  fontSizePx?: number;
 }
 
 interface IPreprocessState {
@@ -193,6 +194,7 @@ const registerSvgNode = async (
         virtualPath,
         aspectRatio: normalized.aspectRatio,
         vbWidth: normalized.vbWidth,
+        fontSizePx: normalized.fontSizePx,
       });
       return;
     }
@@ -204,6 +206,7 @@ const registerSvgNode = async (
     virtualPath,
     aspectRatio: normalized.aspectRatio,
     vbWidth: normalized.vbWidth,
+    fontSizePx: normalized.fontSizePx,
   });
 };
 
@@ -508,7 +511,11 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
       return formatTypstDiagramBlock(
         svgInfo.virtualPath,
         buildDiagramFormatOptions(nodeData, options),
-        { aspectRatio: svgInfo.aspectRatio, vbWidth: svgInfo.vbWidth },
+        {
+          aspectRatio: svgInfo.aspectRatio,
+          vbWidth: svgInfo.vbWidth,
+          fontSizePx: svgInfo.fontSizePx,
+        },
         context?.pageProps?.orientation,
       ).trimEnd();
     }

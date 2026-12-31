@@ -30,6 +30,7 @@
 - **Repeating Multi-Page Headers**: Wraps header cells in `table.header(...)` when `repeatHeader` is enabled (default `true`).
 - **Flexible Column Widths**: Supports `"1fr"`, `"auto"`, or per-column width arrays (`["25%", 120, "1fr"]`).
 - **Customizable Borders & Padding**: Configurable `stroke` and CSS-shorthand or structured `inset` (e.g. `"6pt 8pt"` -> `(x: 8pt, y: 6pt)`).
+- **Header/Footer Layout Tables**: Tables rendered inside document headers or footers automatically strip borders, fills, padding, bold headers, and `table.header(...)` while preserving Markdown column alignments.
 - **Full Inline Formatting**: Processes cell inline children (bold, italic, inline code, links, etc.) via `@m2p/core`'s `processInlineChildren`.
 
 ---

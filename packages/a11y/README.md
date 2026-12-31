@@ -19,34 +19,36 @@
   <img alt="license" src="https://img.shields.io/npm/l/@m2p/a11y" />
 </p>
 
-> @m2p/a11y: 
+> @m2p/a11y: Opt-in accessibility plugin for `@m2p/core` — enriches PDF accessibility metadata (`lang`, `title`, fallback `alt` text, bare URL cleanup, heading normalization) and audits MDAST content for `PDF/UA-1` and WCAG issues.
 
 ---
 
 ## ✨ Why @m2p/a11y?
 
-- 
-- 
+- **Enriches output automatically**: Normalizes BCP-47 `lang` (`en_US` → `en-US`), derives missing `pdfProps.title` from frontmatter or H1, cleans/truncates bare URLs (`https://ok.com/` → `ok.com`), populates fallback `alt` text on generated visuals, marks decorative images, and optionally normalizes skipped headings.
+- **Audits before export**: Reports missing titles/languages, empty/skipped headings, missing/filename alt text, empty/generic/bare-URL links, empty table header cells, and WCAG 2.1 contrast ratio failures via `onIssue`, `onReport`, or `strict` mode.
 
 ---
 
 ## 📦 Installation
 
 ```bash
-$ pnpm add @m2p/a11y
+$ pnpm add @m2p/core @m2p/a11y
 ```
 
 **_or_**
 
 ```bash
-$ npm install @m2p/a11y
+$ npm install @m2p/core @m2p/a11y
 ```
 
 **_or_**
 
 ```bash
-$ yarn add @m2p/a11y
+$ yarn add @m2p/core @m2p/a11y
 ```
+
+> `@m2p/core` is a peer dependency (`>=0.7.0 <1.0.0`). Umbrella packages (`mdast2pdf`, `@m2p/remark-pdf`, `@m2p/remark-pdf-node`, `@m2p/md2pdf`, `@m2p/cli`) already include `@m2p/core` and expose `a11y` as an opt-in option.
 
 
 ## License

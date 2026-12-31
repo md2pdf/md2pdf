@@ -1,0 +1,36 @@
+---
+title: Accessibility & PDF/UA
+description: Enrich PDF accessibility metadata and audit Markdown trees against PDF/UA-1 and WCAG rules with @m2p/a11y.
+---
+
+`@m2p/a11y` combines **automatic metadata/AST enhancements** with **structured auditing** before Typst PDF compilation.
+
+## Rules Reported
+
+| Rule ID | Default Severity | Trigger |
+| :--- | :--- | :--- |
+| `missing-title` | `warning` | `pdfProps.title` is unset after frontmatter / H1 derivation |
+| `missing-lang` | `warning` | Neither `options.lang`, `pdfProps.lang`, nor frontmatter `lang` is set |
+| `empty-heading` | `warning` | Heading has no visible text |
+| `skipped-heading` | `warning` | Heading level jumps by more than 1 (when `normalizeHeadings: false`) |
+| `missing-alt` | `error` | Image or visual lacks alt text and is not marked decorative |
+| `filename-alt` | `warning` | Image alt text looks like a raw filename (e.g. `IMG_1234.png`) |
+| `empty-link-text` | `error` | Link has no visible text |
+| `generic-link-text` | `warning` | Link uses vague labels (`"click here"`, `"here"`, `"read more"`, etc.) |
+| `bare-url-link` | `info` | Deep/truncated bare URL link (suppressed with `allowBareUrls: true`) |
+| `empty-table-header` | `warning` | First row of a table contains an empty cell |
+| `low-contrast` | `warning` | Configured `contrastPairs` entry fails its WCAG ratio (`4.5:1` default) |
+
+## Usage with `pdfStandards`
+
+```ts
+import { toPdf } from "@m2p/core";
+import { a11yPlugin } from "@m2p/a11y";
+
+const pdfBytes = await toPdf(
+  mdast,
+  { lang: "en-US", pdfStandards: ["ua-1", "a-2b"] },
+  {},
+  { plugins: [a11yPlugin({ lang: "en-US", normalizeHeadings: true })] },
+);
+```

@@ -1,1 +1,35 @@
-export const a11y = () => {};
+import {
+  type A11yDocumentMeta,
+  type A11yIssue,
+  type A11yPluginOptions,
+  type A11yRuleId,
+  type A11ySeverity,
+  auditMdastA11y,
+  type ContrastPair,
+  computeContrastRatio,
+} from "@m2d/a11y";
+import type { IPlugin } from "@m2p/core";
+
+export {
+  type A11yDocumentMeta,
+  type A11yIssue,
+  type A11yPluginOptions,
+  type A11yRuleId,
+  type A11ySeverity,
+  auditMdastA11y as auditA11y,
+  type ContrastPair,
+  computeContrastRatio,
+};
+
+/**
+ * Opt-in `@m2p/core` plugin that reuses `@m2d/a11y` to enrich PDF accessibility
+ * metadata (`title`, normalized BCP-47 `lang` → `#set text(lang: ...)`, fallback
+ * `alt` text, bare URL cleanup, heading normalization) and audit MDAST content
+ * for `PDF/UA-1` / WCAG issues.
+ */
+export const a11yPlugin = (options: A11yPluginOptions = {}): IPlugin => ({
+  name: "@m2p/a11y",
+  preprocess: (astInputs, context) => {
+    auditMdastA11y(astInputs, context.pdfProps, options);
+  },
+});

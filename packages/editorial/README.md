@@ -19,35 +19,58 @@
   <img alt="license" src="https://img.shields.io/npm/l/@m2p/editorial" />
 </p>
 
-> @m2p/editorial: 
+> @m2p/editorial: Opt-in editorial typography plugin for `@m2p/core` — adds `kicker` (eyebrow), `subtitle`, `byline` (config + frontmatter), `leadParagraph`, and figure/table `caption` styling in native Typst markup.
 
 ---
 
 ## ✨ Why @m2p/editorial?
 
-- 
-- 
+- **Lean core, rich PDFs**: Keeps opinionated editorial styling out of `@m2p/core` while giving executive reports, whitepapers, and proposals publication-grade hierarchy.
+- **5 cohesive constructs**: `kicker`, `subtitle`, `byline` (`author · date · vX`), `leadParagraph`, and figure/table `caption`.
+- **Frontmatter-aware**: Automatically falls back to `root.data.frontmatter` populated by `@m2p/frontmatter`, while explicit options or `false` overrides always win.
 
 ---
 
 ## 📦 Installation
 
 ```bash
-$ pnpm add @m2p/editorial
+pnpm add @m2p/editorial @m2p/core
 ```
 
-**_or_**
+---
 
-```bash
-$ npm install @m2p/editorial
+## 🚀 Quick Start
+
+```typescript
+import { toPdf } from "@m2p/core";
+import { editorialPlugin } from "@m2p/editorial";
+import { frontmatterPlugin } from "@m2p/frontmatter";
+
+const pdf = await toPdf(tree, {}, {
+  plugins: [
+    frontmatterPlugin(),
+    editorialPlugin({
+      leadParagraph: { size: "14pt", color: "#334155" },
+      caption: true,
+    }),
+  ],
+});
 ```
 
-**_or_**
+---
 
-```bash
-$ yarn add @m2p/editorial
-```
+## ⚙️ Options (`EditorialPluginOptions`)
 
+| Option | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `kicker` | `string \| KickerOptions \| false` | frontmatter `kicker` / `eyebrow` | Uppercase tracked label above `# Title`. |
+| `subtitle` | `string \| SubtitleOptions \| false` | frontmatter `subtitle` | Subtitle below `# Title`. |
+| `byline` | `string \| BylineOptions \| false` | frontmatter `byline` or `author · date · vX` | Metadata strip below `# Title` / `subtitle`. |
+| `leadParagraph` | `boolean \| LeadParagraphStyleOptions` | `true` | Styles first text paragraph after `# Title` (`13pt`, `#475569`). |
+| `caption` | `boolean \| CaptionStyleOptions` | `true` | Styles text after an image, chart, diagram, or table (`9.5pt`, italic, centered). |
+| `useFrontmatter` | `boolean` | `true` | Read defaults from `root.data.frontmatter`. |
+
+---
 
 ## License
 

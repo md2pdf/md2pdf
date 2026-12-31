@@ -7,7 +7,7 @@
     "access": "public",
     "provenance": true
   },
-  "description": "",
+  "description": "Opt-in editorial typography plugin for @m2p/core: kicker/eyebrow, subtitle, byline/meta line (config + frontmatter), lead paragraph, and figure/table captions.",
   "license": "MIT",
   "main": "./dist/index.js",
   "module": "./dist/index.mjs",
@@ -34,22 +34,33 @@
   "homepage": "https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/README.md",
   "sideEffects": false,
   "files": [
-    "dist/**"
+    "dist/**",
+    "README.md"
   ],
   "scripts": {
     "build": "tsup && gzip -c dist/index.js | wc -c",
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
+  "peerDependencies": {
+    "@m2p/core": "workspace:*"
+  },
   "devDependencies": {
+    "@m2p/core": "workspace:*",
+    "@types/mdast": "^4.0.4",
     "@types/node": "latest",
+    "remark-parse": "^11.0.0",
     "tsup": "latest",
-    "typescript": "latest"
+    "typescript": "latest",
+    "unified": "^11.0.5"
   },
   "forge": {
-    "aliases": [],
+    "aliases": [
+      "@md2pdf/editorial",
+      "@mdast2pdf/editorial"
+    ],
     "icon": "LibraryBig",
-    "description": ""
+    "description": "Editorial typography plugin (kicker, subtitle, byline, lead paragraph, captions)"
   },
   "funding": [
     {

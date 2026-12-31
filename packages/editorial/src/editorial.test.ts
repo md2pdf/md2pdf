@@ -1,9 +1,121 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: Use of any is ok for test files */
 
-import { describe, test } from "vitest";
+import { mdastToTypst } from "@m2p/core";
+import remarkParse from "remark-parse";
+import { unified } from "unified";
+import { describe, expect, it } from "vitest";
+import { editorialPlugin } from "./index";
 
-describe("m2pEditorial", () => {
-  test("should pass", ({ expect }) => {
-    expect(true).toBe(true);
+describe("@m2p/editorial", () => {
+  it("renders kicker, subtitle, byline, leadParagraph, and caption in order", () => {
+    const ast = unified()
+      .use(remarkParse)
+      .parse(
+        "# Architecture Brief\n\nOpening lead paragraph.\n\nRegular body paragraph.\n\n![Diagram](https://example.com/diagram.png)\n\nFigure 1: System topology.\n\nAfter caption.",
+      );
+
+    const typst = mdastToTypst(ast as any, {
+      plugins: [
+        editorialPlugin({
+          kicker: "Technical Report",
+          subtitle: "Quarterly Platform Overview",
+          byline: { author: "Jane Doe", date: "2026-12-31", version: "2.0" },
+          leadParagraph: { size: "14pt", color: "#334155" },
+          caption: true,
+        }),
+      ],
+    });
+
+    expect(typst).toContain("TECHNICAL REPORT");
+    expect(typst).toContain("Quarterly Platform Overview");
+    expect(typst).toContain("Jane Doe · 2026-12-31 · v2.0");
+    expect(typst).toContain('size: 14pt, fill: rgb("#334155")');
+    expect(typst).toContain("#align(center)");
+    expect(typst).toContain("Figure 1: System topology.");
+
+    expect(typst.indexOf("TECHNICAL REPORT")).toBeLessThan(
+      typst.indexOf("Architecture Brief"),
+    );
+    expect(typst.indexOf("Architecture Brief")).toBeLessThan(
+      typst.indexOf("Quarterly Platform Overview"),
+    );
+    expect(typst.indexOf("Quarterly Platform Overview")).toBeLessThan(
+      typst.indexOf("Jane Doe · 2026-12-31 · v2.0"),
+    );
+  });
+
+  it("derives kicker, subtitle, and byline from root.data.frontmatter", () => {
+    const ast = unified()
+      .use(remarkParse)
+      .parse("# Executive Summary\n\nLead intro.\n\nBody text.");
+    ast.data = {
+      frontmatter: {
+        eyebrow: "Strategy Brief",
+        subtitle: "2027 Outlook",
+        author: "Mayank Chaudhari",
+        date: "2026-12-31",
+        version: "1.2",
+      },
+    } as any;
+
+    const typst = mdastToTypst(ast as any, {
+      plugins: [editorialPlugin()],
+    });
+
+    expect(typst).toContain("STRATEGY BRIEF");
+    expect(typst).toContain("2027 Outlook");
+    expect(typst).toContain("Mayank Chaudhari · 2026-12-31 · v1.2");
+    expect(typst).toContain('size: 13pt, fill: rgb("#475569")');
+  });
+
+  it("respects false overrides and handles table captions and section recursion", () => {
+    const ast = {
+      type: "root",
+      data: {
+        frontmatter: {
+          kicker: "Hidden",
+          subtitle: "Hidden Subtitle",
+          author: "Hidden Author",
+        },
+      },
+      children: [
+        {
+          type: "section",
+          children: [
+            {
+              type: "heading",
+              depth: 1,
+              children: [{ type: "text", value: "Title" }],
+            },
+            {
+              type: "table",
+              children: [],
+            },
+            {
+              type: "paragraph",
+              children: [{ type: "text", value: "Table 1: Data." }],
+            },
+          ],
+        },
+      ],
+    } as any;
+
+    const typst = mdastToTypst(ast, {
+      plugins: [
+        editorialPlugin({
+          kicker: false,
+          subtitle: false,
+          byline: false,
+          leadParagraph: false,
+          caption: { alignment: "left", italic: false },
+        }),
+      ],
+    });
+
+    expect(typst).not.toContain("HIDDEN");
+    expect(typst).not.toContain("Hidden Subtitle");
+    expect(typst).not.toContain("Hidden Author");
+    expect(typst).toContain("#align(left)");
+    expect(typst).toContain("Table 1: Data.");
   });
 });

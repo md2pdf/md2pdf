@@ -1,30 +1,34 @@
 /** biome-ignore-all lint/suspicious/noExplicitAny: Use of any is ok for test files */
 
-import { mdastToTypst } from "@m2p/core";
+import { toTypst } from "@m2p/core";
 import remarkParse from "remark-parse";
 import { unified } from "unified";
 import { describe, expect, it } from "vitest";
 import { editorialPlugin } from "./index";
 
 describe("@m2p/editorial", () => {
-  it("renders kicker, subtitle, byline, leadParagraph, and caption in order", () => {
+  it("renders kicker, subtitle, byline, leadParagraph, and caption in order", async () => {
     const ast = unified()
       .use(remarkParse)
       .parse(
         "# Architecture Brief\n\nOpening lead paragraph.\n\nRegular body paragraph.\n\n![Diagram](https://example.com/diagram.png)\n\nFigure 1: System topology.\n\nAfter caption.",
       );
 
-    const typst = mdastToTypst(ast as any, {
-      plugins: [
-        editorialPlugin({
-          kicker: "Technical Report",
-          subtitle: "Quarterly Platform Overview",
-          byline: { author: "Jane Doe", date: "2026-12-31", version: "2.0" },
-          leadParagraph: { size: "14pt", color: "#334155" },
-          caption: true,
-        }),
-      ],
-    });
+    const typst = await toTypst(
+      ast as any,
+      {},
+      {
+        plugins: [
+          editorialPlugin({
+            kicker: "Technical Report",
+            subtitle: "Quarterly Platform Overview",
+            byline: { author: "Jane Doe", date: "2026-12-31", version: "2.0" },
+            leadParagraph: { size: "14pt", color: "#334155" },
+            caption: true,
+          }),
+        ],
+      },
+    );
 
     expect(typst).toContain("TECHNICAL REPORT");
     expect(typst).toContain("Quarterly Platform Overview");
@@ -44,7 +48,7 @@ describe("@m2p/editorial", () => {
     );
   });
 
-  it("derives kicker, subtitle, and byline from root.data.frontmatter", () => {
+  it("derives kicker, subtitle, and byline from root.data.frontmatter", async () => {
     const ast = unified()
       .use(remarkParse)
       .parse("# Executive Summary\n\nLead intro.\n\nBody text.");
@@ -58,9 +62,13 @@ describe("@m2p/editorial", () => {
       },
     } as any;
 
-    const typst = mdastToTypst(ast as any, {
-      plugins: [editorialPlugin()],
-    });
+    const typst = await toTypst(
+      ast as any,
+      {},
+      {
+        plugins: [editorialPlugin()],
+      },
+    );
 
     expect(typst).toContain("STRATEGY BRIEF");
     expect(typst).toContain("2027 Outlook");
@@ -68,7 +76,7 @@ describe("@m2p/editorial", () => {
     expect(typst).toContain('size: 13pt, fill: rgb("#475569")');
   });
 
-  it("respects false overrides and handles table captions and section recursion", () => {
+  it("respects false overrides and handles table captions and section recursion", async () => {
     const ast = {
       type: "root",
       data: {
@@ -100,17 +108,21 @@ describe("@m2p/editorial", () => {
       ],
     } as any;
 
-    const typst = mdastToTypst(ast, {
-      plugins: [
-        editorialPlugin({
-          kicker: false,
-          subtitle: false,
-          byline: false,
-          leadParagraph: false,
-          caption: { alignment: "left", italic: false },
-        }),
-      ],
-    });
+    const typst = await toTypst(
+      ast,
+      {},
+      {
+        plugins: [
+          editorialPlugin({
+            kicker: false,
+            subtitle: false,
+            byline: false,
+            leadParagraph: false,
+            caption: { alignment: "left", italic: false },
+          }),
+        ],
+      },
+    );
 
     expect(typst).not.toContain("HIDDEN");
     expect(typst).not.toContain("Hidden Subtitle");

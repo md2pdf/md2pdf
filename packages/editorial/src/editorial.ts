@@ -95,6 +95,18 @@ export interface EditorialPluginOptions {
 
 const EDITORIAL_NODE_TYPE = "m2pEditorialBlock";
 
+interface EditorialFrontmatter {
+  kicker?: unknown;
+  eyebrow?: unknown;
+  subtitle?: unknown;
+  byline?: unknown;
+  author?: unknown;
+  creator?: unknown;
+  date?: unknown;
+  version?: unknown;
+  [key: string]: unknown;
+}
+
 /** Normalizes a hex color string to `#rrggbb` form for Typst `rgb(...)`. */
 const normalizeHexColor = (color: string): string =>
   color.startsWith("#") ? color : `#${color}`;
@@ -130,7 +142,7 @@ const createEditorialBlockNode = (value: string): RootContent =>
 /** Resolves effective kicker text and options from config or frontmatter. */
 const resolveKicker = (
   option: EditorialPluginOptions["kicker"],
-  frontmatter?: Record<string, unknown>,
+  frontmatter?: EditorialFrontmatter,
 ): { text: string; opts: KickerOptions } | undefined => {
   if (option === false) return undefined;
   const opts: KickerOptions = typeof option === "object" ? option : {};
@@ -149,7 +161,7 @@ const resolveKicker = (
 /** Resolves effective subtitle text and options from config or frontmatter. */
 const resolveSubtitle = (
   option: EditorialPluginOptions["subtitle"],
-  frontmatter?: Record<string, unknown>,
+  frontmatter?: EditorialFrontmatter,
 ): { text: string; opts: SubtitleOptions } | undefined => {
   if (option === false) return undefined;
   const opts: SubtitleOptions = typeof option === "object" ? option : {};
@@ -166,7 +178,7 @@ const resolveSubtitle = (
 /** Resolves effective byline metadata text and options from config or frontmatter. */
 const resolveByline = (
   option: EditorialPluginOptions["byline"],
-  frontmatter?: Record<string, unknown>,
+  frontmatter?: EditorialFrontmatter,
 ): { text: string; opts: BylineOptions } | undefined => {
   if (option === false) return undefined;
   const opts: BylineOptions = typeof option === "object" ? option : {};
@@ -216,7 +228,7 @@ const resolveByline = (
 const buildTitleNodes = (
   titleNode: RootContent,
   options: EditorialPluginOptions,
-  frontmatter?: Record<string, unknown>,
+  frontmatter?: EditorialFrontmatter,
 ): RootContent[] => {
   const nodes: RootContent[] = [];
   const kicker = resolveKicker(options.kicker, frontmatter);
@@ -277,7 +289,7 @@ const markParagraphEditorial = (
 const applyEditorialToChildren = (
   children: RootContent[],
   options: EditorialPluginOptions,
-  frontmatter: Record<string, unknown> | undefined,
+  frontmatter: EditorialFrontmatter | undefined,
   state: { titleHandled: boolean },
 ): RootContent[] => {
   const leadEnabled = Boolean(options.leadParagraph ?? true);
@@ -356,7 +368,7 @@ export const editorialPlugin = (
       if (!Array.isArray(root.children)) return;
       const frontmatter =
         options.useFrontmatter !== false
-          ? (root.data as { frontmatter?: Record<string, unknown> } | undefined)
+          ? (root.data as { frontmatter?: EditorialFrontmatter } | undefined)
               ?.frontmatter
           : undefined;
       root.children = applyEditorialToChildren(

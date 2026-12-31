@@ -200,7 +200,8 @@ export const analyzeChartDensity = (
   const scales = mergedOptions["scales"] as
     | Record<string, { stacked?: boolean } | undefined>
     | undefined;
-  const isStacked = Boolean(scales?.x?.stacked) || Boolean(scales?.y?.stacked);
+  const isStacked =
+    Boolean(scales?.["x"]?.stacked) || Boolean(scales?.["y"]?.stacked);
 
   const isGroupedBar = chartType === "bar" && !isStacked;
   const effectiveBarSlots = isGroupedBar

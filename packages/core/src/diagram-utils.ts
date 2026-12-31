@@ -208,11 +208,6 @@ export const formatTypstDiagramBlock = <
       (vbWidth !== undefined &&
         effectiveFontPx * Math.min(1, LANDSCAPE_WIDTH_PX / vbWidth) < 8.5));
 
-  const fitMode =
-    options.maxHeight && !isWideDiagram && options.maxWidth
-      ? ("contain" as const)
-      : undefined;
-
   // Never upscale small SVGs past natural size (1 CSS px = 0.75pt) — prevents tiny
   // class/state diagrams from blowing up to giant 30pt text across the full page width.
   const naturalWidthPt =

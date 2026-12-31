@@ -472,7 +472,9 @@ export const tablePlugin = (options: ITablePluginOptions = {}): IPlugin => {
         resolvedOptions,
         processInlineChildren,
         context?.pageProps?.orientation,
-        Boolean(context?.isHeaderFooter),
+        Boolean(
+          (context as { isHeaderFooter?: boolean } | undefined)?.isHeaderFooter,
+        ),
       );
     },
   };

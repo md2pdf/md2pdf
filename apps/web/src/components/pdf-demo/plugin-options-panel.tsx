@@ -241,6 +241,69 @@ export const PluginOptionsPanel = ({
                 <OptionHint text="Maps to pdfProps.blockquote.breakable." />
               </span>
             </label>
+
+            <div className="flex flex-wrap gap-x-5 gap-y-2 sm:col-span-2 lg:col-span-3">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={options.autoLayout.autoDropMargins}
+                  onChange={(e) =>
+                    onChange({
+                      ...options,
+                      autoLayout: {
+                        ...options.autoLayout,
+                        autoDropMargins: e.target.checked,
+                      },
+                    })
+                  }
+                  className="accent-primary"
+                />
+                <span>
+                  Auto-Drop Margins
+                  <OptionHint text="Reduces margins to 0.5cm on rotated/resized overflow pages (autoLayout.autoDropMargins)." />
+                </span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={options.autoLayout.autoDropHeader}
+                  onChange={(e) =>
+                    onChange({
+                      ...options,
+                      autoLayout: {
+                        ...options.autoLayout,
+                        autoDropHeader: e.target.checked,
+                      },
+                    })
+                  }
+                  className="accent-primary"
+                />
+                <span>
+                  Auto-Drop Header
+                  <OptionHint text="Suppresses headers on rotated/resized overflow pages (autoLayout.autoDropHeader)." />
+                </span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={options.autoLayout.autoDropFooter}
+                  onChange={(e) =>
+                    onChange({
+                      ...options,
+                      autoLayout: {
+                        ...options.autoLayout,
+                        autoDropFooter: e.target.checked,
+                      },
+                    })
+                  }
+                  className="accent-primary"
+                />
+                <span>
+                  Auto-Drop Footer
+                  <OptionHint text="Suppresses footers on rotated/resized overflow pages (autoLayout.autoDropFooter)." />
+                </span>
+              </label>
+            </div>
           </AccordionSection>
 
           <AccordionSection

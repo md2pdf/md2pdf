@@ -696,6 +696,13 @@ export const usePdfDemo = () => {
             ? ({
                 format: mermaidFormat,
                 autoRotate: autoOrientMermaid,
+                autoLayout: {
+                  enabled: true,
+                  autoRotate: autoOrientMermaid,
+                  autoDropMargins: pluginOptions.autoLayout.autoDropMargins,
+                  autoDropHeader: pluginOptions.autoLayout.autoDropHeader,
+                  autoDropFooter: pluginOptions.autoLayout.autoDropFooter,
+                },
                 align: pluginOptions.mermaid.align,
                 maxWidth: pluginOptions.mermaid.maxWidth,
                 transparent: pluginOptions.mermaid.transparent,

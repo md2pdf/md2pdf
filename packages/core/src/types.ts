@@ -116,7 +116,7 @@ export interface TocOptions {
 /**
  * How Markdown `thematicBreak` (`---`) is rendered (mirrors `@m2d/core`).
  */
-export type ThematicBreakMode = "hr" | "pageBreak" | "sectionBreak";
+export type ThematicBreakMode = "hr" | "pageBreak" | "sectionBreak" | "none";
 
 export interface ThematicBreakHrConfig {
   mode?: "hr";
@@ -143,7 +143,8 @@ export type ThematicBreakConfig =
 export type ResolvedThematicBreak =
   | ({ mode: "hr" } & Omit<ThematicBreakHrConfig, "mode">)
   | ({ mode: "pageBreak" } & Omit<ThematicBreakPageBreakConfig, "mode">)
-  | ({ mode: "sectionBreak" } & Omit<ThematicBreakSectionBreakConfig, "mode">);
+  | ({ mode: "sectionBreak" } & Omit<ThematicBreakSectionBreakConfig, "mode">)
+  | { mode: "none" };
 
 export interface ISectionProps {
   /** Paper size: "a4", "us-letter", "a5", etc. Default: "a4" */

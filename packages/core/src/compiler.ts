@@ -1,3 +1,4 @@
+import { loadFonts } from "@myriaddreamin/typst.ts";
 import {
   CompileFormatEnum,
   createTypstCompiler,
@@ -263,7 +264,11 @@ const getOrCreateCompiler = async (
         beforeBuild: unknown[];
         getModule?: () => unknown;
       } = {
-        beforeBuild: [createCspSafeLoadFontsHook(fontList, targetAssets)],
+        beforeBuild: [
+          isBrowserLike
+            ? createCspSafeLoadFontsHook(fontList, targetAssets)
+            : loadFonts(fontList, { assets: targetAssets }),
+        ],
       };
 
       if (options.getModule) {

@@ -12,6 +12,16 @@ Configuration options for the `@m2p/list` plugin.
 
 ## Properties
 
+### bodyIndent?
+
+> `optional` **bodyIndent?**: `string`
+
+Defined in: [types.ts:53](https://github.com/md2pdf/md2pdf/blob/main/packages/list/src/types.ts#L53)
+
+Space between marker/number and item body passed to Typst `body-indent` (e.g. `"0.5em"`, `"8pt"`).
+
+***
+
 ### bulletMarker?
 
 > `optional` **bulletMarker?**: `string` \| `string`[]
@@ -45,6 +55,16 @@ or an array of patterns indexed by nesting depth (e.g. `["1.", "a.", "i."]`).
 ```ts
 "1."
 ```
+
+***
+
+### indent?
+
+> `optional` **indent?**: `string`
+
+Defined in: [types.ts:49](https://github.com/md2pdf/md2pdf/blob/main/packages/list/src/types.ts#L49)
+
+Base list indentation passed to Typst `#list(indent: ...)` / `#enum(indent: ...)` (e.g. `"0.5em"`, `"12pt"`).
 
 ***
 

@@ -1,0 +1,101 @@
+[**@m2p/editorial**](../index.mdx)
+
+***
+
+[@m2p/editorial](../index.mdx) / KickerOptions
+
+# Interface: KickerOptions
+
+Defined in: [editorial.ts:33](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L33)
+
+Options for a kicker / eyebrow label rendered above the document Title.
+
+## Properties
+
+### allCaps?
+
+> `optional` **allCaps?**: `boolean`
+
+Defined in: [editorial.ts:41](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L41)
+
+Uppercase the kicker text.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### bold?
+
+> `optional` **bold?**: `boolean`
+
+Defined in: [editorial.ts:43](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L43)
+
+Render kicker text bold.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### color?
+
+> `optional` **color?**: `string`
+
+Defined in: [editorial.ts:39](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L39)
+
+Hex color (e.g. `"#2563eb"`).
+
+#### Default
+
+```ts
+"#2563eb"
+```
+
+***
+
+### size?
+
+> `optional` **size?**: `string`
+
+Defined in: [editorial.ts:37](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L37)
+
+Font size in Typst points.
+
+#### Default
+
+```ts
+"9pt"
+```
+
+***
+
+### text?
+
+> `optional` **text?**: `string`
+
+Defined in: [editorial.ts:35](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L35)
+
+Explicit kicker text (falls back to `frontmatter.kicker` / `frontmatter.eyebrow`).
+
+***
+
+### tracking?
+
+> `optional` **tracking?**: `string`
+
+Defined in: [editorial.ts:45](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L45)
+
+Typst text tracking.
+
+#### Default
+
+```ts
+"0.08em"
+```

@@ -8,7 +8,7 @@
 
 > **formatTypstDiagramBlock**\<`TNode`\>(`virtualPath`, `options`, `dims?`, `orientation?`): `string`
 
-Defined in: [packages/core/src/diagram-utils.ts:127](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L127)
+Defined in: [packages/core/src/diagram-utils.ts:157](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/diagram-utils.ts#L157)
 
 Formats a rendered diagram virtual path into Typst `#image(...)` markup with
 aspect-ratio-aware height handling, `fit: "contain"`, alignment, and optional
@@ -33,6 +33,10 @@ portrait-to-landscape auto-rotation.
 ### dims?
 
 #### aspectRatio?
+
+`number`
+
+#### fontSizePx?
 
 `number`
 

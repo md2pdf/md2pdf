@@ -1,0 +1,89 @@
+[**@m2p/editorial**](../index.mdx)
+
+***
+
+[@m2p/editorial](../index.mdx) / EditorialPluginOptions
+
+# Interface: EditorialPluginOptions
+
+Defined in: [editorial.ts:81](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L81)
+
+Options for [editorialPlugin](../functions/editorialPlugin.mdx).
+
+## Properties
+
+### byline?
+
+> `optional` **byline?**: `string` \| `false` \| [`BylineOptions`](BylineOptions.mdx)
+
+Defined in: [editorial.ts:87](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L87)
+
+Byline / metadata strip rendered below the first H1 title / subtitle (`false` suppresses frontmatter).
+
+***
+
+### caption?
+
+> `optional` **caption?**: `boolean` \| [`CaptionStyleOptions`](CaptionStyleOptions.mdx)
+
+Defined in: [editorial.ts:91](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L91)
+
+Style text paragraphs immediately after an image, diagram, chart, or table as captions.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### kicker?
+
+> `optional` **kicker?**: `string` \| `false` \| [`KickerOptions`](KickerOptions.mdx)
+
+Defined in: [editorial.ts:83](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L83)
+
+Kicker / eyebrow label rendered above the first H1 title (`false` suppresses frontmatter).
+
+***
+
+### leadParagraph?
+
+> `optional` **leadParagraph?**: `boolean` \| [`LeadParagraphStyleOptions`](LeadParagraphStyleOptions.mdx)
+
+Defined in: [editorial.ts:89](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L89)
+
+Style the first text paragraph after the first H1 title as a lead paragraph.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### subtitle?
+
+> `optional` **subtitle?**: `string` \| `false` \| [`SubtitleOptions`](SubtitleOptions.mdx)
+
+Defined in: [editorial.ts:85](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L85)
+
+Subtitle rendered below the first H1 title (`false` suppresses frontmatter).
+
+***
+
+### useFrontmatter?
+
+> `optional` **useFrontmatter?**: `boolean`
+
+Defined in: [editorial.ts:93](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L93)
+
+Read defaults from `root.data.frontmatter` (populated by `@m2p/frontmatter`).
+
+#### Default
+
+```ts
+true
+```

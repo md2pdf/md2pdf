@@ -1,0 +1,69 @@
+[**@m2p/editorial**](../index.mdx)
+
+***
+
+[@m2p/editorial](../index.mdx) / SubtitleOptions
+
+# Interface: SubtitleOptions
+
+Defined in: [editorial.ts:49](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L49)
+
+Options for a subtitle rendered immediately below the document Title.
+
+## Properties
+
+### color?
+
+> `optional` **color?**: `string`
+
+Defined in: [editorial.ts:55](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L55)
+
+Hex color (e.g. `"#475569"`).
+
+#### Default
+
+```ts
+"#475569"
+```
+
+***
+
+### italic?
+
+> `optional` **italic?**: `boolean`
+
+Defined in: [editorial.ts:57](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L57)
+
+Render subtitle text in italics.
+
+#### Default
+
+```ts
+false
+```
+
+***
+
+### size?
+
+> `optional` **size?**: `string`
+
+Defined in: [editorial.ts:53](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L53)
+
+Font size in Typst points.
+
+#### Default
+
+```ts
+"14pt"
+```
+
+***
+
+### text?
+
+> `optional` **text?**: `string`
+
+Defined in: [editorial.ts:51](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L51)
+
+Explicit subtitle text (falls back to `frontmatter.subtitle`).

@@ -1,0 +1,115 @@
+[**@m2p/editorial**](../index.mdx)
+
+***
+
+[@m2p/editorial](../index.mdx) / BylineOptions
+
+# Interface: BylineOptions
+
+Defined in: [editorial.ts:61](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L61)
+
+Options for a byline / metadata strip rendered below the document Title (and optional subtitle).
+
+## Properties
+
+### author?
+
+> `optional` **author?**: `string`
+
+Defined in: [editorial.ts:65](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L65)
+
+Author name(s) (falls back to `frontmatter.author` / `frontmatter.creator`).
+
+***
+
+### color?
+
+> `optional` **color?**: `string`
+
+Defined in: [editorial.ts:75](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L75)
+
+Hex color (e.g. `"#64748b"`).
+
+#### Default
+
+```ts
+"#64748b"
+```
+
+***
+
+### date?
+
+> `optional` **date?**: `string`
+
+Defined in: [editorial.ts:67](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L67)
+
+Publication or revision date (falls back to `frontmatter.date`).
+
+***
+
+### separator?
+
+> `optional` **separator?**: `string`
+
+Defined in: [editorial.ts:71](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L71)
+
+Separator between metadata fields.
+
+#### Default
+
+```ts
+" · "
+```
+
+***
+
+### size?
+
+> `optional` **size?**: `string`
+
+Defined in: [editorial.ts:73](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L73)
+
+Font size in Typst points.
+
+#### Default
+
+```ts
+"9.5pt"
+```
+
+***
+
+### spacingAfter?
+
+> `optional` **spacingAfter?**: `string`
+
+Defined in: [editorial.ts:77](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L77)
+
+Bottom spacing below the byline.
+
+#### Default
+
+```ts
+"10pt"
+```
+
+***
+
+### text?
+
+> `optional` **text?**: `string`
+
+Defined in: [editorial.ts:63](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L63)
+
+Explicit pre-formatted byline text (overrides `author` / `date` / `version`).
+
+***
+
+### version?
+
+> `optional` **version?**: `string` \| `number`
+
+Defined in: [editorial.ts:69](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L69)
+
+Document version label (falls back to `frontmatter.version`).

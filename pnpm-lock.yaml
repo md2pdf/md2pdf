@@ -439,16 +439,32 @@ importers:
         version: 4.6.7
 
   packages/a11y:
+    dependencies:
+      '@m2d/a11y':
+        specifier: ^0.1.0
+        version: 0.1.0
     devDependencies:
+      '@m2p/core':
+        specifier: workspace:*
+        version: link:../core
+      '@types/mdast':
+        specifier: ^4.0.4
+        version: 4.0.4
       '@types/node':
         specifier: latest
         version: 26.6.12
+      remark-parse:
+        specifier: ^11.0.0
+        version: 11.0.0(supports-color@7.2.0)
       tsup:
         specifier: latest
         version: 9.0.0(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
+      unified:
+        specifier: ^11.0.5
+        version: 11.0.5
 
   packages/chartjs:
     dependencies:
@@ -952,6 +968,9 @@ importers:
 
   packages/mdast2pdf:
     dependencies:
+      '@m2p/a11y':
+        specifier: workspace:*
+        version: link:../a11y
       '@m2p/chartjs':
         specifier: workspace:*
         version: link:../chartjs
@@ -1103,6 +1122,9 @@ importers:
 
   packages/remark-pdf:
     dependencies:
+      '@m2p/a11y':
+        specifier: workspace:*
+        version: link:../a11y
       '@m2p/chartjs':
         specifier: workspace:*
         version: link:../chartjs
@@ -1179,6 +1201,9 @@ importers:
 
   packages/remark-pdf-node:
     dependencies:
+      '@m2p/a11y':
+        specifier: workspace:*
+        version: link:../a11y
       '@m2p/chartjs-node':
         specifier: workspace:*
         version: link:../chartjs-node
@@ -2186,6 +2211,14 @@ packages:
 
   '@kurkle/color@0.6.6':
     resolution: {integrity: sha512-Bd1NjGyoe27ExXRIBu13YymFP6k/wFxpUkX97Z3RlofLFV43nECB2G8vETZzcZzz2Ct2oRzwYElX65lxyi5UNg==}
+
+  '@m2d/a11y@0.1.0':
+    resolution: {integrity: sha512-bw0jm7G5/ghayxokkZcw9rMmVnCSqHM8mcgfZBMoP/X742Uusralk2ono+LHlAQQpIVDHDKUiHxsS1IdGIFVeA==}
+    peerDependencies:
+      '@m2d/core': ^2.7.1
+    peerDependenciesMeta:
+      '@m2d/core':
+        optional: true
 
   '@m2d/cache@2.0.1':
     resolution: {integrity: sha512-fR3sef/0lfcZ04TpHAQzNWGCesYKb0iZAorz/Aj26HfWACyDTuNror2+aldZfIR2WFatZnMnDZIw+g0ZvQZbSA==}
@@ -6416,6 +6449,8 @@ snapshots:
       '@jridgewell/sourcemap-codec': 1.6.0
 
   '@kurkle/color@0.6.6': {}
+
+  '@m2d/a11y@0.1.0': {}
 
   '@m2d/cache@2.0.1':
     dependencies:

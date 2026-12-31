@@ -1,3 +1,4 @@
+export * from "@m2p/a11y";
 export * from "@m2p/chartjs";
 export * from "@m2p/code";
 export * from "@m2p/emoji";

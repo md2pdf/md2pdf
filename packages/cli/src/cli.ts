@@ -37,6 +37,7 @@ const VALUE_FLAGS: Record<string, keyof CliOptions> = {
   "--description": "description",
   "-d": "description",
   "--subject": "subject",
+  "--lang": "lang",
   "--paper": "paper",
   "--width": "width",
   "--height": "height",
@@ -97,6 +98,26 @@ export const parseArgs = (args: string[]): Partial<CliOptions> => {
       const parsed = Number.parseInt(raw, 10);
       if (!Number.isNaN(parsed) && parsed > 0) {
         options.columns = parsed;
+      }
+    } else if (flag === "--keywords") {
+      const raw = inlineValue ?? args[++i];
+      if (raw !== undefined) {
+        options.keywords = raw
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean);
+      }
+    } else if (flag === "--pdf-standard") {
+      const raw = inlineValue ?? args[++i];
+      if (raw !== undefined) {
+        const standards = raw
+          .split(",")
+          .map((item) => item.trim())
+          .filter(Boolean) as CliOptions["pdfStandards"];
+        options.pdfStandards = [
+          ...(options.pdfStandards ?? []),
+          ...(standards ?? []),
+        ];
       }
     } else if (flag in VALUE_FLAGS) {
       const val = inlineValue ?? args[++i];

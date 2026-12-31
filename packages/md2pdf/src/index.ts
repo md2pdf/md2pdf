@@ -3,6 +3,7 @@ export type {
   ISectionProps,
   OutputType,
   OutputTypeMap,
+  PdfStandard,
 } from "@m2p/core";
 export type {
   FooterMarkdown,

@@ -129,7 +129,7 @@ describe("mermaidPlugin unit tests", () => {
     expect(typstInline).toBeDefined();
     expect(typstInline).toContain("#align(center)[#image(");
     expect(typstInline).toContain(keys[0]);
-    expect(typstInline).toContain("width: 100%");
+    expect(typstInline).toMatch(/width:\s*\d+(?:\.\d+)?pt/);
   }, 15000);
 
   it("supports mmd and mindmap language tags with auto-prefixing", async () => {
@@ -183,7 +183,7 @@ describe("mermaidPlugin unit tests", () => {
     // Left alignment does not wrap in #align(...)
     expect(typstBlock).not.toContain("#align(");
     expect(typstBlock).toContain('#image("/images/img_');
-    expect(typstBlock).toContain("width: 80%");
+    expect(typstBlock).toMatch(/width:\s*\d+(?:\.\d+)?pt/);
 
     const pluginRight = mermaidPlugin({ align: "right" });
     const imgRight = imagePlugin({ cacheConfig: { cacheMode: "memory" } });

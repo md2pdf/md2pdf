@@ -12,6 +12,7 @@
   "conventionalCommits.scopes": [
     "@app/api",
     "@app/web",
+    "@m2p/a11y",
     "@m2p/chartjs",
     "@m2p/chartjs-node",
     "@m2p/cli",

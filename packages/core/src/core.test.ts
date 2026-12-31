@@ -148,6 +148,32 @@ describe("@m2p/core", () => {
     expect(typst).toContain("#set raw(tab-size: 2)");
   });
 
+  test("emits normalized BCP-47 lang, keywords, and description for PDF/UA & PDF/A", async () => {
+    const typst = await toTypst(
+      {
+        type: "root",
+        children: [
+          {
+            type: "paragraph",
+            children: [{ type: "text", value: "Accessible PDF content." }],
+          },
+        ],
+      },
+      {
+        title: "A11y Spec",
+        author: "Team",
+        keywords: ["a11y", "pdf-ua"],
+        description: "Accessibility specification",
+        lang: "en_US",
+      },
+    );
+
+    expect(typst).toContain(
+      '#set document(title: "A11y Spec", author: ("Team"), keywords: ("a11y", "pdf-ua"), description: "Accessibility specification")',
+    );
+    expect(typst).toContain('#set text(lang: "en-US", size: 12pt');
+  });
+
   test("supports plugin lifecycle (root, block, inline, postprocess)", async () => {
     const testPlugin: IPlugin = {
       name: "admonition-plugin",

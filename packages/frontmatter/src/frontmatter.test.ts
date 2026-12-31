@@ -167,7 +167,7 @@ describe("frontmatterPlugin", () => {
     expect(pageProps.numbering).toBe("1 / 1");
 
     expect(typst).toContain(
-      '#set document(title: "Architecture RFC", author: ("Alice", "Bob"))',
+      '#set document(title: "Architecture RFC", author: ("Alice", "Bob"), keywords: ("rfc", "typst", "pdf"), description: "System design overview")',
     );
     expect(typst).toContain('paper: "us-letter"');
     expect(typst).toContain("flipped: true");

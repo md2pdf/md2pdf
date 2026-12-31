@@ -4,7 +4,7 @@ import {
   createTypstCompiler,
   type TypstCompiler,
 } from "@myriaddreamin/typst.ts/compiler";
-import type { WasmModuleRef } from "./types";
+import type { PdfStandard, WasmModuleRef } from "./types";
 
 /**
  * Official jsDelivr CDN URL for the Typst WebAssembly compiler module.
@@ -25,6 +25,8 @@ export interface ICompileTypstOptions {
   fonts?: Uint8Array[];
   /** Remote Typst font asset bundles (`"text" | "cjk" | "emoji"`), or `false` to disable. Defaults to `["text"]` in browsers and `false` in Node. */
   fontAssets?: ("text" | "cjk" | "emoji")[] | false;
+  /** PDF archival/accessibility standards (e.g. `["ua-1"]`, `["a-2b"]`) forwarded to the compiler. */
+  pdfStandards?: PdfStandard[];
   /** In-memory shadow files (e.g. decoded images) mapped into the WASM virtual filesystem */
   shadowFiles?: Record<string, Uint8Array>;
   /**
@@ -357,10 +359,30 @@ export const compileTypstToPdf = (
 
     compiler.addSource("/main.typ", typstSource);
 
-    const res = (await compiler.compile({
+    if (
+      options.pdfStandards?.some(
+        (std) => std === "ua-1" || std.startsWith("a-"),
+      ) &&
+      (!options.fonts || options.fonts.length === 0) &&
+      options.fontAssets === false
+    ) {
+      console.warn(
+        `[@m2p/core] PDF standard(s) ${options.pdfStandards.join(", ")} require embedded fonts. Supply font.data or enable font.assets for compliant output.`,
+      );
+    }
+
+    const compileArgs: Record<string, unknown> = {
       mainFilePath: "/main.typ",
       format: CompileFormatEnum.pdf,
-    })) as { result?: Uint8Array; diagnostics?: unknown };
+    };
+    if (options.pdfStandards?.length) {
+      compileArgs["pdfStandard"] = options.pdfStandards;
+    }
+
+    const res = (await compiler.compile(compileArgs as never)) as {
+      result?: Uint8Array;
+      diagnostics?: unknown;
+    };
 
     if (!res.result) {
       const errorDetails = res.diagnostics

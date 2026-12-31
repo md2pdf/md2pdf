@@ -1,4 +1,3 @@
-import { loadFonts } from "@myriaddreamin/typst.ts";
 import {
   CompileFormatEnum,
   createTypstCompiler,
@@ -146,6 +145,109 @@ const buildCompilerCacheKey = (options: ICompileTypstOptions): string => {
   return `${wasmKey}::${JSON.stringify(assets)}::${fontSig}`;
 };
 
+const TYPST_TEXT_FONTS = [
+  "DejaVuSansMono-Bold.ttf",
+  "DejaVuSansMono-BoldOblique.ttf",
+  "DejaVuSansMono-Oblique.ttf",
+  "DejaVuSansMono.ttf",
+  "LibertinusSerif-Bold.otf",
+  "LibertinusSerif-BoldItalic.otf",
+  "LibertinusSerif-Italic.otf",
+  "LibertinusSerif-Regular.otf",
+  "LibertinusSerif-Semibold.otf",
+  "LibertinusSerif-SemiboldItalic.otf",
+  "NewCM10-Bold.otf",
+  "NewCM10-BoldItalic.otf",
+  "NewCM10-Italic.otf",
+  "NewCM10-Regular.otf",
+  "NewCMMath-Bold.otf",
+  "NewCMMath-Book.otf",
+  "NewCMMath-Regular.otf",
+] as const;
+
+const TYPST_CJK_FONTS = [
+  "InriaSerif-Bold.ttf",
+  "InriaSerif-BoldItalic.ttf",
+  "InriaSerif-Italic.ttf",
+  "InriaSerif-Regular.ttf",
+  "Roboto-Regular.ttf",
+  "NotoSerifCJKsc-Regular.otf",
+] as const;
+
+const TYPST_EMOJI_FONTS = [
+  "TwitterColorEmoji.ttf",
+  "NotoColorEmoji-Regular-COLR.subset.ttf",
+] as const;
+
+const TYPST_TEXT_FONT_PREFIX =
+  "https://cdn.jsdelivr.net/gh/typst/typst-assets@v0.13.1/files/fonts/";
+const TYPST_DEV_FONT_PREFIX =
+  "https://cdn.jsdelivr.net/gh/typst/typst-dev-assets@v0.13.1/files/fonts/";
+
+/** Resolves remote Typst font asset URLs without calling `@myriaddreamin/typst.ts` internals. */
+const resolveTypstFontUrls = (
+  assets: ("text" | "cjk" | "emoji")[] | false,
+): string[] => {
+  if (!assets || assets.length === 0) return [];
+  const urls: string[] = [];
+  for (const asset of assets) {
+    if (asset === "text") {
+      urls.push(
+        ...TYPST_TEXT_FONTS.map((f) => `${TYPST_TEXT_FONT_PREFIX}${f}`),
+      );
+    } else if (asset === "cjk") {
+      urls.push(...TYPST_CJK_FONTS.map((f) => `${TYPST_DEV_FONT_PREFIX}${f}`));
+    } else if (asset === "emoji") {
+      urls.push(
+        ...TYPST_EMOJI_FONTS.map((f) => `${TYPST_DEV_FONT_PREFIX}${f}`),
+      );
+    }
+  }
+  return urls;
+};
+
+/**
+ * CSP-safe replacement for `@myriaddreamin/typst.ts`'s `loadFonts`.
+ * Avoids `ComponentBuilder.prototype.loadFonts`, which unconditionally executes
+ * `new Function('m', 'return import(m)')` and is blocked under strict CSP without `'unsafe-eval'`.
+ */
+const createCspSafeLoadFontsHook = (
+  fonts: Uint8Array[],
+  assets: ("text" | "cjk" | "emoji")[] | false,
+) => {
+  return async (
+    _unused: unknown,
+    buildCtx: {
+      builder: {
+        add_raw_font: (fontBuffer: Uint8Array) => Promise<void>;
+      };
+    },
+  ): Promise<void> => {
+    const assetUrls = resolveTypstFontUrls(assets);
+    const rawFonts = [...fonts];
+
+    for (const fontBuffer of rawFonts) {
+      await buildCtx.builder.add_raw_font(fontBuffer);
+    }
+
+    if (assetUrls.length === 0) return;
+
+    const fetched = await Promise.all(
+      assetUrls.map(async (url) => {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`Failed to fetch Typst font asset: ${url}`);
+        }
+        return new Uint8Array(await response.arrayBuffer());
+      }),
+    );
+
+    for (const fontBuffer of fetched) {
+      await buildCtx.builder.add_raw_font(fontBuffer);
+    }
+  };
+};
+
 const getOrCreateCompiler = async (
   options: ICompileTypstOptions,
 ): Promise<CachedCompilerEntry> => {
@@ -161,7 +263,7 @@ const getOrCreateCompiler = async (
         beforeBuild: unknown[];
         getModule?: () => unknown;
       } = {
-        beforeBuild: [loadFonts(fontList, { assets: targetAssets })],
+        beforeBuild: [createCspSafeLoadFontsHook(fontList, targetAssets)],
       };
 
       if (options.getModule) {

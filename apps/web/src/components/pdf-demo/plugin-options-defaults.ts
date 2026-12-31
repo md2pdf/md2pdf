@@ -4,6 +4,11 @@ export const DEFAULT_DEMO_PLUGIN_OPTIONS: DemoPluginOptions = {
   blockquote: {
     breakable: false,
   },
+  autoLayout: {
+    autoDropMargins: false,
+    autoDropHeader: false,
+    autoDropFooter: false,
+  },
   code: {
     theme: "github-light",
     lineNumbers: false,
@@ -45,6 +50,12 @@ export const countCustomPluginOptions = (
   let count = 0;
   const d = DEFAULT_DEMO_PLUGIN_OPTIONS;
   if (options.blockquote.breakable !== d.blockquote.breakable) count++;
+  if (options.autoLayout.autoDropMargins !== d.autoLayout.autoDropMargins)
+    count++;
+  if (options.autoLayout.autoDropHeader !== d.autoLayout.autoDropHeader)
+    count++;
+  if (options.autoLayout.autoDropFooter !== d.autoLayout.autoDropFooter)
+    count++;
   if (options.code.theme !== d.code.theme) count++;
   if (options.code.lineNumbers !== d.code.lineNumbers) count++;
   if (options.code.languageBadge !== d.code.languageBadge) count++;

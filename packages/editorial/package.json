@@ -1,0 +1,88 @@
+{
+  "name": "@m2p/editorial",
+  "author": "Mayank Kumar Chaudhari <https://mayankchaudhari.com>",
+  "private": false,
+  "version": "0.0.0",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "description": "Opt-in editorial typography plugin for @m2p/core: kicker/eyebrow, subtitle, byline/meta line (config + frontmatter), lead paragraph, and figure/table captions.",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/md2pdf/md2pdf.git",
+    "directory": "packages/editorial"
+  },
+  "bugs": "https://github.com/md2pdf/md2pdf/issues",
+  "homepage": "https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/README.md",
+  "sideEffects": false,
+  "files": [
+    "dist/**",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup && gzip -c dist/index.js | wc -c",
+    "clean": "rm -rf dist",
+    "dev": "tsup --watch"
+  },
+  "peerDependencies": {
+    "@m2p/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@m2p/core": "workspace:*",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "latest",
+    "remark-parse": "^11.0.0",
+    "tsup": "latest",
+    "typescript": "latest",
+    "unified": "^11.0.5"
+  },
+  "forge": {
+    "aliases": [
+      "@md2pdf/editorial",
+      "@mdast2pdf/editorial"
+    ],
+    "icon": "LibraryBig",
+    "description": "Editorial typography plugin (kicker, subtitle, byline, lead paragraph, captions)"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/md2pdf"
+    },
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/mayank1513"
+    }
+  ],
+  "keywords": [
+    "unified",
+    "mdast",
+    "unist",
+    "markdown",
+    "pdf",
+    "typst",
+    "md2pdf",
+    "mdast2pdf",
+    "m2p",
+    "typescript",
+    "@m2p/editorial"
+  ]
+}

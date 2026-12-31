@@ -23,6 +23,20 @@ When an overflowing table or diagram is wrapped in a landscape or A3 `#page(...)
 - **`keepWithPrevious`** *(default `true`)*: Pulls the immediately preceding heading (and optional short lead-in paragraph/blockquote up to 200 chars) onto the same rotated page.
 - **`mergeAdjacent`** *(default `true`)*: Merges consecutive compatible rotated blocks into one landscape page and attaches trailing short `blockquote` or caption (`Note:`, `Source:`) paragraphs.
 
+## Maximizing Space on Rotated / Resized Pages
+
+All three options default to `false` and can be set globally on `autoLayout` or overridden per plugin:
+
+- **`autoDropMargins`** (`boolean | string`, default `false`): Shrinks margins on rotated/resized overflow pages (`true` uses `"0.5cm"`, or pass any Typst length).
+- **`autoDropHeader`** (`boolean`, default `false`): Suppresses the header (`header: none`) on rotated/resized overflow pages.
+- **`autoDropFooter`** (`boolean`, default `false`): Suppresses the footer (`footer: none`) on rotated/resized overflow pages.
+
+## Diagram Font-Size Rotation & Scaling
+
+For SVG and Mermaid diagrams, `@m2p/core` extracts the median label `font-size` from the SVG markup:
+- Small diagrams (`vbWidth < 605px`) are capped at their natural size (`vbWidth * 0.75pt`) so labels don't upscale to oversized text.
+- Wide diagrams whose effective label size would shrink below `9.5px` in portrait (with `W/H >= 1.25` and `>= 1.2x` landscape gain) automatically rotate to landscape with `fit: "contain"` to prevent top/bottom clipping.
+
 ## Custom Override (`computeSectionProps`)
 
 ```typescript

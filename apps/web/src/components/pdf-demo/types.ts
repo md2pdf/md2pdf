@@ -59,6 +59,11 @@ export interface DemoPluginOptions {
   blockquote: {
     breakable: boolean;
   };
+  autoLayout: {
+    autoDropMargins: boolean;
+    autoDropHeader: boolean;
+    autoDropFooter: boolean;
+  };
   code: {
     theme: string;
     lineNumbers: boolean;

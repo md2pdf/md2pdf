@@ -465,6 +465,9 @@ export const createBlockProcessor = (
       case "thematicBreak": {
         const raw = context.pageProps?.thematicBreak ?? "hr";
         const mode = typeof raw === "string" ? raw : (raw.mode ?? "hr");
+        if (mode === "none") {
+          return "";
+        }
         if (mode === "pageBreak" || mode === "sectionBreak") {
           return `#pagebreak()\n\n`;
         }

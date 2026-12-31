@@ -289,6 +289,7 @@ const renderTypstTable = (
   options: ITablePluginOptions,
   processInlineChildren?: InlineChildrenProcessor,
   sectionOrientation?: "portrait" | "landscape",
+  isLayoutTable = false,
 ): string => {
   if (!node.children || node.children.length === 0) return "";
 
@@ -321,13 +322,28 @@ const renderTypstTable = (
     autoCfg.autoResize &&
     colCount >= autoCfg.resizeThreshold;
 
+  const renderOptions: ITablePluginOptions = isLayoutTable
+    ? {
+        ...options,
+        headerFill: false,
+        zebraFill: false,
+        stroke: false,
+        inset: "0pt",
+        repeatHeader: false,
+        headerBold: false,
+      }
+    : options;
+
   const isLandscape = sectionOrientation === "landscape" || shouldRotate;
-  const effectiveInset =
-    shouldScale && !isLandscape ? "(x: 3pt, y: 4pt)" : options.inset;
+  const effectiveInset = isLayoutTable
+    ? "0pt"
+    : shouldScale && !isLandscape
+      ? "(x: 3pt, y: 4pt)"
+      : renderOptions.inset;
   const effectiveColumnWidths =
-    shouldScale && !isLandscape && options.columnWidths === "1fr"
+    shouldScale && !isLandscape && renderOptions.columnWidths === "1fr"
       ? "auto"
-      : options.columnWidths;
+      : renderOptions.columnWidths;
 
   const columnsSpec = resolveColumns(effectiveColumnWidths, colCount).join(
     ", ",
@@ -337,11 +353,11 @@ const renderTypstTable = (
   const alignSpec = resolveAlignments(
     node,
     colCount,
-    options.defaultAlign ?? "left",
+    renderOptions.defaultAlign ?? "left",
   ).join(", ");
   lines.push(`  align: (${alignSpec}),`);
 
-  const strokeExpr = formatTypstStroke(options.stroke);
+  const strokeExpr = formatTypstStroke(renderOptions.stroke);
   if (strokeExpr) {
     lines.push(`  stroke: ${strokeExpr},`);
   }
@@ -351,13 +367,16 @@ const renderTypstTable = (
     lines.push(`  inset: ${insetExpr},`);
   }
 
-  const fillExpr = buildFillExpression(options.headerFill, options.zebraFill);
+  const fillExpr = buildFillExpression(
+    renderOptions.headerFill,
+    renderOptions.zebraFill,
+  );
   if (fillExpr) {
     lines.push(`  fill: ${fillExpr},`);
   }
 
   node.children.forEach((rowNode: TableRow, rowIndex: number) => {
-    const isHeader = rowIndex === 0;
+    const isHeader = rowIndex === 0 && !isLayoutTable;
     const cells = rowNode.children || [];
     const formattedCells = Array.from({ length: colCount }, (_, colIndex) => {
       const cellNode = cells[colIndex];
@@ -365,10 +384,10 @@ const renderTypstTable = (
         cellNode && processInlineChildren
           ? processInlineChildren(cellNode).trim()
           : "";
-      return formatCell(cellText, isHeader, options.headerBold ?? true);
+      return formatCell(cellText, isHeader, renderOptions.headerBold ?? true);
     });
 
-    if (isHeader && options.repeatHeader) {
+    if (isHeader && renderOptions.repeatHeader) {
       lines.push(`  table.header(`);
       for (const cell of formattedCells) {
         lines.push(`    ${cell},`);
@@ -453,6 +472,9 @@ export const tablePlugin = (options: ITablePluginOptions = {}): IPlugin => {
         resolvedOptions,
         processInlineChildren,
         context?.pageProps?.orientation,
+        Boolean(
+          (context as { isHeaderFooter?: boolean } | undefined)?.isHeaderFooter,
+        ),
       );
     },
   };

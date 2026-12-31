@@ -62,8 +62,12 @@ describe("@m2p/mermaid-pele", () => {
       },
     );
 
-    expect(typst).toContain('#image("/images/img_0.svg")');
-    expect(typst).toContain('#align(center)[#image("/images/img_1.svg")]');
+    expect(typst).toMatch(
+      /#image\("\/images\/img_0\.svg", width: \d+(?:\.\d+)?pt\)/,
+    );
+    expect(typst).toMatch(
+      /#align\(center\)\[#image\("\/images\/img_1\.svg", width: \d+(?:\.\d+)?pt\)\]/,
+    );
 
     const pdfBytes = await toPdf(
       ast,

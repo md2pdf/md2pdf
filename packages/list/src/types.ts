@@ -43,4 +43,12 @@ export interface IListPluginOptions {
    * Custom symbols or Typst expressions for GFM task list checkboxes.
    */
   taskSymbols?: ITaskSymbols;
+  /**
+   * Base list indentation passed to Typst `#list(indent: ...)` / `#enum(indent: ...)` (e.g. `"0.5em"`, `"12pt"`).
+   */
+  indent?: string;
+  /**
+   * Space between marker/number and item body passed to Typst `body-indent` (e.g. `"0.5em"`, `"8pt"`).
+   */
+  bodyIndent?: string;
 }

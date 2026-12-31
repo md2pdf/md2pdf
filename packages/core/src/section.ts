@@ -241,7 +241,7 @@ const wrapHeaderFooterChrome = (
       : (styleOpt?.borderColor ?? "#e2e8f0");
   const borderWidth = formatLength(styleOpt?.borderWidth ?? 0.5);
   const padding = formatLength(styleOpt?.padding ?? "6pt");
-  const fontSize = formatLength(styleOpt?.fontSize ?? "9pt");
+  const fontSize = formatLength(styleOpt?.fontSize ?? "7pt");
   const textColor = formatColor(styleOpt?.textColor ?? "#475569");
   const underlineLinks = styleOpt?.underlineLinks ?? true;
 

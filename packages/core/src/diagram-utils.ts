@@ -19,7 +19,31 @@ export interface INormalizedSvgDimensions {
   vbWidth?: number;
   /** Intrinsic `viewBox` height. */
   vbHeight?: number;
+  /** Median label font size in CSS pixels extracted from the SVG markup, if present. */
+  fontSizePx?: number;
 }
+
+const FONT_SIZE_RE = /font-size\s*[:=]\s*["']?(\d+(?:\.\d+)?)(px|pt)?/gi;
+
+/**
+ * Extracts a representative (median) label font size in CSS pixels from raw SVG markup.
+ * Converts `pt` to `px` (`× 1.3333`) and ignores tiny/zero values and extreme title outliers.
+ */
+export const extractSvgFontSize = (svg: string): number | undefined => {
+  const sizes: number[] = [];
+  for (const match of svg.matchAll(FONT_SIZE_RE)) {
+    const raw = Number.parseFloat(match[1]);
+    if (!Number.isFinite(raw)) continue;
+    const unit = (match[2] ?? "px").toLowerCase();
+    const px = unit === "pt" ? raw * (4 / 3) : raw;
+    if (px >= 4 && px <= 72) {
+      sizes.push(px);
+    }
+  }
+  if (sizes.length === 0) return undefined;
+  sizes.sort((left, right) => left - right);
+  return sizes[Math.floor(sizes.length / 2)];
+};
 
 /**
  * Options for formatting a rendered diagram image into Typst markup.
@@ -78,7 +102,13 @@ export const normalizeSvgDimensions = (
     }
     return `<svg${updated}>`;
   });
-  return { svg: normalizedSvg, aspectRatio, vbWidth, vbHeight };
+  return {
+    svg: normalizedSvg,
+    aspectRatio,
+    vbWidth,
+    vbHeight,
+    fontSizePx: extractSvgFontSize(rawSvg),
+  };
 };
 
 /**
@@ -129,11 +159,12 @@ export const formatTypstDiagramBlock = <
 >(
   virtualPath: string,
   options: IDiagramBlockFormatOptions<TNode>,
-  dims?: { aspectRatio?: number; vbWidth?: number },
+  dims?: { aspectRatio?: number; vbWidth?: number; fontSizePx?: number },
   orientation?: string,
 ): string => {
   const aspectRatio = dims?.aspectRatio;
   const vbWidth = dims?.vbWidth;
+  const fontSizePx = dims?.fontSizePx;
   const layoutCfg = normalizeAutoLayoutOptions(options.autoLayout, {
     enabled: true,
     autoScaleFont: true,
@@ -143,10 +174,28 @@ export const formatTypstDiagramBlock = <
   const allowRotate =
     layoutCfg.enabled && layoutCfg.autoRotate && options.autoRotate !== false;
   const isWideDiagram = aspectRatio !== undefined && aspectRatio <= 0.85;
+
+  // Estimate effective font size when scaled to portrait vs landscape printable width (A4 @ 96dpi)
+  const PORTRAIT_WIDTH_PX = 605;
+  const LANDSCAPE_WIDTH_PX = 930;
+  const MIN_READABLE_FONT_PX = 9.5;
+  const effectiveFontPx = fontSizePx ?? 14;
+  const shouldRotateByFont =
+    vbWidth !== undefined &&
+    aspectRatio !== undefined &&
+    vbWidth > PORTRAIT_WIDTH_PX &&
+    aspectRatio <= 0.8 && // width / height >= 1.25
+    effectiveFontPx * Math.min(1, PORTRAIT_WIDTH_PX / vbWidth) <
+      MIN_READABLE_FONT_PX &&
+    Math.min(1, LANDSCAPE_WIDTH_PX / vbWidth) /
+      Math.min(1, PORTRAIT_WIDTH_PX / vbWidth) >=
+      1.2;
+
   const shouldRotate =
     allowRotate &&
     orientation !== "landscape" &&
     (Boolean(options.forceRotate) ||
+      shouldRotateByFont ||
       (vbWidth !== undefined &&
         aspectRatio !== undefined &&
         vbWidth >= 900 &&
@@ -154,20 +203,43 @@ export const formatTypstDiagramBlock = <
   const shouldResize =
     layoutCfg.enabled &&
     layoutCfg.autoResize &&
-    (Boolean(options.paper) || (vbWidth !== undefined && vbWidth >= 1100));
+    (Boolean(options.paper) ||
+      (vbWidth !== undefined && vbWidth >= 1100) ||
+      (vbWidth !== undefined &&
+        effectiveFontPx * Math.min(1, LANDSCAPE_WIDTH_PX / vbWidth) < 8.5));
 
-  const fitMode =
-    options.maxHeight && !isWideDiagram && options.maxWidth
-      ? ("contain" as const)
-      : undefined;
+  // Never upscale small SVGs past natural size (1 CSS px = 0.75pt) — prevents tiny
+  // class/state diagrams from blowing up to giant 30pt text across the full page width.
+  const naturalWidthPt =
+    vbWidth !== undefined && vbWidth > 0 ? vbWidth * 0.75 : undefined;
+  const maxWidthPt =
+    !shouldRotate &&
+    !shouldResize &&
+    naturalWidthPt !== undefined &&
+    vbWidth !== undefined &&
+    vbWidth < PORTRAIT_WIDTH_PX
+      ? (`${Math.round(naturalWidthPt * 10) / 10}pt` as `${number}pt`)
+      : (options.maxWidth as `${number}pt` | `${number}%` | undefined);
+
+  // Always constrain both width and height with `fit: "contain"` on rotated/resized pages
+  // (or tall diagrams) so tall+wide sequence diagrams never clip top/bottom participant boxes.
+  const constrainHeight =
+    shouldRotate ||
+    shouldResize ||
+    Boolean(
+      options.maxHeight && !isWideDiagram && maxWidthPt === options.maxWidth,
+    );
+  const effectiveHeight =
+    shouldRotate || shouldResize
+      ? ((options.maxHeight ?? "80%") as `${number}pt` | `${number}%`)
+      : constrainHeight
+        ? (options.maxHeight as `${number}pt` | `${number}%`)
+        : undefined;
 
   const markup = image(virtualPath, {
-    width: options.maxWidth as `${number}pt` | `${number}%` | undefined,
-    height:
-      options.maxHeight && !isWideDiagram
-        ? (options.maxHeight as `${number}pt` | `${number}%`)
-        : undefined,
-    fit: fitMode,
+    width: maxWidthPt,
+    height: effectiveHeight,
+    fit: constrainHeight ? ("contain" as const) : undefined,
     align:
       options.align && options.align !== "left"
         ? (options.align as "center" | "right")
@@ -175,10 +247,18 @@ export const formatTypstDiagramBlock = <
   }).toTypst();
 
   if (shouldRotate || shouldResize) {
+    const effectiveMargin =
+      typeof layoutCfg.autoDropMargins === "string"
+        ? layoutCfg.autoDropMargins
+        : layoutCfg.autoDropMargins
+          ? "0.5cm"
+          : "1.5cm";
     return formatTypstAutoPage(markup, {
       ...(shouldRotate ? { flipped: true } : {}),
       ...(shouldResize ? { paper: options.paper ?? "a3" } : {}),
-      margin: "1.5cm",
+      margin: effectiveMargin,
+      ...(layoutCfg.autoDropHeader ? { header: false } : {}),
+      ...(layoutCfg.autoDropFooter ? { footer: false } : {}),
     });
   }
   return `${markup}\n\n`;

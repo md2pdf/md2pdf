@@ -78,8 +78,10 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
 
     const typstInline = imgPlugin.inline?.(svgNode, context);
     expect(typstInline).toBeDefined();
-    expect(typstInline).toContain(
-      `#align(center)[#image("${keys[0]}", width: 100%, height: 80%, fit: "contain")]`,
+    expect(typstInline).toMatch(
+      new RegExp(
+        `#align\\(center\\)\\[#image\\("${keys[0]}", width: \\d+(?:\\.\\d+)?pt\\)\\]`,
+      ),
     );
   });
 
@@ -160,8 +162,7 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     expect(typstLeft).toBeDefined();
     expect(typstLeft).not.toContain("#align(");
     expect(typstLeft).toContain('#image("/images/img_');
-    expect(typstLeft).toContain("width: 80%");
-    expect(typstLeft).toContain("height: 300pt");
+    expect(typstLeft).toMatch(/width:\s*\d+(?:\.\d+)?pt/);
 
     const pluginRight = mermaidPlugin({ align: "right", maxWidth: "400pt" });
     const imgRight = imagePlugin({ cacheConfig: { cacheMode: "memory" } });
@@ -173,7 +174,7 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     const typstRight = imgRight.inline?.(svgRight, ctxRight);
 
     expect(typstRight).toContain("#align(right)[#image(");
-    expect(typstRight).toContain("width: 400pt");
+    expect(typstRight).toMatch(/width:\s*\d+(?:\.\d+)?pt/);
   });
 
   it("normalizes sequence diagrams with multi-word actor names", async () => {
@@ -382,7 +383,7 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
     expect(typst).toContain('#align(center)[#image("/images/img_1.svg"');
   });
 
-  it("auto-rotates wide diagrams and omits height for wide SVGs while using fit: contain for tall ones", async () => {
+  it("auto-rotates wide diagrams and uses fit: contain on rotated pages and tall SVGs", async () => {
     const wideNode: Code = {
       type: "code",
       lang: "mermaid",
@@ -421,14 +422,14 @@ describe("mermaidPlugin (@m2p/mermaid-node)", () => {
       ctx,
     );
     expect(wideTypst).toContain("#page(flipped: true, margin: 1.5cm)[");
-    expect(wideTypst).not.toContain("height:");
+    expect(wideTypst).toContain('width: 100%, height: 80%, fit: "contain"');
 
     const tallTypst = imgPlugin.inline?.(
       (ast.children[1] as Paragraph).children[0] as any,
       ctx,
     );
     expect(tallTypst).not.toContain("#page(flipped: true");
-    expect(tallTypst).toContain('width: 100%, height: 80%, fit: "contain"');
+    expect(tallTypst).toMatch(/width:\s*\d+(?:\.\d+)?pt/);
   });
 });
 

@@ -30,6 +30,8 @@ interface ResolvedListOptions {
   bulletMarker: string | string[];
   enumNumbering: string | string[];
   taskSymbols: Required<ITaskSymbols>;
+  indent?: string;
+  bodyIndent?: string;
 }
 
 const resolveAtDepth = (value: string | string[], depth: number): string => {
@@ -146,6 +148,12 @@ const renderList = (
 
   const args: string[] = [`tight: ${isTight}`];
 
+  if (options.indent) {
+    args.push(`indent: ${options.indent}`);
+  }
+  if (options.bodyIndent) {
+    args.push(`body-indent: ${options.bodyIndent}`);
+  }
   if (ordered) {
     if (typeof node.start === "number" && node.start !== 1 && node.start >= 0) {
       args.push(`start: ${node.start}`);
@@ -202,6 +210,8 @@ export const listPlugin = (options?: IListPluginOptions): IPlugin => {
     tight: options?.tight,
     bulletMarker: options?.bulletMarker ?? [...DEFAULT_BULLET_MARKERS],
     enumNumbering: options?.enumNumbering ?? DEFAULT_ENUM_NUMBERING,
+    indent: options?.indent,
+    bodyIndent: options?.bodyIndent,
     taskSymbols: {
       checked: options?.taskSymbols?.checked ?? DEFAULT_TASK_SYMBOLS.checked,
       unchecked:

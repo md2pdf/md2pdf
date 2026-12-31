@@ -173,6 +173,18 @@ export const frontmatterPlugin = (
         }
       }
     }
+    // Expose parsed frontmatter data on root.data (and context) for downstream plugins (e.g. @m2p/editorial)
+    if (
+      !Array.isArray(astInputs) &&
+      astInputs &&
+      typeof astInputs === "object"
+    ) {
+      const rootObj = astInputs as { data?: Record<string, unknown> };
+      rootObj.data = { ...(rootObj.data ?? {}), frontmatter: { ...data } };
+    }
+    (context as { frontmatter?: Record<string, unknown> }).frontmatter = {
+      ...data,
+    };
   },
 
   block: (node) => {

@@ -33,7 +33,15 @@
       ],
       "@m2p/cli": ["./packages/cli/src", "./packages/cli/dist"],
       "@m2p/code": ["./packages/code/src", "./packages/code/dist"],
+      "@m2p/code-to-image": [
+        "./packages/code-to-image/src",
+        "./packages/code-to-image/dist"
+      ],
       "@m2p/core": ["./packages/core/src", "./packages/core/dist"],
+      "@m2p/editorial": [
+        "./packages/editorial/src",
+        "./packages/editorial/dist"
+      ],
       "@m2p/emoji": ["./packages/emoji/src", "./packages/emoji/dist"],
       "@m2p/frontmatter": [
         "./packages/frontmatter/src",

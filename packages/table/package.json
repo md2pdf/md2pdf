@@ -42,10 +42,10 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
-    "@m2p/core": "workspace:*",
     "typst-dsl": "workspace:*"
   },
   "devDependencies": {
+    "@m2p/core": "workspace:*",
     "@types/mdast": "^4.0.4",
     "@types/node": "latest",
     "tsup": "latest",
@@ -84,5 +84,8 @@
     "table",
     "gfm",
     "layout"
-  ]
+  ],
+  "peerDependencies": {
+    "@m2p/core": ">=0.7.0 <1.0.0"
+  }
 }

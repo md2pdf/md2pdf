@@ -42,10 +42,10 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
-    "@m2d/cache": "^2.0.1",
-    "@m2p/core": "workspace:*"
+    "@m2d/cache": "^2.0.1"
   },
   "devDependencies": {
+    "@m2p/core": "workspace:*",
     "@types/mdast": "^4.0.4",
     "@types/node": "latest",
     "@types/unist": "^3.0.3",
@@ -85,5 +85,8 @@
     "svg",
     "wasm",
     "rasterization"
-  ]
+  ],
+  "peerDependencies": {
+    "@m2p/core": ">=0.7.0 <1.0.0"
+  }
 }

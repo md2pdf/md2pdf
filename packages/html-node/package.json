@@ -42,11 +42,11 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
-    "@m2p/core": "workspace:*",
     "@m2p/html": "workspace:*",
     "linkedom": "^0.18.15"
   },
   "devDependencies": {
+    "@m2p/core": "workspace:*",
     "@types/mdast": "^4.0.4",
     "@types/node": "latest",
     "@types/unist": "^3.0.3",
@@ -87,5 +87,8 @@
     "nodejs",
     "linkedom",
     "ssr"
-  ]
+  ],
+  "peerDependencies": {
+    "@m2p/core": ">=0.7.0 <1.0.0"
+  }
 }

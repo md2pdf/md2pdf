@@ -42,6 +42,7 @@
     "dev": "tsup --watch"
   },
   "devDependencies": {
+    "@m2p/core": "workspace:*",
     "@types/mdast": "^4.0.4",
     "@types/node": "latest",
     "@types/unist": "^3.0.3",
@@ -86,9 +87,11 @@
   "dependencies": {
     "@m2d/cache": "^2.0.1",
     "@m2p/chartjs": "workspace:*",
-    "@m2p/core": "workspace:*",
     "@napi-rs/canvas": "^1.2.1",
     "chart.js": "^4.6.4",
     "smol-toml": "^1.9.1"
+  },
+  "peerDependencies": {
+    "@m2p/core": ">=0.7.0 <1.0.0"
   }
 }

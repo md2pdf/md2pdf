@@ -41,10 +41,8 @@
     "clean": "rm -rf dist",
     "dev": "tsup --watch"
   },
-  "dependencies": {
-    "@m2p/core": "workspace:*"
-  },
   "peerDependencies": {
+    "@m2p/core": ">=0.7.0 <1.0.0",
     "@tiptap/core": "^2.0.0 || ^3.0.0"
   },
   "peerDependenciesMeta": {
@@ -53,6 +51,7 @@
     }
   },
   "devDependencies": {
+    "@m2p/core": "workspace:*",
     "@tiptap/core": "^3.35.3",
     "@types/mdast": "^4.0.4",
     "@types/node": "latest",

@@ -42,6 +42,7 @@
     "dev": "tsup --watch"
   },
   "devDependencies": {
+    "@m2p/core": "workspace:*",
     "@types/mdast": "^4.0.4",
     "@types/node": "latest",
     "@types/unist": "^3.0.3",
@@ -84,8 +85,10 @@
     "svg"
   ],
   "dependencies": {
-    "@m2p/core": "workspace:*",
     "@m2p/image": "workspace:*",
     "sharp": "^0.35.6"
+  },
+  "peerDependencies": {
+    "@m2p/core": ">=0.7.0 <1.0.0"
   }
 }

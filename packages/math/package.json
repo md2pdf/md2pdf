@@ -84,7 +84,7 @@
     "equations"
   ],
   "dependencies": {
-    "tex2typst": "^0.6.3"
+    "tex2typst": "^0.6.4"
   },
   "peerDependencies": {
     "@m2p/core": ">=0.8.0 <1.0.0"

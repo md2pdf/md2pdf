@@ -166,7 +166,6 @@ overrides:
   lodash@>=4.0.0 <=4.17.22: '>=4.17.23'
   tmp@<=0.2.3: '>=0.2.4'
   typescript: ^6.0.3
-  '@myriaddreamin/typst-ts-web-compiler': npm:@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4
 
 importers:
 
@@ -635,15 +634,15 @@ importers:
       '@m2d/mdast':
         specifier: ^2.2.1
         version: 2.2.1(docx@9.21.0)
+      '@m2p/typst':
+        specifier: 0.8.0-rc4-m2p.11
+        version: 0.8.0-rc4-m2p.11(@myriaddreamin/typst-ts-renderer@0.7.0)
       '@m2p/typst-ts-web-compiler':
         specifier: 0.8.0-rc4-m2p.4
         version: 0.8.0-rc4-m2p.4
       '@myriaddreamin/typst-ts-renderer':
         specifier: ^0.7.0
         version: 0.7.0
-      '@myriaddreamin/typst.ts':
-        specifier: ^0.7.0
-        version: 0.7.0(@myriaddreamin/typst-ts-renderer@0.7.0)
       typst-dsl:
         specifier: workspace:*
         version: link:../typst-dsl
@@ -2232,6 +2231,14 @@ packages:
   '@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4':
     resolution: {integrity: sha512-l1KH3TWMkMtiXrLtqxRZaBvnh9J0RCZIJLIHvMXLfpDamwGjxTCrJ0MNcaFdjEXz7VovHe4quhiU2hYf+V1PCw==}
 
+  '@m2p/typst@0.8.0-rc4-m2p.11':
+    resolution: {integrity: sha512-3C8VmS0amJsyZnpAKXVhpZHzw1IDdvozWy3pUVt791pHtcAdfAjWkp20vZ9K0SsCNW5UET2E5KrZ0WtupNlBjQ==}
+    peerDependencies:
+      '@myriaddreamin/typst-ts-renderer': ^0.7.0 || ^0.8.0-rc4
+    peerDependenciesMeta:
+      '@myriaddreamin/typst-ts-renderer':
+        optional: true
+
   '@manypkg/find-root@3.1.0':
     resolution: {integrity: sha512-BcSqCyKhBVZ5YkSzOiheMCV41kqAFptW6xGqYSTjkVTl9XQpr+pqHhwgGCOHQtjDCv7Is6EFyA14Sm5GVbVABA==}
     engines: {node: '>=20.0.0'}
@@ -2511,14 +2518,6 @@ packages:
 
   '@myriaddreamin/typst-ts-renderer@0.7.0':
     resolution: {integrity: sha512-3sXIGxZn9MufPrPn6251DeuLf2FIEILYNzY5lX0XOJmaIYqgvQ3qpfqkCjgQD+splBvt5R1N3BuuNFrZKsHhMw==}
-
-  '@myriaddreamin/typst.ts@0.7.0':
-    resolution: {integrity: sha512-JtO5Td/1QesH1IBKAZtbayFNK8u2sl3iz18Y67uYqBEdcXiu3z+wpZcDDKlmVJvAcCgSjHTnuk6ZLfkYclrGGQ==}
-    peerDependencies:
-      '@myriaddreamin/typst-ts-renderer': ^0.7.0
-    peerDependenciesMeta:
-      '@myriaddreamin/typst-ts-renderer':
-        optional: true
 
   '@napi-rs/canvas-android-arm64@1.2.1':
     resolution: {integrity: sha512-CtM+0Xieqc8jMyIm6sPLbnvDut4/BmSAP+HQnbbwPcw3ZG+bY1NhwndtpOzAPcNbIPyWuiShSF99/Ja7vYeXbw==}
@@ -6461,6 +6460,13 @@ snapshots:
 
   '@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4': {}
 
+  '@m2p/typst@0.8.0-rc4-m2p.11(@myriaddreamin/typst-ts-renderer@0.7.0)':
+    dependencies:
+      '@m2p/typst-ts-web-compiler': 0.8.0-rc4-m2p.4
+      idb: 7.1.1
+    optionalDependencies:
+      '@myriaddreamin/typst-ts-renderer': 0.7.0
+
   '@manypkg/find-root@3.1.0':
     dependencies:
       '@manypkg/tools': 2.1.2
@@ -6694,13 +6700,6 @@ snapshots:
       '@mermaid-js/core': 13.0.0
 
   '@myriaddreamin/typst-ts-renderer@0.7.0': {}
-
-  '@myriaddreamin/typst.ts@0.7.0(@myriaddreamin/typst-ts-renderer@0.7.0)':
-    dependencies:
-      '@myriaddreamin/typst-ts-web-compiler': '@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4'
-      idb: 7.1.1
-    optionalDependencies:
-      '@myriaddreamin/typst-ts-renderer': 0.7.0
 
   '@napi-rs/canvas-android-arm64@1.2.1':
     optional: true

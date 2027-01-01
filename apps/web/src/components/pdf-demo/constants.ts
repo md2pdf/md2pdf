@@ -140,11 +140,11 @@ flowchart LR
 
 ## 4. Table Header Check
 
-| Check | Status |  |
+| Check | Status | Details |
 | :--- | :--- | :--- |
 | Document language | Auto-normalized | \`en-US\` |
 | Bare URL cleanup | Auto-cleaned | Preserves \`href\` |
-| Empty header cell | Warning | Column 3 |
+| Table header labels | Compliant | All columns labeled |
 `;
 
 export const ACADEMIC_SAMPLE = `---

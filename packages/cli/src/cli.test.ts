@@ -121,6 +121,7 @@ Second section content.
     await toPdfFile({
       input: inputPath,
       output: customOutputPath,
+      title: "Custom A11y Test",
       width: "180mm",
       height: "240mm",
       lang: "en-US",

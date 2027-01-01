@@ -2,7 +2,7 @@
   "name": "@m2p/table",
   "author": "Mayank Kumar Chaudhari <https://mayankchaudhari.com>",
   "private": false,
-  "version": "0.2.3",
+  "version": "0.3.0",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -86,6 +86,6 @@
     "layout"
   ],
   "peerDependencies": {
-    "@m2p/core": ">=0.7.0 <1.0.0"
+    "@m2p/core": ">=0.8.0 <1.0.0"
   }
 }

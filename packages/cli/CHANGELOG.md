@@ -1,5 +1,28 @@
 # @m2p/cli
 
+## 0.3.0
+
+### Minor Changes
+
+- [#15](https://github.com/md2pdf/md2pdf/pull/15) [`9408a92`](https://github.com/md2pdf/md2pdf/commit/9408a922b03a9272df4d2d3cafdabc1b5b41f6b4) Thanks [@mayank1513](https://github.com/mayank1513)! - Default `pdfProps.pdfStandards` to `["ua-1"]` when `@m2p/a11y` is enabled without an explicit standard, pass `pdf_standard` via `builder.set_pdf_opts` for Typst `0.15.1`, forward `alt` text on SVG/diagram `#image(...)` calls in `@m2p/core` and `@m2p/image`, strip interactive links from header/footer artifacts under `ua-1` (resetting text color so stripped links match surrounding text), and wrap alt-less/decorative body images in `#pdf.artifact[...]` under `ua-1`.
+
+- [#15](https://github.com/md2pdf/md2pdf/pull/15) [`dd14d0e`](https://github.com/md2pdf/md2pdf/commit/dd14d0e0486328902ee3a66cffd042b069f29c0c) Thanks [@mayank1513](https://github.com/mayank1513)! - Add opt-in `@m2p/a11y` accessibility plugin and wire `a11y`, `lang`, `keywords`, and `pdfStandards` options through higher-level packages (`mdast2pdf`, `@m2p/remark-pdf`, `@m2p/remark-pdf-node`, `@m2p/md2pdf`, and `@m2p/cli`).
+
+- [`64596b4`](https://github.com/md2pdf/md2pdf/commit/64596b427f0624bc9903a9cc07359d31a3946a48) Thanks [@mayank1513](https://github.com/mayank1513)! - Move `@m2p/core` from `dependencies` to `peerDependencies` (`>=0.7.0 <1.0.0`) to prevent redundant cascading releases and guarantee a single `@m2p/core` instance across consumers.
+
+- [#15](https://github.com/md2pdf/md2pdf/pull/15) [`e5fd31a`](https://github.com/md2pdf/md2pdf/commit/e5fd31a2768dbedd88100474c318f335c9e9e7fd) Thanks [@mayank1513](https://github.com/mayank1513)! - Add opt-in `colophon` support (`ColophonOptions`, `ColophonLink`, frontmatter fallback, `false` suppression, and opt-in `includeMetadata` defaulting to `false`) to `@m2p/editorial` for PDF/UA-1 compliant end-of-body attribution and clickable links.
+
+- [#15](https://github.com/md2pdf/md2pdf/pull/15) [`49581bf`](https://github.com/md2pdf/md2pdf/commit/49581bf1f0a69cb3cd48699d1ec861c9511b0c10) Thanks [@mayank1513](https://github.com/mayank1513)! - Add `lang` (BCP-47, normalized and emitted via `#set text(lang: ...)`) and `pdfStandards` (`PDF/UA-1`, `PDF/A-*`) options to `IPdfProps` and `ICompileTypstOptions`, plus `keywords` and `description` document metadata.
+
+- [#15](https://github.com/md2pdf/md2pdf/pull/15) [`3ad5569`](https://github.com/md2pdf/md2pdf/commit/3ad5569b58dca3216590d25845f2b5e59093c4bf) Thanks [@mayank1513](https://github.com/mayank1513)! - Switch to CSP-safe `@m2p/typst@0.8.0-rc4-m2p.11` and `@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4` (Typst `0.15.1` with native PDF standards support), fixing `unsafe-eval` for all downstream npm consumers with no overrides or patches required. Also marks `createCspSafeLoadFontsHook` so `TypstCompilerDriver.init()` never appends `loadFonts()`, and splits BCP-47 `lang` tags into Typst's `lang` and `region` parameters.
+
+### Patch Changes
+
+- Updated dependencies [[`9408a92`](https://github.com/md2pdf/md2pdf/commit/9408a922b03a9272df4d2d3cafdabc1b5b41f6b4), [`dd14d0e`](https://github.com/md2pdf/md2pdf/commit/dd14d0e0486328902ee3a66cffd042b069f29c0c), [`64596b4`](https://github.com/md2pdf/md2pdf/commit/64596b427f0624bc9903a9cc07359d31a3946a48), [`e5fd31a`](https://github.com/md2pdf/md2pdf/commit/e5fd31a2768dbedd88100474c318f335c9e9e7fd), [`49581bf`](https://github.com/md2pdf/md2pdf/commit/49581bf1f0a69cb3cd48699d1ec861c9511b0c10), [`3ad5569`](https://github.com/md2pdf/md2pdf/commit/3ad5569b58dca3216590d25845f2b5e59093c4bf)]:
+  - @m2p/core@0.8.0
+  - @m2p/remark-pdf-node@0.4.0
+  - @m2p/remark-section@0.2.6
+
 ## 0.2.0
 
 ### Minor Changes

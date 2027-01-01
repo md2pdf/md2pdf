@@ -2,7 +2,7 @@
   "name": "@m2p/tiptap",
   "author": "Mayank Kumar Chaudhari <https://mayankchaudhari.com>",
   "private": false,
-  "version": "0.1.6",
+  "version": "0.2.0",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -42,7 +42,7 @@
     "dev": "tsup --watch"
   },
   "peerDependencies": {
-    "@m2p/core": ">=0.7.0 <1.0.0",
+    "@m2p/core": ">=0.8.0 <1.0.0",
     "@tiptap/core": "^2.0.0 || ^3.0.0"
   },
   "peerDependenciesMeta": {

@@ -860,6 +860,66 @@ describe("@m2p/core", () => {
     expect(pdf.length).toBeGreaterThan(1000);
   });
 
+  test("strips interactive links in header/footer artifacts under PDF/UA-1", async () => {
+    const testAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [{ type: "text", value: "Document body." }],
+        },
+      ],
+    };
+    const footerAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            { type: "text", value: "Built by " },
+            {
+              type: "link",
+              url: "https://mayankchaudhari.com",
+              children: [{ type: "text", value: "Mayank" }],
+            },
+          ],
+        },
+      ],
+    };
+
+    const defaultTypst = await toTypst(testAst, {}, { footerAst });
+    expect(defaultTypst).toContain("#show link: underline");
+    expect(defaultTypst).not.toContain("#show link: it =>");
+
+    const uaTypst = await toTypst(
+      testAst,
+      { pdfStandards: ["ua-1"] },
+      { footerAst },
+    );
+    expect(uaTypst).toContain(
+      '#show link: it => text(fill: rgb("#475569"))[#it.body]',
+    );
+    expect(uaTypst).not.toContain("#show link: underline");
+
+    const uaUnstyledTypst = await toTypst(
+      testAst,
+      { pdfStandards: ["ua-1"] },
+      { footerAst, footerStyle: false },
+    );
+    expect(uaUnstyledTypst).toContain("#show link: it => it.body");
+
+    const pdf = await toPdf(
+      testAst,
+      {
+        title: "UA Header/Footer Link Test",
+        lang: "en-US",
+        pdfStandards: ["ua-1"],
+      },
+      { footerAst },
+    );
+    expect(Buffer.from(pdf.slice(0, 5)).toString("utf-8")).toBe("%PDF-");
+  });
+
   test("toPdf compiles full document to valid PDF bytes offline", async () => {
     const fontData: Uint8Array[] = [];
     if (fs.existsSync("C:\\Windows\\Fonts\\arial.ttf")) {

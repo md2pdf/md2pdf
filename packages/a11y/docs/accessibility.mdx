@@ -12,7 +12,7 @@ description: Enrich PDF accessibility metadata and audit Markdown trees against 
 | `missing-title` | `warning` | `pdfProps.title` is unset after frontmatter / H1 derivation |
 | `missing-lang` | `warning` | Neither `options.lang`, `pdfProps.lang`, nor frontmatter `lang` is set |
 | `empty-heading` | `warning` | Heading has no visible text |
-| `skipped-heading` | `warning` | Heading level jumps by more than 1 (when `normalizeHeadings: false`) |
+| `skipped-heading` | `warning` | Heading level jumps by more than 1 (when `normalizeHeadings: false`; defaults to `true` under `PDF/UA-1`) |
 | `missing-alt` | `error` | Image or visual lacks alt text and is not marked decorative |
 | `filename-alt` | `warning` | Image alt text looks like a raw filename (e.g. `IMG_1234.png`) |
 | `empty-link-text` | `error` | Link has no visible text |

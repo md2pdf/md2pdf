@@ -30,6 +30,24 @@ describe("@m2p/a11y", () => {
     expect(typst).toContain('#set text(lang: "en", region: "US",');
   });
 
+  it("defaults normalizeHeadings to true under ua-1 and honors explicit false", async () => {
+    const autoTree = parseMd("# Title\n\n### Skipped");
+    const autoTypst = await toTypst(
+      autoTree,
+      {},
+      { plugins: [a11yPlugin({ lang: "en-US" })] },
+    );
+    expect(autoTypst).toContain("== Skipped");
+
+    const explicitTree = parseMd("# Title\n\n### Skipped");
+    const explicitTypst = await toTypst(
+      explicitTree,
+      {},
+      { plugins: [a11yPlugin({ lang: "en-US", normalizeHeadings: false })] },
+    );
+    expect(explicitTypst).toContain("=== Skipped");
+  });
+
   it("cleans/truncates bare URLs, trims/dedupes links, and flags filename alt & empty headings", () => {
     const longUrl =
       "https://example.com/docs/v2/architecture/very-long-resource-name-here";

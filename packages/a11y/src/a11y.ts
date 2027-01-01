@@ -33,6 +33,13 @@ export const a11yPlugin = (options: A11yPluginOptions = {}): IPlugin => ({
     if (!context.pdfProps.pdfStandards?.length) {
       context.pdfProps.pdfStandards = ["ua-1"];
     }
-    auditMdastA11y(astInputs, context.pdfProps, options);
+    const isPdfUa1 = context.pdfProps.pdfStandards.includes("ua-1");
+    // Typst 0.15+ strictly fails PDF/UA-1 compilation on skipped headings
+    // (e.g. H1 -> H3), so default normalizeHeadings to true under ua-1.
+    const effectiveOptions: A11yPluginOptions =
+      isPdfUa1 && options.normalizeHeadings === undefined
+        ? { ...options, normalizeHeadings: true }
+        : options;
+    auditMdastA11y(astInputs, context.pdfProps, effectiveOptions);
   },
 });

@@ -86,9 +86,16 @@ const buildDocumentPrelude = (pdfProps: IPdfProps): string => {
     ? `font: "${pdfProps.font.family}", `
     : "";
   const normalizedLang = pdfProps.lang?.trim().replace(/_/g, "-");
-  const langAttr = normalizedLang
-    ? `lang: ${escapeTypstString(normalizedLang)}, `
-    : "";
+  let langAttr = "";
+  if (normalizedLang) {
+    const [langCode, regionCode] = normalizedLang.split("-", 2);
+    if (langCode) {
+      langAttr += `lang: ${escapeTypstString(langCode.toLowerCase())}, `;
+    }
+    if (regionCode && /^[a-z]{2}$/i.test(regionCode)) {
+      langAttr += `region: ${escapeTypstString(regionCode.toUpperCase())}, `;
+    }
+  }
   prelude += `#set text(${langAttr}${fontFam}size: ${resolvedFontSize}, fill: rgb("#1e293b"))\n`;
 
   const lineHeight = typo?.lineHeight ?? "0.65em";

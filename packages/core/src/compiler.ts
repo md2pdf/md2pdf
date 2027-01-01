@@ -1,4 +1,3 @@
-import { loadFonts } from "@myriaddreamin/typst.ts";
 import {
   CompileFormatEnum,
   createTypstCompiler,
@@ -10,7 +9,7 @@ import type { PdfStandard, WasmModuleRef } from "./types";
  * Official jsDelivr CDN URL for the Typst WebAssembly compiler module.
  */
 export const OFFICIAL_TYPST_WASM_CDN =
-  "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm";
+  "https://cdn.jsdelivr.net/npm/@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4/pkg/typst_ts_web_compiler_bg.wasm";
 
 /**
  * Backup GitHub raw CDN URL for the Typst WebAssembly compiler module (fallback if jsDelivr is unreachable).
@@ -46,12 +45,17 @@ export interface ICompileTypstOptions {
 const isNodeRuntime =
   typeof process !== "undefined" && Boolean(process.versions?.node);
 
+const hasBrowserGlobal =
+  typeof window !== "undefined" ||
+  typeof (globalThis as { WorkerGlobalScope?: unknown }).WorkerGlobalScope !==
+    "undefined";
+
 const isBrowserLike =
-  !isNodeRuntime &&
-  (typeof window !== "undefined" ||
-    typeof (globalThis as { WorkerGlobalScope?: unknown }).WorkerGlobalScope !==
-      "undefined" ||
-    typeof self !== "undefined");
+  !isNodeRuntime && (hasBrowserGlobal || typeof self !== "undefined");
+
+// Never call `@myriaddreamin/typst.ts`'s `loadFonts` in browser/worker contexts even if a
+// bundler polyfills `process.versions.node` — it executes `new Function('m', 'return import(m)')`.
+const shouldUseCspSafeFonts = hasBrowserGlobal || isBrowserLike;
 
 interface CachedCompilerEntry {
   compiler: TypstCompiler;
@@ -218,7 +222,7 @@ const createCspSafeLoadFontsHook = (
   fonts: Uint8Array[],
   assets: ("text" | "cjk" | "emoji")[] | false,
 ) => {
-  return async (
+  const hook = async (
     _unused: unknown,
     buildCtx: {
       builder: {
@@ -249,6 +253,15 @@ const createCspSafeLoadFontsHook = (
       await buildCtx.builder.add_raw_font(fontBuffer);
     }
   };
+  // Mark the hook so `TypstCompilerDriver.init()` does not silently append
+  // `typst.ts`'s own `loadFonts()` (which calls `new Function(...)`).
+  const markedHook = hook as typeof hook & {
+    _preloadRemoteFontOptions?: { assets: false };
+    _kind?: string;
+  };
+  markedHook._preloadRemoteFontOptions = { assets: false };
+  markedHook._kind = "fontLoader";
+  return markedHook;
 };
 
 const getOrCreateCompiler = async (
@@ -262,15 +275,19 @@ const getOrCreateCompiler = async (
       targetAssets: ("text" | "cjk" | "emoji")[] | false,
     ): Promise<CachedCompilerEntry> => {
       const compiler = createTypstCompiler();
+      // Always use the CSP-safe hook in browsers/workers — never let `typst.ts`'s
+      // `loadFonts()` execute `new Function('m', 'return import(m)')`.
+      const fontHook =
+        !shouldUseCspSafeFonts && isNodeRuntime
+          ? (await import("@myriaddreamin/typst.ts")).loadFonts(fontList, {
+              assets: targetAssets,
+            })
+          : createCspSafeLoadFontsHook(fontList, targetAssets);
       const initOpts: {
         beforeBuild: unknown[];
         getModule?: () => unknown;
       } = {
-        beforeBuild: [
-          isBrowserLike
-            ? createCspSafeLoadFontsHook(fontList, targetAssets)
-            : loadFonts(fontList, { assets: targetAssets }),
-        ],
+        beforeBuild: [fontHook],
       };
 
       if (options.getModule) {

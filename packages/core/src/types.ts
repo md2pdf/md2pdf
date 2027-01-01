@@ -326,7 +326,7 @@ export interface IPdfProps {
   /**
    * Explicit URL to the Typst WebAssembly module (`typst_ts_web_compiler_bg.wasm`).
    * If not provided in browser or edge environments, the compiler defaults to fetching
-   * from the official jsDelivr CDN (`https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm`),
+   * from the official jsDelivr CDN (`https://cdn.jsdelivr.net/npm/@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4/pkg/typst_ts_web_compiler_bg.wasm`),
    * with automatic fallback to the GitHub raw backup CDN (`https://raw.githubusercontent.com/md2pdf/md2pdf/main/typst_ts_web_compiler_bg.wasm`).
    */
   wasmUrl?: string;

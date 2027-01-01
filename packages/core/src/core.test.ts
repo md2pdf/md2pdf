@@ -171,7 +171,7 @@ describe("@m2p/core", () => {
     expect(typst).toContain(
       '#set document(title: "A11y Spec", author: ("Team"), keywords: ("a11y", "pdf-ua"), description: "Accessibility specification")',
     );
-    expect(typst).toContain('#set text(lang: "en-US", size: 12pt');
+    expect(typst).toContain('#set text(lang: "en", region: "US", size: 12pt');
   });
 
   test("supports plugin lifecycle (root, block, inline, postprocess)", async () => {
@@ -1271,7 +1271,7 @@ describe("@m2p/core", () => {
     );
 
     expect(OFFICIAL_TYPST_WASM_CDN).toBe(
-      "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm",
+      "https://cdn.jsdelivr.net/npm/@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4/pkg/typst_ts_web_compiler_bg.wasm",
     );
     expect(BACKUP_TYPST_WASM_CDN).toBe(
       "https://raw.githubusercontent.com/md2pdf/md2pdf/main/typst_ts_web_compiler_bg.wasm",

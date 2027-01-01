@@ -438,6 +438,34 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
 
+  packages/a11y:
+    dependencies:
+      '@m2d/a11y':
+        specifier: ^0.1.0
+        version: 0.1.0
+    devDependencies:
+      '@m2p/core':
+        specifier: workspace:*
+        version: link:../core
+      '@types/mdast':
+        specifier: ^4.0.4
+        version: 4.0.4
+      '@types/node':
+        specifier: latest
+        version: 26.6.12
+      remark-parse:
+        specifier: ^11.0.0
+        version: 11.0.0(supports-color@7.2.0)
+      tsup:
+        specifier: latest
+        version: 9.0.0(jiti@2.7.0)(postcss@8.5.35)(tsx@4.23.16)(typescript@6.0.3)(yaml@2.9.1)
+      typescript:
+        specifier: ^6.0.3
+        version: 6.0.3
+      unified:
+        specifier: ^11.0.5
+        version: 11.0.5
+
   packages/chartjs:
     dependencies:
       '@m2d/cache':
@@ -606,15 +634,15 @@ importers:
       '@m2d/mdast':
         specifier: ^2.2.1
         version: 2.2.1(docx@9.21.0)
+      '@m2p/typst':
+        specifier: 0.8.0-rc4-m2p.12
+        version: 0.8.0-rc4-m2p.12(@myriaddreamin/typst-ts-renderer@0.7.0)
+      '@m2p/typst-ts-web-compiler':
+        specifier: 0.8.0-rc4-m2p.4
+        version: 0.8.0-rc4-m2p.4
       '@myriaddreamin/typst-ts-renderer':
         specifier: ^0.7.0
         version: 0.7.0
-      '@myriaddreamin/typst-ts-web-compiler':
-        specifier: ^0.7.0
-        version: 0.7.0
-      '@myriaddreamin/typst.ts':
-        specifier: ^0.7.0
-        version: 0.7.0(@myriaddreamin/typst-ts-renderer@0.7.0)(@myriaddreamin/typst-ts-web-compiler@0.7.0)
       typst-dsl:
         specifier: workspace:*
         version: link:../typst-dsl
@@ -940,6 +968,9 @@ importers:
 
   packages/mdast2pdf:
     dependencies:
+      '@m2p/a11y':
+        specifier: workspace:*
+        version: link:../a11y
       '@m2p/chartjs':
         specifier: workspace:*
         version: link:../chartjs
@@ -1091,6 +1122,9 @@ importers:
 
   packages/remark-pdf:
     dependencies:
+      '@m2p/a11y':
+        specifier: workspace:*
+        version: link:../a11y
       '@m2p/chartjs':
         specifier: workspace:*
         version: link:../chartjs
@@ -1167,6 +1201,9 @@ importers:
 
   packages/remark-pdf-node:
     dependencies:
+      '@m2p/a11y':
+        specifier: workspace:*
+        version: link:../a11y
       '@m2p/chartjs-node':
         specifier: workspace:*
         version: link:../chartjs-node
@@ -2175,6 +2212,14 @@ packages:
   '@kurkle/color@0.6.6':
     resolution: {integrity: sha512-Bd1NjGyoe27ExXRIBu13YymFP6k/wFxpUkX97Z3RlofLFV43nECB2G8vETZzcZzz2Ct2oRzwYElX65lxyi5UNg==}
 
+  '@m2d/a11y@0.1.0':
+    resolution: {integrity: sha512-bw0jm7G5/ghayxokkZcw9rMmVnCSqHM8mcgfZBMoP/X742Uusralk2ono+LHlAQQpIVDHDKUiHxsS1IdGIFVeA==}
+    peerDependencies:
+      '@m2d/core': ^2.7.1
+    peerDependenciesMeta:
+      '@m2d/core':
+        optional: true
+
   '@m2d/cache@2.0.1':
     resolution: {integrity: sha512-fR3sef/0lfcZ04TpHAQzNWGCesYKb0iZAorz/Aj26HfWACyDTuNror2+aldZfIR2WFatZnMnDZIw+g0ZvQZbSA==}
 
@@ -2182,6 +2227,17 @@ packages:
     resolution: {integrity: sha512-CH4psJbkju6lq7KIrf/CUtgKTOKdJykaowVHBo7I2INPjVF0tJLnmJPMjnIuKTSFyhsVgIN45sL50hLAKY6CPw==}
     peerDependencies:
       docx: ^9.15.3
+
+  '@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4':
+    resolution: {integrity: sha512-l1KH3TWMkMtiXrLtqxRZaBvnh9J0RCZIJLIHvMXLfpDamwGjxTCrJ0MNcaFdjEXz7VovHe4quhiU2hYf+V1PCw==}
+
+  '@m2p/typst@0.8.0-rc4-m2p.12':
+    resolution: {integrity: sha512-bJOcAxZ4kzHaLmUzWD1CeJ3WOtN6TZVMqmHnmVgnotqHVALjyMP7cb7Nh8R9+Qvha5sd4y2AUpn5gRtvmEaxxw==}
+    peerDependencies:
+      '@myriaddreamin/typst-ts-renderer': ^0.7.0 || ^0.8.0-rc4
+    peerDependenciesMeta:
+      '@myriaddreamin/typst-ts-renderer':
+        optional: true
 
   '@manypkg/find-root@3.1.0':
     resolution: {integrity: sha512-BcSqCyKhBVZ5YkSzOiheMCV41kqAFptW6xGqYSTjkVTl9XQpr+pqHhwgGCOHQtjDCv7Is6EFyA14Sm5GVbVABA==}
@@ -2462,20 +2518,6 @@ packages:
 
   '@myriaddreamin/typst-ts-renderer@0.7.0':
     resolution: {integrity: sha512-3sXIGxZn9MufPrPn6251DeuLf2FIEILYNzY5lX0XOJmaIYqgvQ3qpfqkCjgQD+splBvt5R1N3BuuNFrZKsHhMw==}
-
-  '@myriaddreamin/typst-ts-web-compiler@0.7.0':
-    resolution: {integrity: sha512-nMwMcfOBy5pABPDuVM7/u8425SxhPUM+OJe6daqqgVOT3+neCTz4JKwx2L8XasfEHTNvd0cUI07LR9q5ADo7Gw==}
-
-  '@myriaddreamin/typst.ts@0.7.0':
-    resolution: {integrity: sha512-JtO5Td/1QesH1IBKAZtbayFNK8u2sl3iz18Y67uYqBEdcXiu3z+wpZcDDKlmVJvAcCgSjHTnuk6ZLfkYclrGGQ==}
-    peerDependencies:
-      '@myriaddreamin/typst-ts-renderer': ^0.7.0
-      '@myriaddreamin/typst-ts-web-compiler': ^0.7.0
-    peerDependenciesMeta:
-      '@myriaddreamin/typst-ts-renderer':
-        optional: true
-      '@myriaddreamin/typst-ts-web-compiler':
-        optional: true
 
   '@napi-rs/canvas-android-arm64@1.2.1':
     resolution: {integrity: sha512-CtM+0Xieqc8jMyIm6sPLbnvDut4/BmSAP+HQnbbwPcw3ZG+bY1NhwndtpOzAPcNbIPyWuiShSF99/Ja7vYeXbw==}
@@ -6405,6 +6447,8 @@ snapshots:
 
   '@kurkle/color@0.6.6': {}
 
+  '@m2d/a11y@0.1.0': {}
+
   '@m2d/cache@2.0.1':
     dependencies:
       xxhash-wasm: 1.1.0
@@ -6413,6 +6457,15 @@ snapshots:
     dependencies:
       '@types/mdast': 4.0.4
       docx: 9.21.0
+
+  '@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4': {}
+
+  '@m2p/typst@0.8.0-rc4-m2p.12(@myriaddreamin/typst-ts-renderer@0.7.0)':
+    dependencies:
+      '@m2p/typst-ts-web-compiler': 0.8.0-rc4-m2p.4
+      idb: 7.1.1
+    optionalDependencies:
+      '@myriaddreamin/typst-ts-renderer': 0.7.0
 
   '@manypkg/find-root@3.1.0':
     dependencies:
@@ -6647,15 +6700,6 @@ snapshots:
       '@mermaid-js/core': 13.0.0
 
   '@myriaddreamin/typst-ts-renderer@0.7.0': {}
-
-  '@myriaddreamin/typst-ts-web-compiler@0.7.0': {}
-
-  '@myriaddreamin/typst.ts@0.7.0(@myriaddreamin/typst-ts-renderer@0.7.0)(@myriaddreamin/typst-ts-web-compiler@0.7.0)':
-    dependencies:
-      idb: 7.1.1
-    optionalDependencies:
-      '@myriaddreamin/typst-ts-renderer': 0.7.0
-      '@myriaddreamin/typst-ts-web-compiler': 0.7.0
 
   '@napi-rs/canvas-android-arm64@1.2.1':
     optional: true

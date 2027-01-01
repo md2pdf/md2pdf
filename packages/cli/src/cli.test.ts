@@ -121,8 +121,12 @@ Second section content.
     await toPdfFile({
       input: inputPath,
       output: customOutputPath,
+      title: "Custom A11y Test",
       width: "180mm",
       height: "240mm",
+      lang: "en-US",
+      keywords: ["cli", "a11y"],
+      pdfStandards: ["ua-1"],
     });
 
     const customBytes = await readFile(customOutputPath);
@@ -211,6 +215,22 @@ Second section content.
     expect(parseArgs(["--init", "custom.json"])).toMatchObject({
       init: true,
       config: "custom.json",
+    });
+
+    expect(
+      parseArgs([
+        "--lang",
+        "en-US",
+        "--keywords",
+        "a11y, pdf-ua, typst",
+        "--pdf-standard",
+        "ua-1",
+        "--pdf-standard=a-2b,a-3u",
+      ]),
+    ).toMatchObject({
+      lang: "en-US",
+      keywords: ["a11y", "pdf-ua", "typst"],
+      pdfStandards: ["ua-1", "a-2b", "a-3u"],
     });
   });
 

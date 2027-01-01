@@ -102,6 +102,7 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
+    "@m2p/a11y": "workspace:*",
     "@m2p/chartjs": "workspace:*",
     "@m2p/code": "workspace:*",
     "@m2p/core": "workspace:*",

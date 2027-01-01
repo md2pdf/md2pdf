@@ -52,6 +52,11 @@ const PLUGIN_KEYS = [
     desc: "YAML/TOML metadata, coverPage & infoBox",
   },
   {
+    key: "a11y",
+    label: "@m2p/a11y",
+    desc: "PDF/UA audit, lang & bare URL cleanup",
+  },
+  {
     key: "math",
     label: "@m2p/math",
     desc: "LaTeX math equations ($...$, $$...$$)",
@@ -121,6 +126,7 @@ export function PdfPlayground() {
     Record<PluginKey, boolean>
   >({
     frontmatter: true,
+    a11y: false,
     math: true,
     table: true,
     code: true,
@@ -190,6 +196,21 @@ export function PdfPlayground() {
           const pluginProps = {
             frontmatter: enabledPlugins.frontmatter
               ? { coverPage, infoBox }
+              : (false as const),
+            a11y: enabledPlugins.a11y
+              ? {
+                  ...(pluginOptions.a11y.lang.trim()
+                    ? { lang: pluginOptions.a11y.lang.trim() }
+                    : {}),
+                  deriveTitle: pluginOptions.a11y.deriveTitle,
+                  normalizeHeadings: pluginOptions.a11y.normalizeHeadings,
+                  autoAlt: pluginOptions.a11y.autoAlt,
+                  allowBareUrls: pluginOptions.a11y.allowBareUrls,
+                  maxUrlLength: pluginOptions.a11y.maxUrlLength,
+                  checkLinks: pluginOptions.a11y.checkLinks,
+                  checkTables: pluginOptions.a11y.checkTables,
+                  strict: pluginOptions.a11y.strict,
+                }
               : (false as const),
             math:
               !enabledPlugins.math || mathEngine === "mitex-wasm"

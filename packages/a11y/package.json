@@ -1,0 +1,91 @@
+{
+  "name": "@m2p/a11y",
+  "author": "Mayank Kumar Chaudhari <https://mayankchaudhari.com>",
+  "private": false,
+  "version": "0.0.0",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "description": "Opt-in accessibility plugin for @m2p/core: BCP-47 lang, title derivation, bare URL cleanup, heading checks/normalization, alt text, link/table audits, and WCAG contrast checks.",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.mts",
+        "default": "./dist/index.mjs"
+      },
+      "require": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/md2pdf/md2pdf.git",
+    "directory": "packages/a11y"
+  },
+  "bugs": "https://github.com/md2pdf/md2pdf/issues",
+  "homepage": "https://github.com/md2pdf/md2pdf/blob/main/packages/a11y/README.md",
+  "sideEffects": false,
+  "files": [
+    "dist/**",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup && gzip -c dist/index.js | wc -c",
+    "clean": "rm -rf dist",
+    "dev": "tsup --watch"
+  },
+  "dependencies": {
+    "@m2d/a11y": "^0.1.0"
+  },
+  "peerDependencies": {
+    "@m2p/core": ">=0.7.0 <1.0.0"
+  },
+  "devDependencies": {
+    "@m2p/core": "workspace:*",
+    "@types/mdast": "^4.0.4",
+    "@types/node": "latest",
+    "remark-parse": "^11.0.0",
+    "tsup": "latest",
+    "typescript": "latest",
+    "unified": "^11.0.5"
+  },
+  "forge": {
+    "aliases": [
+      "@md2pdf/a11y",
+      "@mdast2pdf/a11y"
+    ],
+    "icon": "Accessibility",
+    "description": "Accessibility Audit & Enrichment Plugin"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/md2pdf"
+    },
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/mayank1513"
+    }
+  ],
+  "keywords": [
+    "unified",
+    "mdast",
+    "unist",
+    "markdown",
+    "pdf",
+    "typst",
+    "md2pdf",
+    "mdast2pdf",
+    "m2p",
+    "typescript",
+    "@m2p/a11y"
+  ]
+}

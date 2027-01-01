@@ -6,6 +6,7 @@ import type {
   ISectionProps,
   OutputType,
   OutputTypeMap,
+  PdfStandard,
 } from "@m2p/core";
 import {
   type Mdast2PdfNodePluginProps,
@@ -79,6 +80,12 @@ export interface ToPdfFileOptions {
   description?: string;
   /** Document subject metadata */
   subject?: string;
+  /** Document keywords metadata */
+  keywords?: string[];
+  /** Default BCP-47 document language tag (e.g. `"en-US"`) */
+  lang?: string;
+  /** PDF archival/accessibility export standards (e.g. `["ua-1"]`, `["a-2b"]`) */
+  pdfStandards?: PdfStandard[];
   /** Paper size preset (e.g. `"a4"`, `"us-letter"`, `"a5"`) */
   paper?: ISectionProps["paper"];
   /** Custom page width (e.g. `"210mm"`, `"8.5in"`, `600`) */
@@ -222,6 +229,9 @@ export const toPdfFile = async (options: ToPdfFileOptions): Promise<void> => {
   if (config.author) pdfProps.author = config.author;
   if (config.description) pdfProps.description = config.description;
   if (config.subject) pdfProps.subject = config.subject;
+  if (config.keywords?.length) pdfProps.keywords = config.keywords;
+  if (config.lang) pdfProps.lang = config.lang;
+  if (config.pdfStandards?.length) pdfProps.pdfStandards = config.pdfStandards;
 
   if (config.fontDir) {
     const dirFonts = await loadFontsFromDir(config.fontDir, logger);

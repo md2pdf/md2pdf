@@ -65,6 +65,8 @@ export interface IDiagramBlockFormatOptions<
   forceRotate?: boolean;
   /** Force paper resize (e.g. `"a3"`) when `autoLayout` enables `autoResize`. */
   paper?: string;
+  /** Accessible alternative text emitted as Typst `alt: "..."` when provided. */
+  alt?: string;
 }
 
 /**
@@ -240,6 +242,7 @@ export const formatTypstDiagramBlock = <
     width: maxWidthPt,
     height: effectiveHeight,
     fit: constrainHeight ? ("contain" as const) : undefined,
+    ...(options.alt ? { alt: options.alt } : {}),
     align:
       options.align && options.align !== "left"
         ? (options.align as "center" | "right")

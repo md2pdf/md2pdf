@@ -148,6 +148,52 @@ describe("@m2p/core", () => {
     expect(typst).toContain("#set raw(tab-size: 2)");
   });
 
+  test("emits normalized BCP-47 lang, keywords, and description for PDF/UA & PDF/A", async () => {
+    const typst = await toTypst(
+      {
+        type: "root",
+        children: [
+          {
+            type: "paragraph",
+            children: [{ type: "text", value: "Accessible PDF content." }],
+          },
+        ],
+      },
+      {
+        title: "A11y Spec",
+        author: "Team",
+        keywords: ["a11y", "pdf-ua"],
+        description: "Accessibility specification",
+        lang: "en_US",
+      },
+    );
+
+    expect(typst).toContain(
+      '#set document(title: "A11y Spec", author: ("Team"), keywords: ("a11y", "pdf-ua"), description: "Accessibility specification")',
+    );
+    expect(typst).toContain('#set text(lang: "en", region: "US", size: 12pt');
+
+    // Also cover omitted title, array author, subject fallback, and language without region
+    const fallbackTypst = await toTypst(
+      {
+        type: "root",
+        children: [
+          { type: "paragraph", children: [{ type: "text", value: "Hi" }] },
+        ],
+      },
+      {
+        author: ["Alice", "Bob"],
+        subject: "Subject Fallback",
+        keywords: ["k1"],
+        lang: "fr",
+      },
+    );
+    expect(fallbackTypst).toContain(
+      '#set document(title: "", author: ("Alice", "Bob"), keywords: ("k1"), description: "Subject Fallback")',
+    );
+    expect(fallbackTypst).toContain('#set text(lang: "fr", size: 12pt');
+  });
+
   test("supports plugin lifecycle (root, block, inline, postprocess)", async () => {
     const testPlugin: IPlugin = {
       name: "admonition-plugin",
@@ -814,6 +860,66 @@ describe("@m2p/core", () => {
     expect(pdf.length).toBeGreaterThan(1000);
   });
 
+  test("strips interactive links in header/footer artifacts under PDF/UA-1", async () => {
+    const testAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [{ type: "text", value: "Document body." }],
+        },
+      ],
+    };
+    const footerAst: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            { type: "text", value: "Built by " },
+            {
+              type: "link",
+              url: "https://mayankchaudhari.com",
+              children: [{ type: "text", value: "Mayank" }],
+            },
+          ],
+        },
+      ],
+    };
+
+    const defaultTypst = await toTypst(testAst, {}, { footerAst });
+    expect(defaultTypst).toContain("#show link: underline");
+    expect(defaultTypst).not.toContain("#show link: it =>");
+
+    const uaTypst = await toTypst(
+      testAst,
+      { pdfStandards: ["ua-1"] },
+      { footerAst },
+    );
+    expect(uaTypst).toContain(
+      '#show link: it => text(fill: rgb("#475569"))[#it.body]',
+    );
+    expect(uaTypst).not.toContain("#show link: underline");
+
+    const uaUnstyledTypst = await toTypst(
+      testAst,
+      { pdfStandards: ["ua-1"] },
+      { footerAst, footerStyle: false },
+    );
+    expect(uaUnstyledTypst).toContain("#show link: it => it.body");
+
+    const pdf = await toPdf(
+      testAst,
+      {
+        title: "UA Header/Footer Link Test",
+        lang: "en-US",
+        pdfStandards: ["ua-1"],
+      },
+      { footerAst },
+    );
+    expect(Buffer.from(pdf.slice(0, 5)).toString("utf-8")).toBe("%PDF-");
+  });
+
   test("toPdf compiles full document to valid PDF bytes offline", async () => {
     const fontData: Uint8Array[] = [];
     if (fs.existsSync("C:\\Windows\\Fonts\\arial.ttf")) {
@@ -1245,7 +1351,7 @@ describe("@m2p/core", () => {
     );
 
     expect(OFFICIAL_TYPST_WASM_CDN).toBe(
-      "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm",
+      "https://cdn.jsdelivr.net/npm/@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4/pkg/typst_ts_web_compiler_bg.wasm",
     );
     expect(BACKUP_TYPST_WASM_CDN).toBe(
       "https://raw.githubusercontent.com/md2pdf/md2pdf/main/typst_ts_web_compiler_bg.wasm",

@@ -51,6 +51,7 @@ Choose whichever header/footer method fits your needs (`headerAst` / `footerAst`
 - **Dynamic Page Numbers (`%page%` / `%pages%`):** Automatically expanded into `#context counter(page).display()` and `#context counter(page).final().first()`.
 - **Flexible Alignment (`\t`):** Tab characters (`\t`) in header/footer strings expand to Typst `#h(1fr)` for clean left/right or left/center/right alignment.
 - **Header/Footer Styling (`headerStyle` / `footerStyle`):** Customize divider `borderColor` (or `false` to disable), `borderWidth`, `padding`, `fontSize` (default `7pt`, ~`0.6x` body size), `textColor`, and `underlineLinks` (or pass `false` to emit unstyled markup).
+- **PDF/UA-1 Artifact Links:** When `pdfStandards` includes `"ua-1"`, ISO 14289-1 forbids clickable links inside running header/footer artifacts. `@m2p/core` automatically strips link annotations and resets link styling to match `textColor` inside `headerAst` / `footerAst`. For clickable attribution links in PDF/UA-1 documents, use an end-of-body colophon — see [Accessibility & PDF/UA](../../a11y/docs/accessibility.mdx#pdfua-1-artifact-behavior).
 - **Table of Contents (`toc`) & `thematicBreak`:** Pass `toc: true` or `toc: { title, depth, indent }` (or use `<!-- toc -->`) to emit a native Typst `#outline(...)`, and set `thematicBreak` to `"hr"` (default), `"pageBreak"`, `"sectionBreak"`, or `"none"`.
 
 ```ts

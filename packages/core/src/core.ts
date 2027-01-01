@@ -46,15 +46,37 @@ const buildDocumentPrelude = (pdfProps: IPdfProps): string => {
   let prelude = "";
 
   // 1. Document metadata
-  if (pdfProps.title || pdfProps.author || pdfProps.keywords) {
-    const titleVal = pdfProps.title ? escapeTypstString(pdfProps.title) : '""';
+  if (
+    pdfProps.title ||
+    pdfProps.author ||
+    pdfProps.keywords?.length ||
+    pdfProps.description ||
+    pdfProps.subject
+  ) {
+    const docFields: string[] = [];
+    if (pdfProps.title) {
+      docFields.push(`title: ${escapeTypstString(pdfProps.title)}`);
+    } else {
+      docFields.push('title: ""');
+    }
     const authors = Array.isArray(pdfProps.author)
-      ? `(${pdfProps.author.map((a) => escapeTypstString(a)).join(", ")})`
+      ? `(${pdfProps.author.map((authorName) => escapeTypstString(authorName)).join(", ")})`
       : pdfProps.author
         ? `(${escapeTypstString(pdfProps.author)})`
         : "()";
+    docFields.push(`author: ${authors}`);
 
-    prelude += `#set document(title: ${titleVal}, author: ${authors})\n`;
+    if (pdfProps.keywords?.length) {
+      docFields.push(
+        `keywords: (${pdfProps.keywords.map((kw) => escapeTypstString(kw)).join(", ")})`,
+      );
+    }
+    const desc = pdfProps.description ?? pdfProps.subject;
+    if (desc) {
+      docFields.push(`description: ${escapeTypstString(desc)}`);
+    }
+
+    prelude += `#set document(${docFields.join(", ")})\n`;
   }
 
   // 2. Typography, line-height & spacing settings (aligned with md2docx defaults)
@@ -63,7 +85,18 @@ const buildDocumentPrelude = (pdfProps: IPdfProps): string => {
   const fontFam = pdfProps.font?.family
     ? `font: "${pdfProps.font.family}", `
     : "";
-  prelude += `#set text(${fontFam}size: ${resolvedFontSize}, fill: rgb("#1e293b"))\n`;
+  const normalizedLang = pdfProps.lang?.trim().replace(/_/g, "-");
+  let langAttr = "";
+  if (normalizedLang) {
+    const [langCode, regionCode] = normalizedLang.split("-", 2);
+    if (langCode) {
+      langAttr += `lang: ${escapeTypstString(langCode.toLowerCase())}, `;
+    }
+    if (regionCode && /^[a-z]{2}$/i.test(regionCode)) {
+      langAttr += `region: ${escapeTypstString(regionCode.toUpperCase())}, `;
+    }
+  }
+  prelude += `#set text(${langAttr}${fontFam}size: ${resolvedFontSize}, fill: rgb("#1e293b"))\n`;
 
   const lineHeight = typo?.lineHeight ?? "0.65em";
   const paragraphSpacing = typo?.paragraphSpacing ?? "1em";
@@ -474,6 +507,7 @@ export const toPdf = async <T extends OutputType = "uint8array">(
   const pdfBytes = await compileTypstToPdf(typstSource, {
     fonts: pdfProps.font?.data,
     fontAssets: pdfProps.font?.assets,
+    pdfStandards: pdfProps.pdfStandards,
     shadowFiles: pdfProps.shadowFiles,
     wasmUrl: pdfProps.wasmUrl,
     getModule: pdfProps.getModule,

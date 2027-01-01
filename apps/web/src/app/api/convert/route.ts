@@ -151,6 +151,12 @@ export async function POST(req: NextRequest) {
           },
           ...(typography ? { typography } : {}),
           ...(headings ? { headings } : {}),
+          ...(typeof body.lang === "string" && body.lang.trim()
+            ? { lang: body.lang.trim() }
+            : {}),
+          ...(Array.isArray(body.pdfStandards) && body.pdfStandards.length > 0
+            ? { pdfStandards: body.pdfStandards }
+            : {}),
           shadowFiles,
         },
         {
@@ -162,6 +168,12 @@ export async function POST(req: NextRequest) {
         },
         {
           frontmatter: enabledPlugins?.frontmatter === false ? false : {},
+          a11y:
+            enabledPlugins?.a11y === true
+              ? typeof body.a11y === "object" && body.a11y
+                ? body.a11y
+                : true
+              : false,
           math: enabledPlugins?.math === false ? false : {},
           table:
             enabledPlugins?.table === false

@@ -42,6 +42,18 @@ export const DEFAULT_DEMO_PLUGIN_OPTIONS: DemoPluginOptions = {
     denseResize: true,
     backgroundColor: "#ffffff",
   },
+  a11y: {
+    lang: "",
+    pdfStandard: "",
+    deriveTitle: true,
+    normalizeHeadings: true,
+    autoAlt: true,
+    allowBareUrls: false,
+    maxUrlLength: 48,
+    checkLinks: true,
+    checkTables: true,
+    strict: false,
+  },
 };
 
 export const countCustomPluginOptions = (
@@ -79,5 +91,15 @@ export const countCustomPluginOptions = (
   if (options.chartjs.denseRotate !== d.chartjs.denseRotate) count++;
   if (options.chartjs.denseResize !== d.chartjs.denseResize) count++;
   if (options.chartjs.backgroundColor !== d.chartjs.backgroundColor) count++;
+  if (options.a11y.lang !== d.a11y.lang) count++;
+  if (options.a11y.pdfStandard !== d.a11y.pdfStandard) count++;
+  if (options.a11y.deriveTitle !== d.a11y.deriveTitle) count++;
+  if (options.a11y.normalizeHeadings !== d.a11y.normalizeHeadings) count++;
+  if (options.a11y.autoAlt !== d.a11y.autoAlt) count++;
+  if (options.a11y.allowBareUrls !== d.a11y.allowBareUrls) count++;
+  if (options.a11y.maxUrlLength !== d.a11y.maxUrlLength) count++;
+  if (options.a11y.checkLinks !== d.a11y.checkLinks) count++;
+  if (options.a11y.checkTables !== d.a11y.checkTables) count++;
+  if (options.a11y.strict !== d.a11y.strict) count++;
   return count;
 };

@@ -261,6 +261,28 @@ export interface ITypographyOptions {
   headings?: Partial<Record<HeadingLevelKey, IHeadingStyle>>;
 }
 
+/**
+ * Supported Typst PDF export standards for archival (`PDF/A`) and accessibility (`PDF/UA`).
+ */
+export type PdfStandard =
+  | "1.4"
+  | "1.5"
+  | "1.6"
+  | "1.7"
+  | "2.0"
+  | "a-1b"
+  | "a-1a"
+  | "a-2b"
+  | "a-2u"
+  | "a-2a"
+  | "a-3b"
+  | "a-3u"
+  | "a-3a"
+  | "a-4"
+  | "a-4f"
+  | "a-4e"
+  | "ua-1";
+
 export interface IPdfProps {
   /** Document title metadata */
   title?: string;
@@ -274,6 +296,10 @@ export interface IPdfProps {
   keywords?: string[];
   /** Publication date */
   date?: string;
+  /** Default BCP-47 document language tag (e.g. `"en-US"`), emitted via `#set text(lang: ...)`. */
+  lang?: string;
+  /** PDF archival/accessibility standards (e.g. `["ua-1"]`, `["a-2b"]`). */
+  pdfStandards?: PdfStandard[];
   /** Typography & spacing defaults */
   typography?: ITypographyOptions;
   /** Per-level heading style overrides (`title`, `h1`..`h6`), symmetrical to DOCX heading styles */
@@ -300,7 +326,7 @@ export interface IPdfProps {
   /**
    * Explicit URL to the Typst WebAssembly module (`typst_ts_web_compiler_bg.wasm`).
    * If not provided in browser or edge environments, the compiler defaults to fetching
-   * from the official jsDelivr CDN (`https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm`),
+   * from the official jsDelivr CDN (`https://cdn.jsdelivr.net/npm/@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4/pkg/typst_ts_web_compiler_bg.wasm`),
    * with automatic fallback to the GitHub raw backup CDN (`https://raw.githubusercontent.com/md2pdf/md2pdf/main/typst_ts_web_compiler_bg.wasm`).
    */
   wasmUrl?: string;

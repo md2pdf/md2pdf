@@ -232,8 +232,14 @@ const wrapHeaderFooterChrome = (
   markup: string,
   kind: "header" | "footer",
   styleOpt?: HeaderFooterStyleOptions | false,
+  isPdfUa1 = false,
 ): string => {
-  if (styleOpt === false) return `[${markup}]`;
+  // PDF/UA-1 (ISO 14289-1) forbids interactive link annotations inside page
+  // header/footer artifacts; Typst 0.15+ errors if #link() remains inside them.
+  // Reset link color so stripped footer/header text matches surrounding text.
+  if (styleOpt === false) {
+    return isPdfUa1 ? `[#show link: it => it.body\n${markup}]` : `[${markup}]`;
+  }
   const isHeader = kind === "header";
   const borderColor =
     styleOpt?.borderColor === false
@@ -249,7 +255,11 @@ const wrapHeaderFooterChrome = (
   const strokeArg = borderColor
     ? `, stroke: (${side}: ${borderWidth} + ${formatColor(borderColor)})`
     : "";
-  const linkRule = underlineLinks ? "#show link: underline\n  " : "";
+  const linkRule = isPdfUa1
+    ? `#show link: it => text(fill: ${textColor})[#it.body]\n  `
+    : underlineLinks
+      ? "#show link: underline\n  "
+      : "";
 
   return `[#block(width: 100%, inset: (${side}: ${padding})${strokeArg})[\n  #set text(size: ${fontSize}, fill: ${textColor})\n  ${linkRule}${markup}\n]]`;
 };
@@ -262,11 +272,14 @@ const compileAstTarget = (
   visitor?: ReturnType<typeof createTypstVisitor>,
   kind: "header" | "footer" = "header",
   styleOpt?: HeaderFooterStyleOptions | false,
+  isPdfUa1 = false,
 ): string | undefined => {
   if (!target) return undefined;
   if (!visitor) return "[]";
   const markup = expandPagePlaceholders(visitor.visit(target).trim());
-  return markup ? wrapHeaderFooterChrome(markup, kind, styleOpt) : "[]";
+  return markup
+    ? wrapHeaderFooterChrome(markup, kind, styleOpt, isPdfUa1)
+    : "[]";
 };
 
 /**
@@ -278,16 +291,17 @@ export const compileHeaderAst = (
   visitor?: ReturnType<typeof createTypstVisitor>,
   kind: "header" | "footer" = "header",
   styleOpt?: HeaderFooterStyleOptions | false,
+  isPdfUa1 = false,
 ): string | undefined => {
   if (!input) return undefined;
   if ("type" in input && input.type === "root") {
-    return compileAstTarget(input, visitor, kind, styleOpt);
+    return compileAstTarget(input, visitor, kind, styleOpt, isPdfUa1);
   }
   const opts = input as HeaderFooterAstOptions;
   return formatConditionals(
-    compileAstTarget(opts.default, visitor, kind, styleOpt),
-    compileAstTarget(opts.first, visitor, kind, styleOpt),
-    compileAstTarget(opts.even, visitor, kind, styleOpt),
+    compileAstTarget(opts.default, visitor, kind, styleOpt, isPdfUa1),
+    compileAstTarget(opts.first, visitor, kind, styleOpt, isPdfUa1),
+    compileAstTarget(opts.even, visitor, kind, styleOpt, isPdfUa1),
   );
 };
 
@@ -320,7 +334,9 @@ export const compileHeaderTypst = (
 export const buildSectionPageDirectives = (
   props: ISectionProps = DEFAULT_SECTION_PROPS,
   visitor?: ReturnType<typeof createTypstVisitor>,
+  pdfProps?: IPdfProps,
 ): string => {
+  const isPdfUa1 = Boolean(pdfProps?.pdfStandards?.includes("ua-1"));
   const flipped = props.orientation === "landscape" ? "true" : "false";
   let marginStr = "2.5cm";
 
@@ -380,6 +396,7 @@ export const buildSectionPageDirectives = (
       visitor,
       "header",
       props.headerStyle,
+      isPdfUa1,
     );
     if (headerStr) pageDirectives += `, header: ${headerStr}`;
   }
@@ -395,6 +412,7 @@ export const buildSectionPageDirectives = (
       visitor,
       "footer",
       props.footerStyle,
+      isPdfUa1,
     );
     if (footerStr) pageDirectives += `, footer: ${footerStr}`;
   }
@@ -484,6 +502,10 @@ export const toSection = async (
     return wrapped;
   }
 
-  const pageDirectives = buildSectionPageDirectives(sectionProps, visitor);
+  const pageDirectives = buildSectionPageDirectives(
+    sectionProps,
+    visitor,
+    context.pdfProps,
+  );
   return `${pageDirectives}${tocPrefix}${content}`;
 };

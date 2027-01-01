@@ -46,7 +46,7 @@ export const DEFAULT_DEMO_PLUGIN_OPTIONS: DemoPluginOptions = {
     lang: "",
     pdfStandard: "",
     deriveTitle: true,
-    normalizeHeadings: false,
+    normalizeHeadings: true,
     autoAlt: true,
     allowBareUrls: false,
     maxUrlLength: 48,

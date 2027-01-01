@@ -816,6 +816,27 @@ export const PluginOptionsPanel = ({
                 <option value="a-3b">PDF/A-3b (Archival Embedded)</option>
                 <option value="a-4">PDF/A-4 (PDF 2.0 Archival)</option>
               </select>
+              <span className="text-[11px] text-muted-foreground">
+                Verify exported PDFs with{" "}
+                <a
+                  href="https://verapdf.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-foreground"
+                >
+                  veraPDF
+                </a>{" "}
+                or{" "}
+                <a
+                  href="https://pac.pdf-accessibility.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="underline hover:text-foreground"
+                >
+                  PAC
+                </a>
+                .
+              </span>
             </label>
 
             <label className="flex flex-col gap-1">

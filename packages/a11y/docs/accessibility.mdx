@@ -34,3 +34,14 @@ const pdfBytes = await toPdf(
   { plugins: [a11yPlugin({ lang: "en-US", normalizeHeadings: true })] },
 );
 ```
+
+## Verifying Compliance
+
+Run exported PDFs through an official validator:
+
+- **[veraPDF](https://verapdf.org/)** (cross-platform, open source, `PDF/A` & `PDF/UA-1`):
+  ```bash
+  verapdf --flavour ua1 output.pdf
+  verapdf --flavour 2b output.pdf
+  ```
+- **[PAC — PDF Accessibility Checker](https://pac.pdf-accessibility.org/)** (free Windows validator for `PDF/UA-1` with screen-reader preview).

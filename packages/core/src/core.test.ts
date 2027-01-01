@@ -172,6 +172,26 @@ describe("@m2p/core", () => {
       '#set document(title: "A11y Spec", author: ("Team"), keywords: ("a11y", "pdf-ua"), description: "Accessibility specification")',
     );
     expect(typst).toContain('#set text(lang: "en", region: "US", size: 12pt');
+
+    // Also cover omitted title, array author, subject fallback, and language without region
+    const fallbackTypst = await toTypst(
+      {
+        type: "root",
+        children: [
+          { type: "paragraph", children: [{ type: "text", value: "Hi" }] },
+        ],
+      },
+      {
+        author: ["Alice", "Bob"],
+        subject: "Subject Fallback",
+        keywords: ["k1"],
+        lang: "fr",
+      },
+    );
+    expect(fallbackTypst).toContain(
+      '#set document(title: "", author: ("Alice", "Bob"), keywords: ("k1"), description: "Subject Fallback")',
+    );
+    expect(fallbackTypst).toContain('#set text(lang: "fr", size: 12pt');
   });
 
   test("supports plugin lifecycle (root, block, inline, postprocess)", async () => {

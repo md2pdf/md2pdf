@@ -17,6 +17,7 @@ export type PluginId =
   | "chartjs"
   | "code"
   | "frontmatter"
+  | "a11y"
   | "math"
   | "mermaid"
   | "image"
@@ -96,5 +97,17 @@ export interface DemoPluginOptions {
     denseRotate: boolean;
     denseResize: boolean;
     backgroundColor: string;
+  };
+  a11y: {
+    lang: string;
+    pdfStandard: string;
+    deriveTitle: boolean;
+    normalizeHeadings: boolean;
+    autoAlt: boolean;
+    allowBareUrls: boolean;
+    maxUrlLength: number;
+    checkLinks: boolean;
+    checkTables: boolean;
+    strict: boolean;
   };
 }

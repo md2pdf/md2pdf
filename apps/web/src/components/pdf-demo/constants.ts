@@ -1,4 +1,5 @@
 import {
+  Accessibility,
   BarChart3,
   Calculator,
   Code2,
@@ -101,11 +102,169 @@ This section overrides the document header and footer inline, and you can suppre
 ~~~
 `;
 
+export const A11Y_SAMPLE = `---
+lang: "en_US"
+author: "Accessibility Team"
+keywords: "a11y, pdf-ua, wcag, typst"
+description: "Accessibility audit and auto-fix showcase for PDF/UA compliance"
+---
+
+# Accessibility & PDF/UA Showcase
+
+This preset exercises every \`@m2p/a11y\` enrichment and audit rule. Notice frontmatter omits \`title\` (derived from H1) and uses \`lang: "en_US"\` (normalized to \`en-US\` in Typst).
+
+### 1. Heading Hierarchy Jump (H1 -> H3)
+
+With **Normalize Skipped Headings** disabled, this emits a \`skipped-heading\` warning. Enable it in the Accessibility panel to clamp this heading to H2.
+
+## 2. Link Hygiene & Bare URL Cleanup
+
+- Short bare URL: https://ok.com/
+- Email autolink: <mailto:hello@ok.com>
+- Long bare URL (truncated to \`maxUrlLength\`): https://example.com/docs/v2/architecture/very-long-resource-name-here
+- Redundant title + whitespace: [  Read Docs  ](https://docs.example.com "Read Docs")
+- Generic label (warning): [click here](https://example.com/details)
+
+## 3. Visuals & Diagrams
+
+![IMG_1234.png](/logo.png)
+
+// promptshield-ignore 
+![](/logo.png)
+
+\`\`\`mermaid
+flowchart LR
+    A["MDAST"] --> B["@m2p/a11y"]
+    B --> C["PDF/UA-1 Ready"]
+\`\`\`
+
+## 4. Table Header Check
+
+| Check | Status |  |
+| :--- | :--- | :--- |
+| Document language | Auto-normalized | \`en-US\` |
+| Bare URL cleanup | Auto-cleaned | Preserves \`href\` |
+| Empty header cell | Warning | Column 3 |
+`;
+
+export const ACADEMIC_SAMPLE = `---
+title: "Vector Layout Optimization in Browser WASM"
+author: "Dr. A. Patel, M. Chaudhari"
+keywords: "wasm, typst, layout, typesetting"
+---
+
+# Vector Layout Optimization in Browser WASM
+
+## Abstract
+
+We evaluate deterministic AST-to-Typst compilation for technical publications rendered entirely client-side inside WebAssembly.
+
+## 1. Formulation
+
+Given printable width $W_p$ and content width $W_c$, the adaptive scaling factor is:
+
+$$
+s = \\min\\left(1, \\frac{W_p}{W_c}\\right)
+$$
+
+## 2. Summary Results
+
+| Document Type | Pages | Portrait Fit | Landscape Gain |
+| :--- | :---: | :---: | :---: |
+| Research Paper | 12 | 98% | 1.0x |
+| Sequence Diagrams | 8 | 62% | 1.54x |
+| Financial Tables | 15 | 71% | 1.48x |
+
+## References
+
+1. Knuth, D. E. (1984). *The TeXbook*. Addison-Wesley.
+2. Typst GmbH (2025). *Typst Documentation*. https://typst.app/docs/
+`;
+
+export const EXECUTIVE_BRIEF_SAMPLE = `---
+title: "Q4 Platform Executive Brief"
+author: "Enterprise Architecture"
+date: "2026-12-31"
+---
+
+# Q4 Platform Executive Brief
+
+> **Key Outcome:** Unified Markdown-to-PDF and DOCX generation cut manual report formatting time by **74%**.
+
+## Quarterly Adoption
+
+\`\`\`chartjs-toml
+type = "bar"
+width = 680
+height = 300
+
+[data]
+labels = ["Q1", "Q2", "Q3", "Q4"]
+
+[[data.datasets]]
+label = "Active Teams"
+data = [18, 29, 44, 67]
+backgroundColor = "#2563eb"
+\`\`\`
+
+## Strategic Metrics
+
+| Metric | Q3 | Q4 | Target |
+| :--- | :---: | :---: | :---: |
+| Median Render Time | 420ms | 290ms | < 350ms |
+| WCAG Audit Pass Rate | 88% | 97% | >= 95% |
+| Zero-Server Client Jobs | 61% | 84% | >= 80% |
+`;
+
+export const TABLE_SAMPLE = `---
+title: "Tables & Auto-Layout Showcase"
+author: "md2pdf Engine"
+---
+
+# Tables & Auto-Layout Showcase
+
+## Compact Data Table
+
+| Feature | Default | Override |
+| :--- | :---: | ---: |
+| Header Shading | \`#f1f5f9\` | \`headerFill\` |
+| Zebra Stripes | Off | \`striped: true\` |
+| Auto-Layout | On | \`autoLayout: false\` |
+
+## Wide Multi-Column Matrix (Triggers Landscape Auto-Rotate)
+
+| Service | Region | SLA | P50 (ms) | P95 (ms) | P99 (ms) | Throughput (rps) | Owner | Status |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | ---: |
+| API Gateway | us-east-1 | 99.99% | 12 | 28 | 54 | 48,200 | Platform | Healthy |
+| PDF Compiler | eu-west-1 | 99.95% | 180 | 320 | 510 | 1,450 | Docs Core | Healthy |
+| Asset Cache | ap-south-1 | 99.99% | 4 | 9 | 19 | 62,000 | Edge | Healthy |
+`;
+
 export const PRESETS = [
   {
     id: "all" as const,
     label: "All Plugins",
     sample: ALL_PLUGINS_SAMPLE,
+  },
+  {
+    id: "a11y" as const,
+    label: "Accessibility (A11y)",
+    sample: A11Y_SAMPLE,
+  },
+  {
+    id: "executive" as const,
+    label: "Executive Brief",
+    sample: EXECUTIVE_BRIEF_SAMPLE,
+  },
+  {
+    id: "academic" as const,
+    label: "Academic Paper",
+    sample: ACADEMIC_SAMPLE,
+  },
+  {
+    id: "table" as const,
+    label: "Tables & Auto-Layout",
+    sample: TABLE_SAMPLE,
   },
   {
     id: "full" as const,
@@ -226,6 +385,13 @@ export const AVAILABLE_PLUGINS: PluginDefinition[] = [
     icon: Smile,
     desc: "GitHub :shortcode: Emojis",
   },
+  {
+    id: "a11y",
+    name: "@m2p/a11y",
+    fnName: "a11yPlugin",
+    icon: Accessibility,
+    desc: "PDF/UA Audit, Lang & Bare URL Cleanup",
+  },
 ];
 
 export const PRESET_PLUGINS: Record<
@@ -236,6 +402,7 @@ export const PRESET_PLUGINS: Record<
     chartjs: true,
     code: true,
     frontmatter: true,
+    a11y: false,
     math: true,
     mermaid: true,
     image: true,
@@ -244,10 +411,63 @@ export const PRESET_PLUGINS: Record<
     html: true,
     emoji: true,
   },
+  a11y: {
+    chartjs: false,
+    code: false,
+    frontmatter: true,
+    a11y: true,
+    math: false,
+    mermaid: true,
+    image: true,
+    table: true,
+    list: true,
+    html: false,
+    emoji: false,
+  },
+  executive: {
+    chartjs: true,
+    code: false,
+    frontmatter: true,
+    a11y: false,
+    math: false,
+    mermaid: false,
+    image: false,
+    table: true,
+    list: true,
+    html: false,
+    emoji: false,
+  },
+  academic: {
+    chartjs: false,
+    code: false,
+    frontmatter: true,
+    a11y: false,
+    math: true,
+    mermaid: false,
+    image: false,
+    table: true,
+    list: true,
+    html: false,
+    emoji: false,
+  },
+  table: {
+    chartjs: false,
+    code: false,
+    frontmatter: true,
+    a11y: false,
+    math: false,
+    mermaid: false,
+    image: false,
+    table: true,
+    list: false,
+    html: false,
+    emoji: false,
+  },
   full: {
     chartjs: true,
     code: true,
     frontmatter: true,
+    a11y: false,
     math: true,
     mermaid: true,
     image: true,
@@ -260,6 +480,7 @@ export const PRESET_PLUGINS: Record<
     chartjs: true,
     code: true,
     frontmatter: true,
+    a11y: false,
     math: false,
     mermaid: true,
     image: true,
@@ -272,6 +493,7 @@ export const PRESET_PLUGINS: Record<
     chartjs: true,
     code: true,
     frontmatter: true,
+    a11y: false,
     math: true,
     mermaid: true,
     image: true,
@@ -284,6 +506,7 @@ export const PRESET_PLUGINS: Record<
     chartjs: true,
     code: false,
     frontmatter: false,
+    a11y: false,
     math: false,
     mermaid: true,
     image: true,
@@ -296,6 +519,7 @@ export const PRESET_PLUGINS: Record<
     chartjs: false,
     code: false,
     frontmatter: false,
+    a11y: false,
     math: true,
     mermaid: false,
     image: false,

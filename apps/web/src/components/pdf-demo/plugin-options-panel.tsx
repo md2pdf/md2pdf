@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Accessibility,
   BarChart3,
   Check,
   ChevronDown,
@@ -766,6 +767,186 @@ export const PluginOptionsPanel = ({
               />
               <span>Render Metadata Info Box</span>
             </label>
+          </AccordionSection>
+
+          <AccordionSection
+            id="a11y"
+            title="Accessibility & PDF/UA (@m2p/a11y)"
+            icon={Accessibility}
+            isOpen={Boolean(openAccordions.a11y)}
+            onToggle={toggleAccordion}
+            disabled={!enabledPlugins.a11y}
+          >
+            <label className="flex flex-col gap-1">
+              <span className="text-muted-foreground font-medium">
+                Language (BCP-47)
+              </span>
+              <input
+                type="text"
+                placeholder="en-US"
+                value={options.a11y.lang}
+                onChange={(e) =>
+                  onChange({
+                    ...options,
+                    a11y: { ...options.a11y, lang: e.target.value },
+                  })
+                }
+                className="bg-background border border-border rounded-md px-2 py-1 text-xs font-mono"
+              />
+            </label>
+
+            <label className="flex flex-col gap-1">
+              <span className="text-muted-foreground font-medium">
+                PDF Standard
+              </span>
+              <select
+                value={options.a11y.pdfStandard}
+                onChange={(e) =>
+                  onChange({
+                    ...options,
+                    a11y: { ...options.a11y, pdfStandard: e.target.value },
+                  })
+                }
+                className="bg-background border border-border rounded-md px-2 py-1 text-xs"
+              >
+                <option value="">Default (none)</option>
+                <option value="ua-1">PDF/UA-1 (Accessible)</option>
+                <option value="a-2b">PDF/A-2b (Archival)</option>
+                <option value="a-2u">PDF/A-2u (Archival Unicode)</option>
+                <option value="a-3b">PDF/A-3b (Archival Embedded)</option>
+                <option value="a-4">PDF/A-4 (PDF 2.0 Archival)</option>
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1">
+              <span className="text-muted-foreground font-medium">
+                Max Cleaned URL Length
+              </span>
+              <input
+                type="number"
+                min={16}
+                max={120}
+                step={4}
+                value={options.a11y.maxUrlLength}
+                onChange={(e) =>
+                  onChange({
+                    ...options,
+                    a11y: {
+                      ...options.a11y,
+                      maxUrlLength: Number(e.target.value) || 48,
+                    },
+                  })
+                }
+                className="bg-background border border-border rounded-md px-2 py-1 text-xs font-mono"
+              />
+            </label>
+
+            <div className="flex flex-col gap-1.5 col-span-full">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={options.a11y.deriveTitle}
+                  onChange={(e) =>
+                    onChange({
+                      ...options,
+                      a11y: { ...options.a11y, deriveTitle: e.target.checked },
+                    })
+                  }
+                  className="accent-primary"
+                />
+                <span>Derive Title from First H1</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={options.a11y.normalizeHeadings}
+                  onChange={(e) =>
+                    onChange({
+                      ...options,
+                      a11y: {
+                        ...options.a11y,
+                        normalizeHeadings: e.target.checked,
+                      },
+                    })
+                  }
+                  className="accent-primary"
+                />
+                <span>Normalize Skipped Headings</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={options.a11y.autoAlt}
+                  onChange={(e) =>
+                    onChange({
+                      ...options,
+                      a11y: { ...options.a11y, autoAlt: e.target.checked },
+                    })
+                  }
+                  className="accent-primary"
+                />
+                <span>Auto-Generate Diagram Alt Text</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={options.a11y.allowBareUrls}
+                  onChange={(e) =>
+                    onChange({
+                      ...options,
+                      a11y: {
+                        ...options.a11y,
+                        allowBareUrls: e.target.checked,
+                      },
+                    })
+                  }
+                  className="accent-primary"
+                />
+                <span>Allow Bare URLs (Skip Cleanup)</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={options.a11y.checkLinks}
+                  onChange={(e) =>
+                    onChange({
+                      ...options,
+                      a11y: { ...options.a11y, checkLinks: e.target.checked },
+                    })
+                  }
+                  className="accent-primary"
+                />
+                <span>Check Links</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={options.a11y.checkTables}
+                  onChange={(e) =>
+                    onChange({
+                      ...options,
+                      a11y: { ...options.a11y, checkTables: e.target.checked },
+                    })
+                  }
+                  className="accent-primary"
+                />
+                <span>Check Table Headers</span>
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={options.a11y.strict}
+                  onChange={(e) =>
+                    onChange({
+                      ...options,
+                      a11y: { ...options.a11y, strict: e.target.checked },
+                    })
+                  }
+                  className="accent-primary"
+                />
+                <span>Strict Mode (Throw on Errors)</span>
+              </label>
+            </div>
           </AccordionSection>
         </div>
       ) : null}

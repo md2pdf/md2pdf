@@ -25,6 +25,7 @@ export type {
 };
 
 import { a11yPlugin } from "@m2p/a11y";
+import { editorialPlugin } from "@m2p/editorial";
 import { emojiPlugin } from "@m2p/emoji";
 import { frontmatterPlugin, parseFrontmatter } from "@m2p/frontmatter";
 import { htmlPlugin } from "@m2p/html";
@@ -47,6 +48,7 @@ export interface Mdast2PdfPluginProps {
   math?: Parameters<typeof mathPlugin>[0] | false;
   frontmatter?: Parameters<typeof frontmatterPlugin>[0] | false;
   a11y?: Parameters<typeof a11yPlugin>[0] | boolean;
+  editorial?: Parameters<typeof editorialPlugin>[0] | boolean;
   /** Additional custom plugins appended after the built-in plugins. */
   plugins?: Array<IPlugin | undefined | null | false>;
 }
@@ -95,6 +97,12 @@ export const resolvePlugins = (
       [
         pluginProps?.a11y === true ? {} : (pluginProps?.a11y ?? false),
         a11yPlugin,
+      ],
+      [
+        pluginProps?.editorial === true
+          ? {}
+          : (pluginProps?.editorial ?? false),
+        editorialPlugin,
       ],
       [codeOptions, codePlugin],
       [pluginProps?.list, listPlugin],

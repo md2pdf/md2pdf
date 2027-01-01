@@ -46,6 +46,7 @@
     "@m2p/chartjs": "workspace:*",
     "@m2p/code": "workspace:*",
     "@m2p/core": "workspace:*",
+    "@m2p/editorial": "workspace:*",
     "@m2p/emoji": "workspace:*",
     "@m2p/frontmatter": "workspace:*",
     "@m2p/html": "workspace:*",

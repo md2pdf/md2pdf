@@ -12,6 +12,7 @@ minimumReleaseAgeExclude:
   - lucide-react@1.25.0
   - "@m2d/mdast@2.1.0 || 2.1.1"
   - "@m2d/a11y@0.1.0"
+  - "@m2p/typst@0.8.0-rc4-m2p.11"
   - "@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4"
 
 onlyBuiltDependencies:
@@ -23,4 +24,3 @@ overrides:
   lodash@>=4.0.0 <=4.17.22: ">=4.17.23"
   tmp@<=0.2.3: ">=0.2.4"
   typescript: "^6.0.3"
-  "@myriaddreamin/typst-ts-web-compiler": "npm:@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4"

@@ -2,7 +2,7 @@ import {
   CompileFormatEnum,
   createTypstCompiler,
   type TypstCompiler,
-} from "@myriaddreamin/typst.ts/compiler";
+} from "@m2p/typst/compiler";
 import type { PdfStandard, WasmModuleRef } from "./types";
 
 /**
@@ -279,7 +279,7 @@ const getOrCreateCompiler = async (
       // `loadFonts()` execute `new Function('m', 'return import(m)')`.
       const fontHook =
         !shouldUseCspSafeFonts && isNodeRuntime
-          ? (await import("@myriaddreamin/typst.ts")).loadFonts(fontList, {
+          ? (await import("@m2p/typst")).loadFonts(fontList, {
               assets: targetAssets,
             })
           : createCspSafeLoadFontsHook(fontList, targetAssets);

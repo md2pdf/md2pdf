@@ -1,5 +1,13 @@
 # @m2p/remark-section
 
+## 0.2.6
+
+### Patch Changes
+
+- Updated dependencies [[`9408a92`](https://github.com/md2pdf/md2pdf/commit/9408a922b03a9272df4d2d3cafdabc1b5b41f6b4), [`64596b4`](https://github.com/md2pdf/md2pdf/commit/64596b427f0624bc9903a9cc07359d31a3946a48), [`49581bf`](https://github.com/md2pdf/md2pdf/commit/49581bf1f0a69cb3cd48699d1ec861c9511b0c10), [`3ad5569`](https://github.com/md2pdf/md2pdf/commit/3ad5569b58dca3216590d25845f2b5e59093c4bf)]:
+  - @m2p/core@0.8.0
+  - @m2p/frontmatter@0.4.0
+
 ## 0.2.5
 
 ### Patch Changes

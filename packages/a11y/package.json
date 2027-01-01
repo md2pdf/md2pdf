@@ -2,7 +2,7 @@
   "name": "@m2p/a11y",
   "author": "Mayank Kumar Chaudhari <https://mayankchaudhari.com>",
   "private": false,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -46,7 +46,7 @@
     "@m2d/a11y": "^0.1.0"
   },
   "peerDependencies": {
-    "@m2p/core": ">=0.7.0 <1.0.0"
+    "@m2p/core": ">=0.8.0 <1.0.0"
   },
   "devDependencies": {
     "@m2p/core": "workspace:*",

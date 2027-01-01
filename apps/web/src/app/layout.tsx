@@ -116,9 +116,29 @@ const jsonLd = {
   ],
 };
 
+// Matches `apps/web/next.config.mjs` (excluding `frame-ancestors`, which is ignored inside <meta> CSP).
+const metaContentSecurityPolicy = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
+  "img-src 'self' data: blob: https:",
+  "connect-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://api.github.com https://md2pdf.mayankchaudhari.com",
+  "worker-src 'self' blob:",
+  "frame-src 'self' blob:",
+  "object-src 'self' blob:",
+  "base-uri 'self'",
+].join("; ");
+
 export default function Layout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={inter.className} suppressHydrationWarning>
+      <head>
+        <meta
+          httpEquiv="Content-Security-Policy"
+          content={metaContentSecurityPolicy}
+        />
+      </head>
       <body className="flex flex-col min-h-screen">
         <script
           type="application/ld+json"

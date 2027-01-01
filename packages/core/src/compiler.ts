@@ -149,7 +149,8 @@ const buildCompilerCacheKey = (options: ICompileTypstOptions): string => {
   const wasmKey = options.wasmUrl || OFFICIAL_TYPST_WASM_CDN;
   const assets = options.fontAssets ?? (isBrowserLike ? ["text"] : false);
   const fontSig = (options.fonts || []).map((f) => f.byteLength).join(",");
-  return `${wasmKey}::${JSON.stringify(assets)}::${fontSig}`;
+  const stdSig = (options.pdfStandards || []).join(",");
+  return `${wasmKey}::${JSON.stringify(assets)}::${fontSig}::${stdSig}`;
 };
 
 const TYPST_TEXT_FONTS = [
@@ -221,15 +222,30 @@ const resolveTypstFontUrls = (
 const createCspSafeLoadFontsHook = (
   fonts: Uint8Array[],
   assets: ("text" | "cjk" | "emoji")[] | false,
+  pdfStandards?: PdfStandard[],
 ) => {
   const hook = async (
     _unused: unknown,
     buildCtx: {
       builder: {
         add_raw_font: (fontBuffer: Uint8Array) => Promise<void>;
+        set_pdf_opts?: (opts: {
+          pdf_standard?: string;
+          pdf_tags?: boolean;
+        }) => void;
       };
     },
   ): Promise<void> => {
+    const primaryStandard = pdfStandards?.[0];
+    if (
+      primaryStandard &&
+      typeof buildCtx.builder.set_pdf_opts === "function"
+    ) {
+      buildCtx.builder.set_pdf_opts({
+        pdf_standard: primaryStandard,
+        pdf_tags: true,
+      });
+    }
     const assetUrls = resolveTypstFontUrls(assets);
     const rawFonts = [...fonts];
 
@@ -278,11 +294,15 @@ const getOrCreateCompiler = async (
       // Always use the CSP-safe hook in browsers/workers — never let `typst.ts`'s
       // `loadFonts()` execute `new Function('m', 'return import(m)')`.
       const fontHook =
-        !shouldUseCspSafeFonts && isNodeRuntime
+        !shouldUseCspSafeFonts && isNodeRuntime && !options.pdfStandards?.length
           ? (await import("@m2p/typst")).loadFonts(fontList, {
               assets: targetAssets,
             })
-          : createCspSafeLoadFontsHook(fontList, targetAssets);
+          : createCspSafeLoadFontsHook(
+              fontList,
+              targetAssets,
+              options.pdfStandards,
+            );
       const initOpts: {
         beforeBuild: unknown[];
         getModule?: () => unknown;
@@ -388,15 +408,10 @@ export const compileTypstToPdf = (
       );
     }
 
-    const compileArgs: Record<string, unknown> = {
+    const res = (await compiler.compile({
       mainFilePath: "/main.typ",
       format: CompileFormatEnum.pdf,
-    };
-    if (options.pdfStandards?.length) {
-      compileArgs["pdfStandard"] = options.pdfStandards;
-    }
-
-    const res = (await compiler.compile(compileArgs as never)) as {
+    })) as {
       result?: Uint8Array;
       diagnostics?: unknown;
     };

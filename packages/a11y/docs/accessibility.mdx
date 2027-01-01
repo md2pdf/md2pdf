@@ -23,6 +23,8 @@ description: Enrich PDF accessibility metadata and audit Markdown trees against 
 
 ## Usage with `pdfStandards`
 
+When `a11yPlugin` is enabled and `pdfProps.pdfStandards` is unset, it defaults to `["ua-1"]` (producing `PDF/UA-1` XMP metadata and `DisplayDocTitle: true` via Typst `0.15.1`). Diagram and SVG `alt` text is also forwarded automatically into Typst `#image(..., alt: ...)`.
+
 ```ts
 import { toPdf } from "@m2p/core";
 import { a11yPlugin } from "@m2p/a11y";
@@ -34,6 +36,14 @@ const pdfBytes = await toPdf(
   { plugins: [a11yPlugin({ lang: "en-US", normalizeHeadings: true })] },
 );
 ```
+
+## PDF/UA-1 Artifact Behavior
+
+Under **ISO 14289-1 (PDF/UA-1)**, Typst `0.15.1` enforces strict structure-tree rules:
+
+- **Links in headers & footers:** Running headers and footers are pagination *Artifacts*, and PDF/UA-1 forbids interactive `<Link>` annotations inside Artifacts. When `pdfStandards` includes `"ua-1"`, `@m2p/core` automatically replaces links in `headerAst` / `footerAst` with plain text styled in the surrounding header/footer `textColor` (no link annotation, blue color, or underline). To keep clickable attribution links while staying PDF/UA-1 compliant, place a **colophon** block at the end of the document body instead of in the repeating footer.
+- **Images without `alt` text & decorative images:** Typst `0.15.1` rejects both missing `alt` and empty `alt: ""` under PDF/UA-1. When `pdfStandards` includes `"ua-1"`, `@m2p/image` wraps body images that have missing/empty `alt` or `data.decorative: true` in `#pdf.artifact[#image(...)]`, properly marking them as decorative Artifacts. Rendered diagrams without explicit `alt` fall back to `"Diagram"`.
+- **Empty table headers:** `empty-table-header` is reported as a `warning` by `@m2p/a11y`, though external validators such as axesCheck/PAC treat empty `<TH>` cells as a PDF/UA-1 `Structure Elements` and WCAG `1.3.1` failure. Always label every column header cell in compliant documents.
 
 ## Verifying Compliance
 

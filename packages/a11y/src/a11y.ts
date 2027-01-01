@@ -30,6 +30,9 @@ export {
 export const a11yPlugin = (options: A11yPluginOptions = {}): IPlugin => ({
   name: "@m2p/a11y",
   preprocess: (astInputs, context) => {
+    if (!context.pdfProps.pdfStandards?.length) {
+      context.pdfProps.pdfStandards = ["ua-1"];
+    }
     auditMdastA11y(astInputs, context.pdfProps, options);
   },
 });

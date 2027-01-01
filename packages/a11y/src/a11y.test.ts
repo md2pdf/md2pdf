@@ -23,6 +23,7 @@ describe("@m2p/a11y", () => {
 
     expect(pdfProps.title).toBe("Quarterly Architecture Review");
     expect(pdfProps.lang).toBe("en-US");
+    expect(pdfProps.pdfStandards).toEqual(["ua-1"]);
     expect(typst).toContain(
       '#set document(title: "Quarterly Architecture Review"',
     );

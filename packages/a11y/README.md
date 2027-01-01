@@ -25,8 +25,9 @@
 
 ## ✨ Why @m2p/a11y?
 
-- **Enriches output automatically**: Normalizes BCP-47 `lang` (`en_US` → `en-US`), derives missing `pdfProps.title` from frontmatter or H1, cleans/truncates bare URLs (`https://ok.com/` → `ok.com`), populates fallback `alt` text on generated visuals, marks decorative images, and optionally normalizes skipped headings.
+- **Enriches output automatically**: Defaults `pdfProps.pdfStandards` to `["ua-1"]` when unset, normalizes BCP-47 `lang` (`en_US` → `en-US`), derives missing `pdfProps.title` from frontmatter or H1, cleans/truncates bare URLs (`https://ok.com/` → `ok.com`), populates fallback `alt` text on generated visuals (forwarded to Typst `#image(..., alt: ...)`), marks decorative images, and optionally normalizes skipped headings.
 - **Audits before export**: Reports missing titles/languages, empty/skipped headings, missing/filename alt text, empty/generic/bare-URL links, empty table header cells, and WCAG 2.1 contrast ratio failures via `onIssue`, `onReport`, or `strict` mode.
+- **PDF/UA-1 artifact safety**: Under `pdfStandards: ["ua-1"]`, `@m2p/core` strips interactive links from running header/footer artifacts (matching surrounding text color without link styling) and `@m2p/image` wraps alt-less/decorative images in `#pdf.artifact[...]`. See [docs/accessibility.mdx](./docs/accessibility.mdx) for details and validator links (veraPDF, PAC).
 
 ---
 

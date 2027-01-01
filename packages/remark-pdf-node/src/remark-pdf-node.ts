@@ -24,6 +24,7 @@ export type {
 };
 
 import { a11yPlugin } from "@m2p/a11y";
+import { editorialPlugin } from "@m2p/editorial";
 import { emojiPlugin } from "@m2p/emoji";
 import { frontmatterPlugin, parseFrontmatter } from "@m2p/frontmatter";
 import { htmlPlugin } from "@m2p/html-node";
@@ -39,6 +40,8 @@ export interface Mdast2PdfNodePluginProps {
   frontmatter?: Parameters<typeof frontmatterPlugin>[0] | false;
   /** Opt-in configuration for `@m2p/a11y`, or `true` to enable with defaults. */
   a11y?: Parameters<typeof a11yPlugin>[0] | boolean;
+  /** Opt-in configuration for `@m2p/editorial`, or `true` to enable with defaults. */
+  editorial?: Parameters<typeof editorialPlugin>[0] | boolean;
   /** Configuration for `@m2p/chartjs-node`, or `false` to disable. */
   chartjs?: Parameters<typeof chartjsPlugin>[0] | false;
   /** Configuration for `@m2p/code`, or `false` to disable. */
@@ -115,6 +118,12 @@ export const remarkPdf: Plugin<
       [
         pluginProps?.a11y === true ? {} : (pluginProps?.a11y ?? false),
         a11yPlugin as (arg?: never) => IPlugin,
+      ],
+      [
+        pluginProps?.editorial === true
+          ? {}
+          : (pluginProps?.editorial ?? false),
+        editorialPlugin as (arg?: never) => IPlugin,
       ],
       [pluginProps?.mermaid, mermaidPlugin as (arg?: never) => IPlugin],
       [pluginProps?.chartjs, chartjsPlugin as (arg?: never) => IPlugin],

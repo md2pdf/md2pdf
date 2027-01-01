@@ -980,6 +980,9 @@ importers:
       '@m2p/core':
         specifier: workspace:*
         version: link:../core
+      '@m2p/editorial':
+        specifier: workspace:*
+        version: link:../editorial
       '@m2p/emoji':
         specifier: workspace:*
         version: link:../emoji
@@ -998,9 +1001,9 @@ importers:
       '@m2p/math':
         specifier: workspace:*
         version: link:../math
-      '@m2p/mermaid':
+      '@m2p/mermaid-pele':
         specifier: workspace:*
-        version: link:../mermaid
+        version: link:../mermaid-pele
       '@m2p/table':
         specifier: workspace:*
         version: link:../table
@@ -1017,6 +1020,9 @@ importers:
       '@m2p/math-wasm':
         specifier: workspace:*
         version: link:../math-wasm
+      '@m2p/mermaid':
+        specifier: workspace:*
+        version: link:../mermaid
       '@m2p/mermaid-node':
         specifier: workspace:*
         version: link:../mermaid-node
@@ -1134,6 +1140,9 @@ importers:
       '@m2p/core':
         specifier: workspace:*
         version: link:../core
+      '@m2p/editorial':
+        specifier: workspace:*
+        version: link:../editorial
       '@m2p/emoji':
         specifier: workspace:*
         version: link:../emoji
@@ -1213,6 +1222,9 @@ importers:
       '@m2p/core':
         specifier: workspace:*
         version: link:../core
+      '@m2p/editorial':
+        specifier: workspace:*
+        version: link:../editorial
       '@m2p/emoji':
         specifier: workspace:*
         version: link:../emoji

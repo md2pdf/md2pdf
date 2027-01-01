@@ -311,9 +311,14 @@ const formatTypstImageMarkup = (
   options: IImagePluginOptions,
   effectiveMaxWidth: string | undefined,
   isHeaderFooter: boolean,
+  isPdfUa1 = false,
+  isDecorative = false,
 ): string => {
   const args: string[] = [escapeTypstString(src)];
-  if (cleanAlt) args.push(`alt: ${escapeTypstString(cleanAlt)}`);
+  const emitArtifact =
+    isPdfUa1 && !isHeaderFooter && (!cleanAlt || isDecorative);
+  if (cleanAlt && !emitArtifact)
+    args.push(`alt: ${escapeTypstString(cleanAlt)}`);
 
   const w = width || (isHeaderFooter ? undefined : effectiveMaxWidth);
   if (w) args.push(`width: ${w}`);
@@ -326,7 +331,10 @@ const formatTypstImageMarkup = (
   const fit = options.fit || (w && h ? "contain" : undefined);
   if (fit) args.push(`fit: "${fit}"`);
 
-  const markup = `#image(${args.join(", ")})`;
+  const rawMarkup = `#image(${args.join(", ")})`;
+  // Typst 0.15+ PDF/UA-1 rejects both missing `alt` and `alt: ""`; mark
+  // decorative / alt-less body images as PDF Artifacts instead of crashing.
+  const markup = emitArtifact ? `#pdf.artifact[${rawMarkup}]` : rawMarkup;
   if (isHeaderFooter) {
     return `#box(baseline: 25%)[${markup}]`;
   }
@@ -508,9 +516,15 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
       const svgInfo = svgVirtualMap.get(node);
       if (!svgInfo) return undefined;
       const nodeData = (node as { data?: Record<string, unknown> }).data;
+      const altText =
+        (node as { alt?: string }).alt ||
+        (nodeData?.["altText"] as { name?: string } | undefined)?.name;
       return formatTypstDiagramBlock(
         svgInfo.virtualPath,
-        buildDiagramFormatOptions(nodeData, options),
+        {
+          ...buildDiagramFormatOptions(nodeData, options),
+          ...(altText ? { alt: altText } : {}),
+        },
         {
           aspectRatio: svgInfo.aspectRatio,
           vbWidth: svgInfo.vbWidth,
@@ -545,6 +559,8 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
 
     const { cleanAlt, width, height } = parseImageDimensions(rawAlt, nodeData);
     const resolvedPath = imageMap.get(rawUrl);
+    const isPdfUa1 = Boolean(context?.pdfProps?.pdfStandards?.includes("ua-1"));
+    const isDecorative = Boolean(nodeData?.["decorative"]);
     const effectiveMaxWidth =
       options.maxWidth && options.maxWidth !== "100%"
         ? options.maxWidth
@@ -552,9 +568,16 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
 
     if (resolvedPath) {
       if (nodeData?.["isDiagram"]) {
+        const altText =
+          (node as { alt?: string }).alt ||
+          (nodeData?.["altText"] as { name?: string } | undefined)?.name ||
+          (isPdfUa1 ? "Diagram" : undefined);
         return formatTypstDiagramBlock(
           resolvedPath,
-          buildDiagramFormatOptions(nodeData, options),
+          {
+            ...buildDiagramFormatOptions(nodeData, options),
+            ...(altText ? { alt: altText } : {}),
+          },
           {
             aspectRatio: nodeData["aspectRatio"] as number | undefined,
             vbWidth: nodeData["vbWidth"] as number | undefined,
@@ -571,6 +594,8 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
         options,
         effectiveMaxWidth,
         Boolean(nodeData?.["isHeaderFooter"]),
+        isPdfUa1,
+        isDecorative,
       );
     }
 
@@ -589,6 +614,8 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
         options,
         effectiveMaxWidth,
         false,
+        isPdfUa1,
+        isDecorative,
       );
     }
 

@@ -714,4 +714,50 @@ describe("@m2p/image plugin integration", () => {
     expect(typst).toContain("#page(flipped: true, margin: 1.5cm)[");
     expect(typst).toContain(`#align(center)[#image("${keys[0]}"`);
   });
+
+  test("wraps alt-less and decorative images in #pdf.artifact under PDF/UA-1", async () => {
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [{ type: "image", url: "assets/divider.png", alt: "" }],
+        },
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "image",
+              url: "assets/ornament.png",
+              alt: "Ornament",
+              data: { decorative: true } as any,
+            },
+          ],
+        },
+        {
+          type: "paragraph",
+          children: [
+            { type: "image", url: "assets/chart.png", alt: "Quarterly chart" },
+          ],
+        },
+      ],
+    };
+
+    const plugin = imagePlugin({ cacheConfig: { cacheMode: "memory" } });
+
+    const defaultTypst = await toTypst(ast, {}, { plugins: [plugin] });
+    expect(defaultTypst).toContain('#image("assets/divider.png")');
+    expect(defaultTypst).not.toContain("#pdf.artifact[");
+
+    const uaTypst = await toTypst(
+      ast,
+      { pdfStandards: ["ua-1"] },
+      { plugins: [plugin] },
+    );
+    expect(uaTypst).toContain('#pdf.artifact[#image("assets/divider.png")]');
+    expect(uaTypst).toContain('#pdf.artifact[#image("assets/ornament.png")]');
+    expect(uaTypst).toContain(
+      '#image("assets/chart.png", alt: "Quarterly chart")',
+    );
+  });
 });

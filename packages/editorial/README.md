@@ -19,14 +19,14 @@
   <img alt="license" src="https://img.shields.io/npm/l/@m2p/editorial" />
 </p>
 
-> @m2p/editorial: Opt-in editorial typography plugin for `@m2p/core` — adds `kicker` (eyebrow), `subtitle`, `byline` (config + frontmatter), `leadParagraph`, and figure/table `caption` styling in native Typst markup.
+> @m2p/editorial: Opt-in editorial typography plugin for `@m2p/core` — adds `kicker` (eyebrow), `subtitle`, `byline` (config + frontmatter), `leadParagraph`, figure/table `caption`, and end-of-body `colophon` styling in native Typst markup.
 
 ---
 
 ## ✨ Why @m2p/editorial?
 
 - **Lean core, rich PDFs**: Keeps opinionated editorial styling out of `@m2p/core` while giving executive reports, whitepapers, and proposals publication-grade hierarchy.
-- **5 cohesive constructs**: `kicker`, `subtitle`, `byline` (`author · date · vX`), `leadParagraph`, and figure/table `caption`.
+- **6 cohesive constructs**: `kicker`, `subtitle`, `byline` (`author · date · vX`), `leadParagraph`, figure/table `caption`, and PDF/UA-1 safe `colophon`.
 - **Frontmatter-aware**: Automatically falls back to `root.data.frontmatter` populated by `@m2p/frontmatter`, while explicit options or `false` overrides always win.
 
 ---
@@ -68,6 +68,7 @@ const pdf = await toPdf(tree, {}, {
 | `byline` | `string \| BylineOptions \| false` | frontmatter `byline` or `author · date · vX` | Metadata strip below `# Title` / `subtitle`. |
 | `leadParagraph` | `boolean \| LeadParagraphStyleOptions` | `true` | Styles first text paragraph after `# Title` (`13pt`, `#475569`). |
 | `caption` | `boolean \| CaptionStyleOptions` | `true` | Styles text after an image, chart, diagram, or table (`9.5pt`, italic, centered). |
+| `colophon` | `string \| ColophonOptions \| false` | frontmatter `colophon` | End-of-body attribution block (`8.5pt`, `#64748b`, top divider) with optional clickable `links` (PDF/UA-1 safe) and opt-in `includeMetadata` (default `false`). |
 | `useFrontmatter` | `boolean` | `true` | Read defaults from `root.data.frontmatter`. |
 
 ---

@@ -1,4 +1,5 @@
 import {
+  escapeTypstString,
   escapeTypstText,
   type IPlugin,
   type Root,
@@ -77,6 +78,40 @@ export interface BylineOptions {
   spacingAfter?: string;
 }
 
+/** Clickable link item rendered inside a {@link ColophonOptions} block. */
+export interface ColophonLink {
+  /** Visible link label. */
+  label: string;
+  /** Destination URL (clickable and PDF/UA-1 compliant in the document body). */
+  url: string;
+}
+
+/** Options for an end-of-document colophon / attribution block (PDF/UA-1 compliant). */
+export interface ColophonOptions {
+  /** Attribution text (falls back to `frontmatter.colophon`). */
+  text?: string;
+  /** Optional inline clickable links appended after `text`. */
+  links?: ColophonLink[];
+  /** Auto-pull `author`, `date`, and `version` from frontmatter into the colophon. @default false */
+  includeMetadata?: boolean;
+  /** Separator between `text`, metadata, and `links`. @default " · " */
+  separator?: string;
+  /** Font size in Typst points. @default "8.5pt" */
+  size?: string;
+  /** Hex color (e.g. `"#64748b"`). @default "#64748b" */
+  color?: string;
+  /** Horizontal alignment. @default "left" */
+  alignment?: "left" | "center" | "right";
+  /** Render a thin top divider rule above the colophon. @default true */
+  divider?: boolean;
+  /** Hex color for the top divider rule. @default "#e2e8f0" */
+  dividerColor?: string;
+  /** Top spacing above the colophon block. @default "18pt" */
+  spacingBefore?: string;
+  /** Render colophon text in italics. @default false */
+  italic?: boolean;
+}
+
 /** Options for {@link editorialPlugin}. */
 export interface EditorialPluginOptions {
   /** Kicker / eyebrow label rendered above the first H1 title (`false` suppresses frontmatter). */
@@ -85,6 +120,8 @@ export interface EditorialPluginOptions {
   subtitle?: string | SubtitleOptions | false;
   /** Byline / metadata strip rendered below the first H1 title / subtitle (`false` suppresses frontmatter). */
   byline?: string | BylineOptions | false;
+  /** End-of-document colophon / attribution block (`false` suppresses frontmatter). PDF/UA-1 safe for clickable links. */
+  colophon?: string | ColophonOptions | false;
   /** Style the first text paragraph after the first H1 title as a lead paragraph. @default true */
   leadParagraph?: boolean | LeadParagraphStyleOptions;
   /** Style text paragraphs immediately after an image, diagram, chart, or table as captions. @default true */
@@ -100,6 +137,7 @@ interface EditorialFrontmatter {
   eyebrow?: unknown;
   subtitle?: unknown;
   byline?: unknown;
+  colophon?: unknown;
   author?: unknown;
   creator?: unknown;
   date?: unknown;
@@ -175,6 +213,39 @@ const resolveSubtitle = (
   return text ? { text, opts } : undefined;
 };
 
+/** Extracts formatted author/date/version parts from options or frontmatter. */
+const collectMetadataParts = (
+  frontmatter?: EditorialFrontmatter,
+  explicit?: { author?: string; date?: string; version?: string | number },
+): string[] => {
+  const author = (
+    explicit?.author ??
+    (typeof frontmatter?.author === "string"
+      ? frontmatter.author
+      : typeof frontmatter?.creator === "string"
+        ? frontmatter.creator
+        : undefined)
+  )?.trim();
+  const date = (
+    explicit?.date ??
+    (typeof frontmatter?.date === "string" ? frontmatter.date : undefined)
+  )?.trim();
+  const rawVersion =
+    explicit?.version ??
+    (typeof frontmatter?.version === "string" ||
+    typeof frontmatter?.version === "number"
+      ? frontmatter.version
+      : undefined);
+
+  const parts: string[] = [];
+  if (author) parts.push(author);
+  if (date) parts.push(date);
+  if (rawVersion != null && String(rawVersion).trim()) {
+    parts.push(`v${String(rawVersion).trim().replace(/^v/i, "")}`);
+  }
+  return parts;
+};
+
 /** Resolves effective byline metadata text and options from config or frontmatter. */
 const resolveByline = (
   option: EditorialPluginOptions["byline"],
@@ -195,31 +266,7 @@ const resolveByline = (
     return undefined;
   }
 
-  const author = (
-    opts.author ??
-    (typeof frontmatter?.author === "string"
-      ? frontmatter.author
-      : typeof frontmatter?.creator === "string"
-        ? frontmatter.creator
-        : undefined)
-  )?.trim();
-  const date = (
-    opts.date ??
-    (typeof frontmatter?.date === "string" ? frontmatter.date : undefined)
-  )?.trim();
-  const rawVersion =
-    opts.version ??
-    (typeof frontmatter?.version === "string" ||
-    typeof frontmatter?.version === "number"
-      ? frontmatter.version
-      : undefined);
-
-  const parts: string[] = [];
-  if (author) parts.push(author);
-  if (date) parts.push(date);
-  if (rawVersion != null && String(rawVersion).trim()) {
-    parts.push(`v${String(rawVersion).trim().replace(/^v/i, "")}`);
-  }
+  const parts = collectMetadataParts(frontmatter, opts);
   if (parts.length === 0) return undefined;
   return { text: parts.join(opts.separator ?? " · "), opts };
 };
@@ -350,9 +397,95 @@ const applyEditorialToChildren = (
   return output;
 };
 
+/** Resolves effective colophon text, metadata, links, and options from config or frontmatter. */
+const resolveColophon = (
+  option: EditorialPluginOptions["colophon"],
+  frontmatter?: EditorialFrontmatter,
+):
+  | {
+      text?: string;
+      metadata: string[];
+      links: ColophonLink[];
+      opts: ColophonOptions;
+    }
+  | undefined => {
+  if (option === false) return undefined;
+  const opts: ColophonOptions = typeof option === "object" ? option : {};
+  const fmColophon =
+    typeof frontmatter?.colophon === "string"
+      ? frontmatter.colophon
+      : undefined;
+  if (frontmatter?.colophon === false && option === undefined) {
+    return undefined;
+  }
+  const text = (
+    typeof option === "string" ? option : (opts.text ?? fmColophon)
+  )?.trim();
+  const metadata = opts.includeMetadata
+    ? collectMetadataParts(frontmatter)
+    : [];
+  const links = Array.isArray(opts.links)
+    ? opts.links.filter((l) => l?.label?.trim() && l?.url?.trim())
+    : [];
+  if (!text && metadata.length === 0 && links.length === 0) return undefined;
+  return { text: text || undefined, metadata, links, opts };
+};
+
+/** Builds an end-of-document Typst colophon block (in the body flow, PDF/UA-1 safe). */
+const buildColophonNode = (
+  option: EditorialPluginOptions["colophon"],
+  frontmatter?: EditorialFrontmatter,
+): RootContent | undefined => {
+  const colophon = resolveColophon(option, frontmatter);
+  if (!colophon) return undefined;
+
+  const { text, metadata, links, opts } = colophon;
+  const sep = escapeTypstText(opts.separator ?? " · ");
+  const parts: string[] = [];
+  if (text) parts.push(escapeTypstText(text));
+  for (const item of metadata) parts.push(escapeTypstText(item));
+  for (const link of links) {
+    parts.push(
+      `#link(${escapeTypstString(link.url.trim())})[${escapeTypstText(link.label.trim())}]`,
+    );
+  }
+  const content = parts.join(sep);
+
+  const color = normalizeHexColor(opts.color ?? "#64748b");
+  const size = opts.size ?? "8.5pt";
+  const spacingBefore = opts.spacingBefore ?? "18pt";
+  const style = opts.italic ? ', style: "italic"' : "";
+  const divider = opts.divider !== false;
+  const dividerColor = normalizeHexColor(opts.dividerColor ?? "#e2e8f0");
+  const strokeArg = divider
+    ? `, inset: (top: 8pt), stroke: (top: 0.5pt + rgb("${dividerColor}"))`
+    : "";
+  const inner = `#block(width: 100%, above: ${spacingBefore}${strokeArg})[#text(size: ${size}, fill: rgb("${color}")${style})[${content}]]`;
+  const aligned =
+    opts.alignment && opts.alignment !== "left"
+      ? `#align(${opts.alignment})[${inner}]`
+      : inner;
+  return createEditorialBlockNode(`${aligned}\n\n`);
+};
+
+/** Appends a colophon node at the end of the document (inside the last section if present). */
+const appendColophon = (children: RootContent[], node: RootContent): void => {
+  const last = children[children.length - 1];
+  if (
+    last &&
+    (last as { type?: string }).type === "section" &&
+    "children" in last &&
+    Array.isArray(last.children)
+  ) {
+    appendColophon(last.children as RootContent[], node);
+    return;
+  }
+  children.push(node);
+};
+
 /**
  * `@m2p/editorial` plugin adding opt-in editorial typography constructs for Typst/PDF output:
- * `kicker`, `subtitle`, `byline` (config-driven + frontmatter), `leadParagraph`, and `caption`.
+ * `kicker`, `subtitle`, `byline`, `colophon` (config-driven + frontmatter), `leadParagraph`, and `caption`.
  */
 export const editorialPlugin = (
   options: EditorialPluginOptions = {},
@@ -377,6 +510,10 @@ export const editorialPlugin = (
         frontmatter,
         { titleHandled: false },
       );
+      const colophonNode = buildColophonNode(options.colophon, frontmatter);
+      if (colophonNode) {
+        appendColophon(root.children, colophonNode);
+      }
     },
     block: (node, _context, _processBlockChildren, processInlineChildren) => {
       const nodeType = (node as { type?: string }).type;

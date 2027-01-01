@@ -130,4 +130,102 @@ describe("@m2p/editorial", () => {
     expect(typst).toContain("#align(left)");
     expect(typst).toContain("Table 1: Data.");
   });
+
+  it("renders end-of-document colophon with clickable PDF/UA-1 safe links", async () => {
+    const ast = unified().use(remarkParse).parse("# Report\n\nBody paragraph.");
+
+    const typst = await toTypst(
+      ast as any,
+      {},
+      {
+        plugins: [
+          editorialPlugin({
+            colophon: {
+              text: "Built with md2pdf",
+              links: [
+                { label: "md2pdf", url: "https://md2pdf.js.org" },
+                { label: "Author", url: "https://mayankchaudhari.com" },
+              ],
+              alignment: "center",
+            },
+          }),
+        ],
+      },
+    );
+
+    expect(typst).toContain("Built with md2pdf");
+    expect(typst).toContain('#link("https://md2pdf.js.org")[md2pdf]');
+    expect(typst).toContain('#link("https://mayankchaudhari.com")[Author]');
+    expect(typst).toContain("#align(center)");
+    expect(typst.indexOf("Body paragraph.")).toBeLessThan(
+      typst.indexOf("Built with md2pdf"),
+    );
+  });
+
+  it("derives colophon from frontmatter and respects colophon: false", async () => {
+    const ast = unified().use(remarkParse).parse("# Brief\n\nContent.");
+    ast.data = {
+      frontmatter: { colophon: "Published by Acme Engineering" },
+    } as any;
+
+    const withFm = await toTypst(
+      structuredClone(ast) as any,
+      {},
+      { plugins: [editorialPlugin()] },
+    );
+    expect(withFm).toContain("Published by Acme Engineering");
+
+    const suppressed = await toTypst(
+      structuredClone(ast) as any,
+      {},
+      { plugins: [editorialPlugin({ colophon: false })] },
+    );
+    expect(suppressed).not.toContain("Published by Acme Engineering");
+  });
+
+  it("includes frontmatter metadata in colophon only when includeMetadata is true", async () => {
+    const ast = unified().use(remarkParse).parse("# Spec\n\nDetails.");
+    ast.data = {
+      frontmatter: {
+        author: "Mayank Chaudhari",
+        date: "2027-01-01",
+        version: "2.1",
+      },
+    } as any;
+
+    const withoutMeta = await toTypst(
+      structuredClone(ast) as any,
+      {},
+      {
+        plugins: [
+          editorialPlugin({
+            byline: false,
+            colophon: { text: "Built with md2pdf" },
+          }),
+        ],
+      },
+    );
+    expect(withoutMeta).toContain("Built with md2pdf");
+    expect(withoutMeta).not.toContain("Mayank Chaudhari · 2027-01-01 · v2.1");
+
+    const withMeta = await toTypst(
+      structuredClone(ast) as any,
+      {},
+      {
+        plugins: [
+          editorialPlugin({
+            byline: false,
+            colophon: {
+              text: "Built with md2pdf",
+              includeMetadata: true,
+              links: [{ label: "Docs", url: "https://md2pdf.js.org" }],
+            },
+          }),
+        ],
+      },
+    );
+    expect(withMeta).toContain(
+      'Built with md2pdf · Mayank Chaudhari · 2027-01-01 · v2.1 · #link("https://md2pdf.js.org")[Docs]',
+    );
+  });
 });

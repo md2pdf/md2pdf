@@ -635,8 +635,8 @@ importers:
         specifier: ^2.2.1
         version: 2.2.1(docx@9.21.0)
       '@m2p/typst':
-        specifier: 0.8.0-rc4-m2p.11
-        version: 0.8.0-rc4-m2p.11(@myriaddreamin/typst-ts-renderer@0.7.0)
+        specifier: 0.8.0-rc4-m2p.12
+        version: 0.8.0-rc4-m2p.12(@myriaddreamin/typst-ts-renderer@0.7.0)
       '@m2p/typst-ts-web-compiler':
         specifier: 0.8.0-rc4-m2p.4
         version: 0.8.0-rc4-m2p.4
@@ -2231,8 +2231,8 @@ packages:
   '@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4':
     resolution: {integrity: sha512-l1KH3TWMkMtiXrLtqxRZaBvnh9J0RCZIJLIHvMXLfpDamwGjxTCrJ0MNcaFdjEXz7VovHe4quhiU2hYf+V1PCw==}
 
-  '@m2p/typst@0.8.0-rc4-m2p.11':
-    resolution: {integrity: sha512-3C8VmS0amJsyZnpAKXVhpZHzw1IDdvozWy3pUVt791pHtcAdfAjWkp20vZ9K0SsCNW5UET2E5KrZ0WtupNlBjQ==}
+  '@m2p/typst@0.8.0-rc4-m2p.12':
+    resolution: {integrity: sha512-bJOcAxZ4kzHaLmUzWD1CeJ3WOtN6TZVMqmHnmVgnotqHVALjyMP7cb7Nh8R9+Qvha5sd4y2AUpn5gRtvmEaxxw==}
     peerDependencies:
       '@myriaddreamin/typst-ts-renderer': ^0.7.0 || ^0.8.0-rc4
     peerDependenciesMeta:
@@ -6460,7 +6460,7 @@ snapshots:
 
   '@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4': {}
 
-  '@m2p/typst@0.8.0-rc4-m2p.11(@myriaddreamin/typst-ts-renderer@0.7.0)':
+  '@m2p/typst@0.8.0-rc4-m2p.12(@myriaddreamin/typst-ts-renderer@0.7.0)':
     dependencies:
       '@m2p/typst-ts-web-compiler': 0.8.0-rc4-m2p.4
       idb: 7.1.1

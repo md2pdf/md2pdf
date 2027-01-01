@@ -35,6 +35,25 @@ const DEFAULT_ORIGINS = [
 
 const renderQueue = new RenderQueue();
 
+type PdfStandard =
+  | "1.4"
+  | "1.5"
+  | "1.6"
+  | "1.7"
+  | "2.0"
+  | "a-1b"
+  | "a-1a"
+  | "a-2b"
+  | "a-2u"
+  | "a-2a"
+  | "a-3b"
+  | "a-3u"
+  | "a-3a"
+  | "a-4"
+  | "a-4f"
+  | "a-4e"
+  | "ua-1";
+
 interface PdfRequestBody {
   markdown?: string;
   title?: string;
@@ -48,11 +67,14 @@ interface PdfRequestBody {
   headings?: Record<string, unknown>;
   autoLayoutTables?: boolean;
   autoOrientMermaid?: boolean;
+  lang?: string;
+  pdfStandards?: PdfStandard[];
+  a11y?: boolean | Record<string, unknown>;
   enabledPlugins?: Record<string, boolean>;
 }
 
 const TYPST_WASM_URLS = [
-  "https://cdn.jsdelivr.net/npm/@myriaddreamin/typst-ts-web-compiler@0.7.0/pkg/typst_ts_web_compiler_bg.wasm",
+  "https://cdn.jsdelivr.net/npm/@m2p/typst-ts-web-compiler@0.8.0-rc4-m2p.4/pkg/typst_ts_web_compiler_bg.wasm",
   "https://raw.githubusercontent.com/md2pdf/md2pdf/main/typst_ts_web_compiler_bg.wasm",
 ];
 
@@ -124,7 +146,7 @@ function getTypstWasmModule(): Promise<WebAssembly.Module> {
       path.join(
         cwd,
         "node_modules",
-        "@myriaddreamin",
+        "@m2p",
         "typst-ts-web-compiler",
         "pkg",
         "typst_ts_web_compiler_bg.wasm",
@@ -135,9 +157,9 @@ function getTypstWasmModule(): Promise<WebAssembly.Module> {
         "..",
         "node_modules",
         ".pnpm",
-        "@myriaddreamin+typst-ts-web-compiler@0.7.0",
+        "@m2p+typst-ts-web-compiler@0.8.0-rc4-m2p.4",
         "node_modules",
-        "@myriaddreamin",
+        "@m2p",
         "typst-ts-web-compiler",
         "pkg",
         "typst_ts_web_compiler_bg.wasm",
@@ -443,6 +465,12 @@ app.post("/api/convert", async (c) => {
           },
           ...(typography ? { typography } : {}),
           ...(headings ? { headings } : {}),
+          ...(typeof body.lang === "string" && body.lang.trim()
+            ? { lang: body.lang.trim() }
+            : {}),
+          ...(Array.isArray(body.pdfStandards) && body.pdfStandards.length > 0
+            ? { pdfStandards: body.pdfStandards }
+            : {}),
           shadowFiles,
           getModule: getTypstWasmModule,
         },
@@ -455,6 +483,12 @@ app.post("/api/convert", async (c) => {
         },
         {
           frontmatter: enabledPlugins?.frontmatter === false ? false : {},
+          a11y:
+            enabledPlugins?.a11y === true
+              ? typeof body.a11y === "object" && body.a11y
+                ? body.a11y
+                : true
+              : false,
           math: enabledPlugins?.math === false ? false : {},
           table:
             enabledPlugins?.table === false

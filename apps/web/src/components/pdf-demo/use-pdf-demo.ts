@@ -793,6 +793,7 @@ export const usePdfDemo = () => {
         pdfBytes = await compileTypstInWorker(generatedTypst, {
           fonts: fontData,
           fontAssets: ["text", "emoji"],
+          pdfStandards: pdfProps.pdfStandards,
           shadowFiles: pdfProps.shadowFiles,
         });
 
@@ -829,6 +830,29 @@ export const usePdfDemo = () => {
             },
             autoLayoutTables,
             autoOrientMermaid,
+            ...(pluginOptions.a11y.lang.trim()
+              ? { lang: pluginOptions.a11y.lang.trim() }
+              : {}),
+            ...(pluginOptions.a11y.pdfStandard
+              ? { pdfStandards: [pluginOptions.a11y.pdfStandard] }
+              : {}),
+            ...(enabledPlugins.a11y
+              ? {
+                  a11y: {
+                    ...(pluginOptions.a11y.lang.trim()
+                      ? { lang: pluginOptions.a11y.lang.trim() }
+                      : {}),
+                    deriveTitle: pluginOptions.a11y.deriveTitle,
+                    normalizeHeadings: pluginOptions.a11y.normalizeHeadings,
+                    autoAlt: pluginOptions.a11y.autoAlt,
+                    allowBareUrls: pluginOptions.a11y.allowBareUrls,
+                    maxUrlLength: pluginOptions.a11y.maxUrlLength,
+                    checkLinks: pluginOptions.a11y.checkLinks,
+                    checkTables: pluginOptions.a11y.checkTables,
+                    strict: pluginOptions.a11y.strict,
+                  },
+                }
+              : {}),
             enabledPlugins,
           }),
         });

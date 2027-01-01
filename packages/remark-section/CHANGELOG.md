@@ -1,5 +1,11 @@
 # @m2p/remark-section
 
+## 0.2.7
+
+### Patch Changes
+
+- [`3a9f4ad`](https://github.com/md2pdf/md2pdf/commit/3a9f4ad7eb24f9dac55526804ad06e0dde4d26b1) Thanks [@mayank1513](https://github.com/mayank1513)! - Replace `"workspace:*"` with `">=0.7.0 <1.0.0"` in `peerDependencies["@m2p/core"]` to match the other `@m2p/*` plugins.
+
 ## 0.2.6
 
 ### Patch Changes

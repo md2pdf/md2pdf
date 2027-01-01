@@ -1,5 +1,17 @@
 # @m2p/md2pdf
 
+## 0.4.0
+
+### Minor Changes
+
+- [`15536da`](https://github.com/md2pdf/md2pdf/commit/15536daa07a9dd519fd0964a9962dd76e145defa) Thanks [@mayank1513](https://github.com/mayank1513)! - Wire `@m2p/editorial` as an opt-in plugin across `mdast2pdf/plugins`, `@m2p/remark-pdf`, and `@m2p/remark-pdf-node`, re-export `@m2p/mermaid-pele` from `mdast2pdf/plugins`, and expose `@m2p/mermaid` as an optional peer subpath export (`mdast2pdf/plugins/mermaid`).
+
+### Patch Changes
+
+- Updated dependencies [[`3a9f4ad`](https://github.com/md2pdf/md2pdf/commit/3a9f4ad7eb24f9dac55526804ad06e0dde4d26b1), [`15536da`](https://github.com/md2pdf/md2pdf/commit/15536daa07a9dd519fd0964a9962dd76e145defa)]:
+  - @m2p/remark-section@0.2.7
+  - @m2p/remark-pdf@0.5.0
+
 ## 0.3.0
 
 ### Minor Changes

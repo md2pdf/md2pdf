@@ -6,9 +6,9 @@
 
 # Function: buildSectionPageDirectives()
 
-> **buildSectionPageDirectives**(`props?`, `visitor?`): `string`
+> **buildSectionPageDirectives**(`props?`, `visitor?`, `pdfProps?`): `string`
 
-Defined in: [packages/core/src/section.ts:320](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/section.ts#L320)
+Defined in: [packages/core/src/section.ts:334](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/section.ts#L334)
 
 Builds localized Typst `#set page(...)` directives for a section.
 
@@ -39,6 +39,10 @@ Builds localized Typst `#set page(...)` directives for a section.
 #### visit
 
 (`node`) => `string`
+
+### pdfProps?
+
+[`IPdfProps`](../interfaces/IPdfProps.mdx)
 
 ## Returns
 

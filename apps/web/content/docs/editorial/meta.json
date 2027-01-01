@@ -2,8 +2,8 @@
   "title": "@m2p/editorial",
   "description": "Editorial typography plugin (kicker, subtitle, byline, lead paragraph, captions)",
   "tagLine": "Opt-in editorial typography plugin for @m2p/core: kicker/eyebrow, subtitle, byline/meta line (config + frontmatter), lead paragraph, and figure/table captions.",
-  "lastModified": "2026-12-31T08:14:20.086Z",
-  "version": "0.1.0",
+  "lastModified": "2027-01-01T07:52:16.718Z",
+  "version": "0.2.0",
   "root": true,
   "icon": "LibraryBig",
   "pages": [

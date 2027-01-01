@@ -1,0 +1,210 @@
+[**@m2p/a11y**](../index.mdx)
+
+***
+
+[@m2p/a11y](../index.mdx) / A11yPluginOptions
+
+# Interface: A11yPluginOptions
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:41
+
+Configuration options for [a11yPlugin](../functions/a11yPlugin.mdx) and [auditA11y](../variables/auditA11y.mdx).
+
+## Properties
+
+### allowBareUrls?
+
+> `optional` **allowBareUrls?**: `boolean`
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:65
+
+Keep raw bare URLs / `mailto:` / `tel:` autolinks untouched and suppress `bare-url-link` notices.
+When `false`, cleans visible display text (e.g. `https://ok.com/` → `ok.com`) and truncates long URLs.
+
+#### Default
+
+`false`
+
+***
+
+### autoAlt?
+
+> `optional` **autoAlt?**: `boolean`
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:55
+
+Auto-populate fallback `altText` on generated visuals (SVG, Mermaid, Chart.js) when missing.
+
+#### Default
+
+`true`
+
+***
+
+### checkLinks?
+
+> `optional` **checkLinks?**: `boolean`
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:59
+
+Check links for empty text, generic labels, and bare URLs.
+
+#### Default
+
+`true`
+
+***
+
+### checkTables?
+
+> `optional` **checkTables?**: `boolean`
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:69
+
+Check data tables for empty first-row header cells.
+
+#### Default
+
+`true`
+
+***
+
+### contrastPairs?
+
+> `optional` **contrastPairs?**: [`ContrastPair`](ContrastPair.mdx)[]
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:71
+
+Custom foreground/background hex color pairs to validate against WCAG contrast thresholds.
+
+***
+
+### decorativeUrls?
+
+> `optional` **decorativeUrls?**: (`string` \| `RegExp`)[]
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:57
+
+Image URL patterns to mark as decorative (exempt from `"missing-alt"`).
+
+***
+
+### deriveTitle?
+
+> `optional` **deriveTitle?**: `boolean`
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:48
+
+Derive missing `docxProps.title` from the first H1 heading.
+
+#### Default
+
+`true`
+
+***
+
+### lang?
+
+> `optional` **lang?**: `string`
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:46
+
+Default BCP-47 language tag (e.g. `"en-US"`, `"fr-FR"`).
+Written to `docxProps.styles.default.document.run.language` when unset.
+
+***
+
+### maxUrlLength?
+
+> `optional` **maxUrlLength?**: `number`
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:67
+
+Maximum visible length for auto-cleaned bare URL link text before truncating with `…`.
+
+#### Default
+
+`48`
+
+***
+
+### normalizeHeadings?
+
+> `optional` **normalizeHeadings?**: `boolean`
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:53
+
+When `true`, clamps skipped heading levels (`h1` → `h3` becomes `h1` → `h2`).
+When `false`, emits a `"skipped-heading"` warning instead.
+
+#### Default
+
+`false`
+
+***
+
+### onIssue?
+
+> `optional` **onIssue?**: (`issue`) => `void`
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:77
+
+Callback invoked for each detected issue.
+
+#### Parameters
+
+##### issue
+
+[`A11yIssue`](A11yIssue.mdx)
+
+#### Returns
+
+`void`
+
+***
+
+### onReport?
+
+> `optional` **onReport?**: (`issues`) => `void`
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:79
+
+Callback invoked once per document with all collected issues.
+
+#### Parameters
+
+##### issues
+
+[`A11yIssue`](A11yIssue.mdx)[]
+
+#### Returns
+
+`void`
+
+***
+
+### strict?
+
+> `optional` **strict?**: `boolean`
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:75
+
+Throw an Error when any `"error"`-severity issue is detected.
+
+#### Default
+
+`false`
+
+***
+
+### useFrontmatter?
+
+> `optional` **useFrontmatter?**: `boolean`
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:73
+
+Read `lang`, `language`, and `title` from `tree.data.frontmatter` when present.
+
+#### Default
+
+`true`

@@ -1,0 +1,26 @@
+[**@m2p/a11y**](../index.mdx)
+
+***
+
+[@m2p/a11y](../index.mdx) / a11yPlugin
+
+# Function: a11yPlugin()
+
+> **a11yPlugin**(`options?`): `IPlugin`
+
+Defined in: [packages/a11y/src/a11y.ts:30](https://github.com/md2pdf/md2pdf/blob/main/packages/a11y/src/a11y.ts#L30)
+
+Opt-in `@m2p/core` plugin that reuses `@m2d/a11y` to enrich PDF accessibility
+metadata (`title`, normalized BCP-47 `lang` → `#set text(lang: ...)`, fallback
+`alt` text, bare URL cleanup, heading normalization) and audit MDAST content
+for `PDF/UA-1` / WCAG issues.
+
+## Parameters
+
+### options?
+
+[`A11yPluginOptions`](../interfaces/A11yPluginOptions.mdx) = `{}`
+
+## Returns
+
+`IPlugin`

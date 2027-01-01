@@ -1,0 +1,9 @@
+{
+  "title": "Version 0.1.0",
+  "description": "Opt-in accessibility plugin for @m2p/core: BCP-47 lang, title derivation, bare URL cleanup, heading checks/normalization, alt text, link/table audits, and WCAG contrast checks.",
+  "pages": [
+    "overview",
+    "accessibility",
+    "api"
+  ]
+}

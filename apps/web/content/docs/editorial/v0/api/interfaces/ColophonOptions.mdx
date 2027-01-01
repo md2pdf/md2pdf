@@ -1,0 +1,175 @@
+[**@m2p/editorial**](../index.mdx)
+
+***
+
+[@m2p/editorial](../index.mdx) / ColophonOptions
+
+# Interface: ColophonOptions
+
+Defined in: [editorial.ts:90](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L90)
+
+Options for an end-of-document colophon / attribution block (PDF/UA-1 compliant).
+
+## Properties
+
+### alignment?
+
+> `optional` **alignment?**: `"center"` \| `"left"` \| `"right"`
+
+Defined in: [editorial.ts:104](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L104)
+
+Horizontal alignment.
+
+#### Default
+
+```ts
+"left"
+```
+
+***
+
+### color?
+
+> `optional` **color?**: `string`
+
+Defined in: [editorial.ts:102](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L102)
+
+Hex color (e.g. `"#64748b"`).
+
+#### Default
+
+```ts
+"#64748b"
+```
+
+***
+
+### divider?
+
+> `optional` **divider?**: `boolean`
+
+Defined in: [editorial.ts:106](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L106)
+
+Render a thin top divider rule above the colophon.
+
+#### Default
+
+```ts
+true
+```
+
+***
+
+### dividerColor?
+
+> `optional` **dividerColor?**: `string`
+
+Defined in: [editorial.ts:108](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L108)
+
+Hex color for the top divider rule.
+
+#### Default
+
+```ts
+"#e2e8f0"
+```
+
+***
+
+### includeMetadata?
+
+> `optional` **includeMetadata?**: `boolean`
+
+Defined in: [editorial.ts:96](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L96)
+
+Auto-pull `author`, `date`, and `version` from frontmatter into the colophon.
+
+#### Default
+
+```ts
+false
+```
+
+***
+
+### italic?
+
+> `optional` **italic?**: `boolean`
+
+Defined in: [editorial.ts:112](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L112)
+
+Render colophon text in italics.
+
+#### Default
+
+```ts
+false
+```
+
+***
+
+### links?
+
+> `optional` **links?**: [`ColophonLink`](ColophonLink.mdx)[]
+
+Defined in: [editorial.ts:94](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L94)
+
+Optional inline clickable links appended after `text`.
+
+***
+
+### separator?
+
+> `optional` **separator?**: `string`
+
+Defined in: [editorial.ts:98](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L98)
+
+Separator between `text`, metadata, and `links`.
+
+#### Default
+
+```ts
+" · "
+```
+
+***
+
+### size?
+
+> `optional` **size?**: `string`
+
+Defined in: [editorial.ts:100](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L100)
+
+Font size in Typst points.
+
+#### Default
+
+```ts
+"8.5pt"
+```
+
+***
+
+### spacingBefore?
+
+> `optional` **spacingBefore?**: `string`
+
+Defined in: [editorial.ts:110](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L110)
+
+Top spacing above the colophon block.
+
+#### Default
+
+```ts
+"18pt"
+```
+
+***
+
+### text?
+
+> `optional` **text?**: `string`
+
+Defined in: [editorial.ts:92](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L92)
+
+Attribution text (falls back to `frontmatter.colophon`).

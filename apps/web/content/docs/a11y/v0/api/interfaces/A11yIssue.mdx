@@ -1,0 +1,51 @@
+[**@m2p/a11y**](../index.mdx)
+
+***
+
+[@m2p/a11y](../index.mdx) / A11yIssue
+
+# Interface: A11yIssue
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:15
+
+A single accessibility finding detected during AST auditing.
+
+## Properties
+
+### message
+
+> **message**: `string`
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:21
+
+Human-readable remediation guidance.
+
+***
+
+### nodeType?
+
+> `optional` **nodeType?**: `string`
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:23
+
+MDAST node type associated with the issue, if applicable.
+
+***
+
+### rule
+
+> **rule**: [`A11yRuleId`](../type-aliases/A11yRuleId.mdx)
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:17
+
+Rule identifier that triggered this finding.
+
+***
+
+### severity
+
+> **severity**: [`A11ySeverity`](../type-aliases/A11ySeverity.mdx)
+
+Defined in: node\_modules/.pnpm/@m2d+a11y@0.1.0/node\_modules/@m2d/a11y/dist/index.d.mts:19
+
+Severity classification.

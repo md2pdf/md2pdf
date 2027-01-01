@@ -1,6 +1,6 @@
 ---
 title: Editorial Constructs
-description: Configuration reference and Typst output defaults for kicker, subtitle, byline, leadParagraph, and caption.
+description: Configuration reference and Typst output defaults for kicker, subtitle, byline, leadParagraph, caption, and colophon.
 ---
 
 # Editorial Constructs
@@ -16,3 +16,24 @@ Every construct can be customized independently or suppressed with `false`.
 | `byline` | `9.5pt` | `#64748b` | Joins `author`, `date`, `vX` with `" · "`. |
 | `leadParagraph` | `13pt` | `#475569` | `below: 10pt`; applies only to the first text paragraph after `# Title`. |
 | `caption` | `9.5pt` | `#64748b` | Italic, centered; applies immediately after visual-only paragraphs or tables. |
+| `colophon` | `8.5pt` | `#64748b` | End-of-body block (inside last section) with optional top divider, clickable `links`, and opt-in `includeMetadata` (default `false`). |
+
+## Colophon & PDF/UA-1 Attribution
+
+Because running page headers and footers are PDF **Artifacts**, ISO 14289-1 forbids clickable links inside them. Use `colophon` to place clickable attribution links at the end of the document body while staying PDF/UA-1 compliant — see [Accessibility & PDF/UA](../../a11y/docs/accessibility.mdx#pdfua-1-artifact-behavior).
+
+```ts
+import { editorialPlugin } from "@m2p/editorial";
+
+editorialPlugin({
+  colophon: {
+    text: "Built with md2pdf",
+    includeMetadata: true, // optional: appends frontmatter author · date · vX (default false)
+    links: [
+      { label: "md2pdf", url: "https://md2pdf.js.org" },
+      { label: "Author", url: "https://mayankchaudhari.com" },
+    ],
+    alignment: "center",
+  },
+});
+```

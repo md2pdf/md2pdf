@@ -6,7 +6,7 @@
 
 # Interface: ICompileTypstOptions
 
-Defined in: [packages/core/src/compiler.ts:23](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L23)
+Defined in: [packages/core/src/compiler.ts:22](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L22)
 
 ## Properties
 
@@ -14,7 +14,7 @@ Defined in: [packages/core/src/compiler.ts:23](https://github.com/md2pdf/md2pdf/
 
 > `optional` **fontAssets?**: `false` \| (`"text"` \| `"cjk"` \| `"emoji"`)[]
 
-Defined in: [packages/core/src/compiler.ts:27](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L27)
+Defined in: [packages/core/src/compiler.ts:26](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L26)
 
 Remote Typst font asset bundles (`"text" | "cjk" | "emoji"`), or `false` to disable. Defaults to `["text"]` in browsers and `false` in Node.
 
@@ -24,7 +24,7 @@ Remote Typst font asset bundles (`"text" | "cjk" | "emoji"`), or `false` to disa
 
 > `optional` **fonts?**: `Uint8Array`\<`ArrayBufferLike`\>[]
 
-Defined in: [packages/core/src/compiler.ts:25](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L25)
+Defined in: [packages/core/src/compiler.ts:24](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L24)
 
 Raw font file buffers to embed into the WASM compiler
 
@@ -34,7 +34,7 @@ Raw font file buffers to embed into the WASM compiler
 
 > `optional` **getModule?**: () => [`WasmModuleRef`](../type-aliases/WasmModuleRef.mdx) \| `Promise`\<[`WasmModuleRef`](../type-aliases/WasmModuleRef.mdx)\>
 
-Defined in: [packages/core/src/compiler.ts:41](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L41)
+Defined in: [packages/core/src/compiler.ts:42](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L42)
 
 Advanced callback to fetch or resolve the Typst WebAssembly module in browser/edge environments.
 Can return a URL string, Request, Response, BufferSource, or WebAssembly.Module.
@@ -46,11 +46,21 @@ Takes precedence over `wasmUrl` if both are specified.
 
 ***
 
+### pdfStandards?
+
+> `optional` **pdfStandards?**: [`PdfStandard`](../type-aliases/PdfStandard.mdx)[]
+
+Defined in: [packages/core/src/compiler.ts:28](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L28)
+
+PDF archival/accessibility standards (e.g. `["ua-1"]`, `["a-2b"]`) forwarded to the compiler.
+
+***
+
 ### shadowFiles?
 
 > `optional` **shadowFiles?**: `Record`\<`string`, `Uint8Array`\<`ArrayBufferLike`\>\>
 
-Defined in: [packages/core/src/compiler.ts:29](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L29)
+Defined in: [packages/core/src/compiler.ts:30](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L30)
 
 In-memory shadow files (e.g. decoded images) mapped into the WASM virtual filesystem
 
@@ -60,7 +70,7 @@ In-memory shadow files (e.g. decoded images) mapped into the WASM virtual filesy
 
 > `optional` **wasmUrl?**: `string`
 
-Defined in: [packages/core/src/compiler.ts:35](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L35)
+Defined in: [packages/core/src/compiler.ts:36](https://github.com/md2pdf/md2pdf/blob/main/packages/core/src/compiler.ts#L36)
 
 Explicit URL to the Typst WebAssembly module (`typst_ts_web_compiler_bg.wasm`).
 If omitted in browser environments, defaults to fetching from the official jsDelivr CDN,

@@ -2,8 +2,8 @@
   "title": "mdast2pdf",
   "description": "Complete Markdown AST to PDF",
   "tagLine": "Umbrella MDAST-to-PDF package bundling @m2p/core and official @m2p/* plugins for Typst WebAssembly PDF generation.",
-  "lastModified": "2026-12-31T08:14:20.096Z",
-  "version": "0.3.0",
+  "lastModified": "2027-01-01T07:52:16.733Z",
+  "version": "0.4.0",
   "root": true,
   "icon": "FileOutput",
   "pages": [

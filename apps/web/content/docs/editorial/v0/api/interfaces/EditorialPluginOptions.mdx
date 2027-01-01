@@ -6,7 +6,7 @@
 
 # Interface: EditorialPluginOptions
 
-Defined in: [editorial.ts:81](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L81)
+Defined in: [editorial.ts:116](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L116)
 
 Options for [editorialPlugin](../functions/editorialPlugin.mdx).
 
@@ -16,7 +16,7 @@ Options for [editorialPlugin](../functions/editorialPlugin.mdx).
 
 > `optional` **byline?**: `string` \| `false` \| [`BylineOptions`](BylineOptions.mdx)
 
-Defined in: [editorial.ts:87](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L87)
+Defined in: [editorial.ts:122](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L122)
 
 Byline / metadata strip rendered below the first H1 title / subtitle (`false` suppresses frontmatter).
 
@@ -26,7 +26,7 @@ Byline / metadata strip rendered below the first H1 title / subtitle (`false` su
 
 > `optional` **caption?**: `boolean` \| [`CaptionStyleOptions`](CaptionStyleOptions.mdx)
 
-Defined in: [editorial.ts:91](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L91)
+Defined in: [editorial.ts:128](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L128)
 
 Style text paragraphs immediately after an image, diagram, chart, or table as captions.
 
@@ -38,11 +38,21 @@ true
 
 ***
 
+### colophon?
+
+> `optional` **colophon?**: `string` \| `false` \| [`ColophonOptions`](ColophonOptions.mdx)
+
+Defined in: [editorial.ts:124](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L124)
+
+End-of-document colophon / attribution block (`false` suppresses frontmatter). PDF/UA-1 safe for clickable links.
+
+***
+
 ### kicker?
 
 > `optional` **kicker?**: `string` \| `false` \| [`KickerOptions`](KickerOptions.mdx)
 
-Defined in: [editorial.ts:83](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L83)
+Defined in: [editorial.ts:118](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L118)
 
 Kicker / eyebrow label rendered above the first H1 title (`false` suppresses frontmatter).
 
@@ -52,7 +62,7 @@ Kicker / eyebrow label rendered above the first H1 title (`false` suppresses fro
 
 > `optional` **leadParagraph?**: `boolean` \| [`LeadParagraphStyleOptions`](LeadParagraphStyleOptions.mdx)
 
-Defined in: [editorial.ts:89](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L89)
+Defined in: [editorial.ts:126](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L126)
 
 Style the first text paragraph after the first H1 title as a lead paragraph.
 
@@ -68,7 +78,7 @@ true
 
 > `optional` **subtitle?**: `string` \| `false` \| [`SubtitleOptions`](SubtitleOptions.mdx)
 
-Defined in: [editorial.ts:85](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L85)
+Defined in: [editorial.ts:120](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L120)
 
 Subtitle rendered below the first H1 title (`false` suppresses frontmatter).
 
@@ -78,7 +88,7 @@ Subtitle rendered below the first H1 title (`false` suppresses frontmatter).
 
 > `optional` **useFrontmatter?**: `boolean`
 
-Defined in: [editorial.ts:93](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L93)
+Defined in: [editorial.ts:130](https://github.com/md2pdf/md2pdf/blob/main/packages/editorial/src/editorial.ts#L130)
 
 Read defaults from `root.data.frontmatter` (populated by `@m2p/frontmatter`).
 

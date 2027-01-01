@@ -1,0 +1,57 @@
+---
+title: Accessibility & PDF/UA
+description: Enrich PDF accessibility metadata and audit Markdown trees against PDF/UA-1 and WCAG rules with @m2p/a11y.
+---
+
+`@m2p/a11y` combines **automatic metadata/AST enhancements** with **structured auditing** before Typst PDF compilation.
+
+## Rules Reported
+
+| Rule ID | Default Severity | Trigger |
+| :--- | :--- | :--- |
+| `missing-title` | `warning` | `pdfProps.title` is unset after frontmatter / H1 derivation |
+| `missing-lang` | `warning` | Neither `options.lang`, `pdfProps.lang`, nor frontmatter `lang` is set |
+| `empty-heading` | `warning` | Heading has no visible text |
+| `skipped-heading` | `warning` | Heading level jumps by more than 1 (when `normalizeHeadings: false`; defaults to `true` under `PDF/UA-1`) |
+| `missing-alt` | `error` | Image or visual lacks alt text and is not marked decorative |
+| `filename-alt` | `warning` | Image alt text looks like a raw filename (e.g. `IMG_1234.png`) |
+| `empty-link-text` | `error` | Link has no visible text |
+| `generic-link-text` | `warning` | Link uses vague labels (`"click here"`, `"here"`, `"read more"`, etc.) |
+| `bare-url-link` | `info` | Deep/truncated bare URL link (suppressed with `allowBareUrls: true`) |
+| `empty-table-header` | `warning` | First row of a table contains an empty cell |
+| `low-contrast` | `warning` | Configured `contrastPairs` entry fails its WCAG ratio (`4.5:1` default) |
+
+## Usage with `pdfStandards`
+
+When `a11yPlugin` is enabled and `pdfProps.pdfStandards` is unset, it defaults to `["ua-1"]` (producing `PDF/UA-1` XMP metadata and `DisplayDocTitle: true` via Typst `0.15.1`). Diagram and SVG `alt` text is also forwarded automatically into Typst `#image(..., alt: ...)`.
+
+```ts
+import { toPdf } from "@m2p/core";
+import { a11yPlugin } from "@m2p/a11y";
+
+const pdfBytes = await toPdf(
+  mdast,
+  { lang: "en-US", pdfStandards: ["ua-1", "a-2b"] },
+  {},
+  { plugins: [a11yPlugin({ lang: "en-US", normalizeHeadings: true })] },
+);
+```
+
+## PDF/UA-1 Artifact Behavior
+
+Under **ISO 14289-1 (PDF/UA-1)**, Typst `0.15.1` enforces strict structure-tree rules:
+
+- **Links in headers & footers:** Running headers and footers are pagination *Artifacts*, and PDF/UA-1 forbids interactive `<Link>` annotations inside Artifacts. When `pdfStandards` includes `"ua-1"`, `@m2p/core` automatically replaces links in `headerAst` / `footerAst` with plain text styled in the surrounding header/footer `textColor` (no link annotation, blue color, or underline). To keep clickable attribution links while staying PDF/UA-1 compliant, place a **colophon** block at the end of the document body instead of in the repeating footer.
+- **Images without `alt` text & decorative images:** Typst `0.15.1` rejects both missing `alt` and empty `alt: ""` under PDF/UA-1. When `pdfStandards` includes `"ua-1"`, `@m2p/image` wraps body images that have missing/empty `alt` or `data.decorative: true` in `#pdf.artifact[#image(...)]`, properly marking them as decorative Artifacts. Rendered diagrams without explicit `alt` fall back to `"Diagram"`.
+- **Empty table headers:** `empty-table-header` is reported as a `warning` by `@m2p/a11y`, though external validators such as axesCheck/PAC treat empty `<TH>` cells as a PDF/UA-1 `Structure Elements` and WCAG `1.3.1` failure. Always label every column header cell in compliant documents.
+
+## Verifying Compliance
+
+Run exported PDFs through an official validator:
+
+- **[veraPDF](https://verapdf.org/)** (cross-platform, open source, `PDF/A` & `PDF/UA-1`):
+  ```bash
+  verapdf --flavour ua1 output.pdf
+  verapdf --flavour 2b output.pdf
+  ```
+- **[PAC — PDF Accessibility Checker](https://pac.pdf-accessibility.org/)** (free Windows validator for `PDF/UA-1` with screen-reader preview).

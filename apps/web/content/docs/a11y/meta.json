@@ -1,0 +1,12 @@
+{
+  "title": "@m2p/a11y",
+  "description": "Accessibility Audit & Enrichment Plugin",
+  "tagLine": "Opt-in accessibility plugin for @m2p/core: BCP-47 lang, title derivation, bare URL cleanup, heading checks/normalization, alt text, link/table audits, and WCAG contrast checks.",
+  "lastModified": "2027-01-01T07:52:16.710Z",
+  "version": "0.1.0",
+  "root": true,
+  "icon": "Accessibility",
+  "pages": [
+    "v0"
+  ]
+}

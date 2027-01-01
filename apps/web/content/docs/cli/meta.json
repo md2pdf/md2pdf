@@ -2,8 +2,8 @@
   "title": "@m2p/cli",
   "description": "Command-line interface and programmatic Node.js engine for Markdown to PDF conversion",
   "tagLine": "Command-line interface and programmatic Node.js engine for Markdown to PDF conversion.",
-  "lastModified": "2026-12-31T08:14:20.083Z",
-  "version": "0.2.0",
+  "lastModified": "2027-01-01T07:52:16.711Z",
+  "version": "0.3.0",
   "root": true,
   "icon": "Terminal",
   "pages": [

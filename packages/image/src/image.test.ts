@@ -760,4 +760,30 @@ describe("@m2p/image plugin integration", () => {
       '#image("assets/chart.png", alt: "Quarterly chart")',
     );
   });
+
+  test("adds Diagram alt fallback to svg nodes under PDF/UA-1", async () => {
+    const ast: Root = {
+      type: "root",
+      children: [
+        {
+          type: "paragraph",
+          children: [
+            {
+              type: "svg",
+              value:
+                '<svg viewBox="0 0 100 50"><rect width="100" height="50"/></svg>',
+            } as any,
+          ],
+        },
+      ],
+    };
+
+    const plugin = imagePlugin({ cacheConfig: { cacheMode: "memory" } });
+    const uaTypst = await toTypst(
+      ast,
+      { pdfStandards: ["ua-1"] },
+      { plugins: [plugin] },
+    );
+    expect(uaTypst).toContain('alt: "Diagram"');
+  });
 });

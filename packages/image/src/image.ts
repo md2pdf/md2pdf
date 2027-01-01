@@ -512,13 +512,15 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
   };
 
   const inline = (node: Node, context: IPluginContext): string | undefined => {
+    const isPdfUa1 = Boolean(context?.pdfProps?.pdfStandards?.includes("ua-1"));
     if (node.type === "svg") {
       const svgInfo = svgVirtualMap.get(node);
       if (!svgInfo) return undefined;
       const nodeData = (node as { data?: Record<string, unknown> }).data;
       const altText =
         (node as { alt?: string }).alt ||
-        (nodeData?.["altText"] as { name?: string } | undefined)?.name;
+        (nodeData?.["altText"] as { name?: string } | undefined)?.name ||
+        (isPdfUa1 ? "Diagram" : undefined);
       return formatTypstDiagramBlock(
         svgInfo.virtualPath,
         {
@@ -559,7 +561,6 @@ export const imagePlugin = (pluginOptions?: IImagePluginOptions): IPlugin => {
 
     const { cleanAlt, width, height } = parseImageDimensions(rawAlt, nodeData);
     const resolvedPath = imageMap.get(rawUrl);
-    const isPdfUa1 = Boolean(context?.pdfProps?.pdfStandards?.includes("ua-1"));
     const isDecorative = Boolean(nodeData?.["decorative"]);
     const effectiveMaxWidth =
       options.maxWidth && options.maxWidth !== "100%"

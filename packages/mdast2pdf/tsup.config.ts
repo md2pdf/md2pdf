@@ -10,6 +10,7 @@ export default defineConfig(
       entry: [
         "./src/index.ts",
         "./src/plugins/index.ts",
+        "./src/plugins/mermaid/index.ts",
         "./src/plugins/node/index.ts",
         "./src/math-wasm/index.ts",
       ],

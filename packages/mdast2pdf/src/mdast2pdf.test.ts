@@ -9,16 +9,19 @@ import {
 } from "./index";
 import { mathWasmPlugin } from "./math-wasm";
 import {
+  a11yPlugin,
   codePlugin,
+  editorialPlugin,
   emojiPlugin,
   frontmatterPlugin,
   htmlPlugin,
   imagePlugin,
   listPlugin,
   mathPlugin,
-  mermaidPlugin,
+  mermaidPelePlugin,
   tablePlugin,
 } from "./plugins";
+import { mermaidPlugin } from "./plugins/mermaid";
 import {
   htmlPlugin as htmlNodePlugin,
   imagePlugin as imageNodePlugin,
@@ -35,13 +38,16 @@ describe("mdast2pdf umbrella package", () => {
   });
 
   it("re-exports browser/isomorphic plugins from mdast2pdf/plugins", () => {
+    expect(typeof a11yPlugin).toBe("function");
     expect(typeof codePlugin).toBe("function");
+    expect(typeof editorialPlugin).toBe("function");
     expect(typeof emojiPlugin).toBe("function");
     expect(typeof frontmatterPlugin).toBe("function");
     expect(typeof htmlPlugin).toBe("function");
     expect(typeof imagePlugin).toBe("function");
     expect(typeof listPlugin).toBe("function");
     expect(typeof mathPlugin).toBe("function");
+    expect(typeof mermaidPelePlugin).toBe("function");
     expect(typeof mermaidPlugin).toBe("function");
     expect(typeof tablePlugin).toBe("function");
   });

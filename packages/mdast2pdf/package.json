@@ -73,6 +73,26 @@
         "default": "./dist/math-wasm/index.js"
       }
     },
+    "./plugins/mermaid": {
+      "import": {
+        "types": "./dist/plugins/mermaid/index.d.mts",
+        "default": "./dist/plugins/mermaid/index.mjs"
+      },
+      "require": {
+        "types": "./dist/plugins/mermaid/index.d.ts",
+        "default": "./dist/plugins/mermaid/index.js"
+      }
+    },
+    "./dist/plugins/mermaid": {
+      "import": {
+        "types": "./dist/plugins/mermaid/index.d.mts",
+        "default": "./dist/plugins/mermaid/index.mjs"
+      },
+      "require": {
+        "types": "./dist/plugins/mermaid/index.d.ts",
+        "default": "./dist/plugins/mermaid/index.js"
+      }
+    },
     "./dist/math-wasm": {
       "import": {
         "types": "./dist/math-wasm/index.d.mts",
@@ -103,6 +123,7 @@
   },
   "dependencies": {
     "@m2p/a11y": "workspace:*",
+    "@m2p/editorial": "workspace:*",
     "@m2p/chartjs": "workspace:*",
     "@m2p/code": "workspace:*",
     "@m2p/core": "workspace:*",
@@ -112,7 +133,7 @@
     "@m2p/image": "workspace:*",
     "@m2p/list": "workspace:*",
     "@m2p/math": "workspace:*",
-    "@m2p/mermaid": "workspace:*",
+    "@m2p/mermaid-pele": "workspace:*",
     "@m2p/table": "workspace:*"
   },
   "peerDependencies": {
@@ -120,6 +141,7 @@
     "@m2p/html-node": "workspace:*",
     "@m2p/image-node": "workspace:*",
     "@m2p/math-wasm": "workspace:*",
+    "@m2p/mermaid": "workspace:*",
     "@m2p/mermaid-node": "workspace:*"
   },
   "peerDependenciesMeta": {
@@ -135,6 +157,9 @@
     "@m2p/math-wasm": {
       "optional": true
     },
+    "@m2p/mermaid": {
+      "optional": true
+    },
     "@m2p/mermaid-node": {
       "optional": true
     }
@@ -144,6 +169,7 @@
     "@m2p/html-node": "workspace:*",
     "@m2p/image-node": "workspace:*",
     "@m2p/math-wasm": "workspace:*",
+    "@m2p/mermaid": "workspace:*",
     "@m2p/mermaid-node": "workspace:*",
     "@types/mdast": "^4.0.4",
     "@types/node": "latest",

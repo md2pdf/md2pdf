@@ -43,7 +43,7 @@
     "dev": "tsup --watch"
   },
   "peerDependencies": {
-    "@m2p/core": "workspace:*"
+    "@m2p/core": ">=0.7.0 <1.0.0"
   },
   "devDependencies": {
     "@m2p/core": "workspace:*",

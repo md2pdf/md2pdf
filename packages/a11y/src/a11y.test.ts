@@ -26,7 +26,7 @@ describe("@m2p/a11y", () => {
     expect(typst).toContain(
       '#set document(title: "Quarterly Architecture Review"',
     );
-    expect(typst).toContain('#set text(lang: "en-US",');
+    expect(typst).toContain('#set text(lang: "en", region: "US",');
   });
 
   it("cleans/truncates bare URLs, trims/dedupes links, and flags filename alt & empty headings", () => {

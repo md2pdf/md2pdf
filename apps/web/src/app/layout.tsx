@@ -123,7 +123,7 @@ const metaContentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com https://cdn.jsdelivr.net",
   "img-src 'self' data: blob: https:",
-  "connect-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://api.github.com https://md2pdf.mayankchaudhari.com",
+  "connect-src 'self' https://cdn.jsdelivr.net https://raw.githubusercontent.com https://fonts.googleapis.com https://fonts.gstatic.com https://api.github.com https://md2pdf.mayankchaudhari.com https://api.web3forms.com",
   "worker-src 'self' blob:",
   "frame-src 'self' blob:",
   "object-src 'self' blob:",

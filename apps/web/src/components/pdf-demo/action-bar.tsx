@@ -3,13 +3,17 @@ import {
   CheckCircle2,
   Clock,
   Download,
+  ExternalLink,
   Loader2,
   LogOut,
   Play,
   Server,
+  ShieldCheck,
   Sparkles,
   Zap,
 } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import type { ExecutionMode, TimingResult } from "./types";
 import type { GitHubAuthState } from "./use-pdf-demo";
 
@@ -190,14 +194,49 @@ export const ActionBar = ({
           </button>
 
           {hasPdf && (
-            <button
-              type="button"
-              onClick={onDownloadPdf}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border transition-colors cursor-pointer"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>Download</span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={onDownloadPdf}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-border transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>Download</span>
+              </button>
+              <div className="inline-flex items-center overflow-hidden rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                <a
+                  href="https://check.axes4.com/en/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Download your PDF and verify PDF/UA-1 & WCAG in axesCheck (cloud PAC)"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 transition-colors hover:bg-emerald-500/20"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                  <span>Verify in axesCheck</span>
+                  <ExternalLink className="w-3 h-3 opacity-70" />
+                </a>
+                <a
+                  href="https://verapdf.org/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open-source PDF/A & PDF/UA-1 validator (veraPDF)"
+                  className="border-l border-emerald-500/30 px-2 py-1.5 transition-colors hover:bg-emerald-500/20"
+                >
+                  veraPDF
+                </a>
+              </div>
+              <Button
+                asChild
+                variant="ghost"
+                size="sm"
+                className="h-auto gap-1 px-2.5 py-1.5 text-xs text-muted-foreground hover:text-foreground"
+              >
+                <Link href="/pro">
+                  <Sparkles className="w-3 h-3" />
+                  <span>Pro &amp; Audit</span>
+                </Link>
+              </Button>
+            </>
           )}
         </div>
       </div>

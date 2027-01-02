@@ -12,6 +12,52 @@ interface BlogPostItem {
   webpId: string;
 }
 
+const A11Y_SERIES_POSTS: BlogPostItem[] = [
+  {
+    slug: "passing-pdf-ua-1-typst-compiler-fixes",
+    title:
+      "Why Passing PDF/UA-1 on Typst 0.15.1 Took Five Compiler-Level Fixes",
+    description:
+      "How md2pdf moved from 10+ axesCheck / PAC failures to compliant PDF/UA-1 output: builder.set_pdf_opts, BCP-47 locale splitting, artifact link stripping, #pdf.artifact images, and heading normalization.",
+    date: "2027-01-02",
+    series: "PDF/UA-1",
+    tags: ["PDF/UA-1", "Typst", "Accessibility", "WCAG"],
+    webpId: "12303TGH-GllQMnCCf-GIAdxWFGvNg_Ng",
+  },
+  {
+    slug: "rust-wasm-pdf-compiler-strict-csp-unsafe-eval",
+    title:
+      "Running a Rust/WASM PDF Compiler Under Strict CSP (No 'unsafe-eval')",
+    description:
+      "Eliminating js_sys::Function::new_* in typst.ts builder.rs (upstream PR #918) and dynamic loadFonts() hooks so browser-based Markdown-to-PDF runs inside strict enterprise sandboxes.",
+    date: "2027-01-02",
+    series: "Security & CSP",
+    tags: ["WebAssembly", "CSP", "Rust", "Typst"],
+    webpId: "1G-hP_qzwncmXIWWTytlmPOa_6z4VCV9T",
+  },
+  {
+    slug: "unified-a11y-audit-engine-docx-and-pdf",
+    title: "One Accessibility Audit Engine, Two Output Formats (DOCX + PDF)",
+    description:
+      "Sharing @m2d/a11y's auditMdastA11y engine with a 38-line @m2p/a11y adapter so Word and PDF exports never drift on WCAG or PDF/UA-1 rules.",
+    date: "2027-01-02",
+    series: "Architecture",
+    tags: ["MDAST", "md2docx", "md2pdf", "WCAG"],
+    webpId: "1tycuOaF6m06qSmfdQDe58JX3Lcbn7gBM",
+  },
+  {
+    slug: "pdf-ua-footers-and-editorial-colophons",
+    title:
+      "Why Footers Break Accessibility — and Designing First-Class Editorial Colophons",
+    description:
+      "Why ISO 14289-1 forbids links inside PDF running footer artifacts, how @m2p/core strips and restyles them, and how @m2p/editorial adds compliant end-of-body colophons.",
+    date: "2027-01-02",
+    series: "Editorial",
+    tags: ["PDF/UA-1", "Editorial", "Typography", "DOCAST"],
+    webpId: "1wUyr3Tx4YRPkunkTbk7EKhKScWfznXFp",
+  },
+];
+
 const POSTS: BlogPostItem[] = [
   {
     slug: "replacing-headless-chrome-with-typst-wasm-md2pdf",
@@ -151,6 +197,13 @@ export default function BlogShowcasePage() {
           .
         </p>
       </div>
+
+      <section className="mb-14">
+        <h2 className="mb-6 text-xl font-semibold tracking-tight">
+          PDF/UA-1, Strict CSP &amp; Editorial Series
+        </h2>
+        <PostGrid items={A11Y_SERIES_POSTS} />
+      </section>
 
       <section>
         <h2 className="mb-6 text-xl font-semibold tracking-tight">

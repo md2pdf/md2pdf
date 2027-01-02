@@ -31,6 +31,8 @@ jobs:
       - name: Build Web App
         env:
           NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL || 'https://md2pdf.mayankchaudhari.com' }}
+          NEXT_PUBLIC_WAITLIST_ENDPOINT: ${{ secrets.NEXT_PUBLIC_WAITLIST_ENDPOINT || 'https://api.web3forms.com/submit' }}
+          NEXT_PUBLIC_WAITLIST_ACCESS_KEY: ${{ secrets.NEXT_PUBLIC_WAITLIST_ACCESS_KEY || '0b5b63f7-0d89-40b8-a8a3-1bfd0103a6d9' }}
         run: |
           rm -rf apps/web/src/app/api/convert
           cd apps/web && pnpm next telemetry disable && cd ../..
